@@ -90,6 +90,10 @@ jobs:
       - name: Validate deployment scripts
         run: ./deployment/tests/backup-scripts.test.sh
 
+      # Sauvegarde puis restaure de vraies bases dans des conteneurs jetables.
+      - name: Test the backup and restore cycle
+        run: ./deployment/tests/backup-restore.test.sh
+
   image:
     name: Build and publish the LXP image
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/beta' && inputs.image_tag == ''

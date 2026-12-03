@@ -221,6 +221,7 @@ BACKUP_RESTIC_IMAGE="${BACKUP_RESTIC_IMAGE:-ghcr.io/restic/restic:0.19.1}"
 BACKUP_HELPER_IMAGE="${BACKUP_HELPER_IMAGE:-busybox:1.37.0}"
 BACKUP_POSTGRES_IMAGE="${BACKUP_POSTGRES_IMAGE:-postgres:18-alpine}"
 BACKUP_MONGO_IMAGE="${BACKUP_MONGO_IMAGE:-mongo:8.2}"
+BACKUP_PGVECTOR_IMAGE="${BACKUP_PGVECTOR_IMAGE:-pgvector/pgvector:pg18}"
 
 backup_pull_tools() {
     printf 'Preparation des outils de sauvegarde...\n'

@@ -274,8 +274,8 @@ fichier `.env` est présent à cette racine.
 
 ## Sauvegardes
 
-Les déploiements peuvent copier PostgreSQL, MongoDB, `uploads` (et les journaux quand
-l'observabilité est déployée) vers un dépôt
+Les déploiements peuvent copier PostgreSQL, la base IA, MongoDB, `uploads` (et les
+journaux quand l'observabilité est déployée) vers un dépôt
 Restic local, un volume externe ou S3. Consultez
 [Sauvegarder et restaurer](../docs/sauvegardes.md) pour préparer les dépôts,
 contrôler un snapshot ou remplacer les données d'une instance.
