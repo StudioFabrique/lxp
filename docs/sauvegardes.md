@@ -3,13 +3,20 @@
 Les scripts utilisent Restic pour sauvegarder :
 
 - PostgreSQL ;
+- la base IA (`db-ai`), sur les stacks déployées avec la couche IA ;
 - MongoDB ;
 - le dossier `uploads` ;
 - les journaux applicatifs (`logs`), seulement si la couche d'observabilité
   (`observability.compose.yml`) est déployée.
 
-La base IA et le cache des modèles ne sont pas sauvegardés. Le service IA
-reconstruit sa base à partir des données du LXP.
+La base IA ne se reconstruit pas à partir du LXP : elle contient notamment les
+conversations (`andria_memory`, `andria_rag_interaction`), les questions de quiz
+et les règles d'alerte. Seul le cache des modèles n'est pas sauvegardé.
+
+Les snapshots créés avant l'ajout de la base IA ne la contiennent pas.
+
+> RGPD : la base IA contient les messages saisis par les apprenants. Comme les
+> journaux, elle reste récupérable pendant toute la rétention des sauvegardes.
 
 ### Journaux et observabilité
 
@@ -118,7 +125,8 @@ hebdomadaires et douze sauvegardes mensuelles.
 ## Contrôler une sauvegarde
 
 Le contrôle lit tout le dépôt, vérifie les sommes des fichiers, puis restaure
-PostgreSQL et MongoDB dans des conteneurs temporaires.
+PostgreSQL, MongoDB et, si le snapshot la contient, la base IA dans des conteneurs
+temporaires.
 
 Contrôler le dernier snapshot S3 :
 
@@ -136,13 +144,21 @@ RESTORE_SOURCE=local RESTORE_SNAPSHOT=<id-restic> \
 
 Les valeurs de `RESTORE_SOURCE` sont `local`, `external-volume` et `s3`.
 
-Lancez un contrôle après un changement majeur de PostgreSQL, MongoDB ou Restic.
+Lancez un contrôle après un changement majeur de PostgreSQL, pgvector, MongoDB ou
+Restic.
+
+Pour tester le cycle complet de sauvegarde et de restauration sur des données
+fictives, avec Docker :
+
+```bash
+./deployment/tests/backup-restore.test.sh
+```
 
 ## Restaurer une instance
 
-> Cette commande remplace PostgreSQL, MongoDB et `uploads` (les journaux sont
-> seulement ajoutés). Vérifiez le nom de
-> la stack et l'identifiant du snapshot avant de continuer.
+> Cette commande remplace PostgreSQL, la base IA, MongoDB et `uploads` (les
+> journaux sont seulement ajoutés). Vérifiez le nom de la stack et l'identifiant
+> du snapshot avant de continuer.
 
 La restauration demande un identifiant Restic précis. Elle refuse `latest`.
 `RESTORE_CONFIRM` doit contenir le nom exact de la stack :
@@ -155,8 +171,18 @@ RESTORE_CONFIRM="$LXP_DEPLOYMENT_NAME" \
 ```
 
 Le script effectue d'abord le contrôle complet du snapshot. Il arrête ensuite
-l'application, remplace les données, prépare le service IA si besoin et
-redémarre l'application.
+l'application, `dropout-worker` et le service IA, remplace les données, prépare le
+service IA si besoin et redémarre les services.
+
+Les bases PostgreSQL du LXP et de l'IA sont supprimées puis recréées avant le
+rechargement : rien de postérieur au snapshot n'y subsiste. Les sauvegardes ne
+contiennent pas les droits SQL. Si `LXP_DB_USER` désigne un compte distinct de
+`POSTGRES_USER`, accordez-lui de nouveau ses droits de lecture après la
+restauration.
+
+Si le snapshot contient la base IA, la couche IA doit être déployée sur la cible.
+S'il ne la contient pas, la base IA existante reste inchangée et le script le
+signale.
 
 Si une erreur survient après l'arrêt, le script garde l'application arrêtée.
 Vous évitez ainsi de servir des données incomplètes.

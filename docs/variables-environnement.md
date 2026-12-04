@@ -406,8 +406,8 @@ Variables utilisées lors d'une commande manuelle :
 | `OPERATION`                  | Action du job Jenkins de sauvegarde : `backup`, `list-backup`, `verify-backup` ou `stop-backup`. |
 
 Les variables `BACKUP_RESTIC_IMAGE`, `BACKUP_HELPER_IMAGE`,
-`BACKUP_POSTGRES_IMAGE` et `BACKUP_MONGO_IMAGE` servent seulement à remplacer
-les images des outils. Gardez leurs valeurs par défaut hors des tests.
+`BACKUP_POSTGRES_IMAGE`, `BACKUP_PGVECTOR_IMAGE` et `BACKUP_MONGO_IMAGE` servent
+seulement à remplacer les images des outils. Gardez leurs valeurs par défaut hors des tests.
 
 L'ancienne variable `BACKUP_ENABLED` n'est plus utilisée. Retirez-la
 d'Infisical. Les scripts arrêtent l'opération s'ils la trouvent.
