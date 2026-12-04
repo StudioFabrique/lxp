@@ -47,11 +47,13 @@ lock_container=''
 restore_volume=''
 verify_pg=''
 verify_mongo=''
+verify_ai=''
 cleanup() {
     cleanup_status=$?
     trap - EXIT INT TERM
-    [[ -z "$verify_pg" ]] || docker rm -f "$verify_pg" >/dev/null 2>&1 || true
-    [[ -z "$verify_mongo" ]] || docker rm -f "$verify_mongo" >/dev/null 2>&1 || true
+    [[ -z "$verify_pg" ]] || docker rm -f -v "$verify_pg" >/dev/null 2>&1 || true
+    [[ -z "$verify_mongo" ]] || docker rm -f -v "$verify_mongo" >/dev/null 2>&1 || true
+    [[ -z "$verify_ai" ]] || docker rm -f -v "$verify_ai" >/dev/null 2>&1 || true
     [[ -z "$restore_volume" ]] || docker volume rm -f "$restore_volume" >/dev/null 2>&1 || true
     [[ -z "$lock_container" ]] || docker rm -f "$lock_container" >/dev/null 2>&1 || true
     backup_cleanup_target_docker
@@ -126,9 +128,16 @@ docker run --rm -v "$restore_volume:/restore:ro" "$BACKUP_HELPER_IMAGE" \
         test -s '$database_path/manifest.txt'
         test -d '$uploads_path'
         cd '$database_path'
-        tail -n 2 manifest.txt > /tmp/checksums
+        grep -E '^[0-9a-f]{64}  ' manifest.txt > /tmp/checksums
         sha256sum -c /tmp/checksums
     "
+
+# Les snapshots anterieurs a la sauvegarde de la base IA ne la contiennent pas.
+ai_database_saved=false
+if docker run --rm -v "$restore_volume:/restore:ro" "$BACKUP_HELPER_IMAGE" \
+    grep -q '  ai-postgresql.dump$' "$database_path/manifest.txt"; then
+    ai_database_saved=true
+fi
 
 printf 'Restauration de controle dans PostgreSQL et MongoDB temporaires...\n'
 docker pull "$BACKUP_POSTGRES_IMAGE" >/dev/null
@@ -139,12 +148,28 @@ docker run -d --name "$verify_pg" \
     -e POSTGRES_PASSWORD=verify -e POSTGRES_DB=verify \
     "$BACKUP_POSTGRES_IMAGE" >/dev/null
 docker run -d --name "$verify_mongo" "$BACKUP_MONGO_IMAGE" >/dev/null
-for _ in $(seq 1 90); do
-    docker exec "$verify_pg" pg_isready -U postgres -d verify >/dev/null 2>&1 && break
-    sleep 2
-done
-docker exec "$verify_pg" pg_isready -U postgres -d verify >/dev/null 2>&1 \
-    || backup_die "Le PostgreSQL temporaire n'est pas devenu disponible."
+
+# L'attente passe par TCP : pendant son initialisation, l'image PostgreSQL
+# demarre un serveur temporaire qui ne repond que sur le socket local.
+wait_for_verify_postgres() {
+    local container="$1"
+    for _ in $(seq 1 90); do
+        docker exec "$container" pg_isready -h 127.0.0.1 -U postgres -d verify >/dev/null 2>&1 && return 0
+        sleep 2
+    done
+    backup_die "Le PostgreSQL temporaire $container n'est pas devenu disponible."
+}
+
+verify_postgres_dump() {
+    local container="$1" image="$2" dump="$3"
+    docker run --rm --network "container:$container" \
+        -e PGPASSWORD=verify -v "$restore_volume:/restore:ro" \
+        "$image" pg_restore \
+            --exit-on-error --no-owner --no-privileges \
+            -h 127.0.0.1 -U postgres -d verify "$dump"
+}
+
+wait_for_verify_postgres "$verify_pg"
 for _ in $(seq 1 90); do
     docker exec "$verify_mongo" mongosh --quiet --eval 'quit(db.adminCommand("ping").ok ? 0 : 1)' >/dev/null 2>&1 && break
     sleep 2
@@ -152,13 +177,20 @@ done
 docker exec "$verify_mongo" mongosh --quiet --eval 'quit(db.adminCommand("ping").ok ? 0 : 1)' >/dev/null 2>&1 \
     || backup_die "Le MongoDB temporaire n'est pas devenu disponible."
 
-docker run --rm --network "container:$verify_pg" \
-    -e PGPASSWORD=verify -v "$restore_volume:/restore:ro" \
-    "$BACKUP_POSTGRES_IMAGE" pg_restore \
-        --no-owner --no-privileges -h 127.0.0.1 -U postgres -d verify \
-        "$database_path/postgresql.dump"
+verify_postgres_dump "$verify_pg" "$BACKUP_POSTGRES_IMAGE" "$database_path/postgresql.dump"
+if [[ "$ai_database_saved" == true ]]; then
+    docker pull "$BACKUP_PGVECTOR_IMAGE" >/dev/null
+    verify_ai="$LXP_DEPLOYMENT_NAME-verify-ai-$$"
+    docker run -d --name "$verify_ai" \
+        -e POSTGRES_PASSWORD=verify -e POSTGRES_DB=verify \
+        "$BACKUP_PGVECTOR_IMAGE" >/dev/null
+    wait_for_verify_postgres "$verify_ai"
+    verify_postgres_dump "$verify_ai" "$BACKUP_PGVECTOR_IMAGE" "$database_path/ai-postgresql.dump"
+fi
+# L'archive n'est lisible que par root, or le point d'entree de l'image mongo
+# change d'utilisateur : il est contourne.
 docker run --rm --network "container:$verify_mongo" \
-    -v "$restore_volume:/restore:ro" "$BACKUP_MONGO_IMAGE" mongorestore \
+    -v "$restore_volume:/restore:ro" --entrypoint mongorestore "$BACKUP_MONGO_IMAGE" \
         --quiet --host 127.0.0.1 --archive="$database_path/mongodb.archive.gz" --gzip
 
 if [[ "$operation" == verify ]]; then
@@ -174,25 +206,50 @@ postgres_container="$LXP_DEPLOYMENT_NAME-db-pg"
 mongo_container="$LXP_DEPLOYMENT_NAME-db-mongo"
 app_container="$LXP_DEPLOYMENT_NAME-app"
 ai_container="$LXP_DEPLOYMENT_NAME-ai"
+ai_database_container="$LXP_DEPLOYMENT_NAME-db-ai"
+worker_container="$LXP_DEPLOYMENT_NAME-dropout-worker"
 docker container inspect "$postgres_container" "$mongo_container" "$app_container" >/dev/null \
     || backup_die "La stack cible doit etre deployee avant une restauration."
 backup_validate_upload_mount "$app_container"
+if [[ "$ai_database_saved" == true ]]; then
+    docker container inspect "$ai_database_container" >/dev/null \
+        || backup_die "Le snapshot contient la base IA : deployez la couche IA avant de restaurer."
+fi
+
+# Remplace une base entiere. Vider le seul schema public laisserait les autres
+# schemas, dont celui du marqueur Prisma, et pg_restore echouerait sur eux.
+restore_postgres_database() {
+    local container="$1" dump="$2"
+    docker exec "$container" sh -eu -c '
+        case "$POSTGRES_DB" in
+            postgres | template0 | template1) echo "POSTGRES_DB designe une base systeme." >&2; exit 1 ;;
+        esac
+        dropdb --force -U "$POSTGRES_USER" --maintenance-db=postgres "$POSTGRES_DB"
+        createdb -U "$POSTGRES_USER" --maintenance-db=postgres -T template0 "$POSTGRES_DB"
+    '
+    docker run --rm -v "$restore_volume:/restore:ro" "$BACKUP_HELPER_IMAGE" \
+        cat "$dump" \
+        | docker exec -i "$container" sh -eu -c \
+            'pg_restore --exit-on-error --no-owner --no-privileges \
+                -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+}
 
 printf 'Arret des services applicatifs...\n'
 docker stop "$app_container" >/dev/null
-if docker container inspect "$ai_container" >/dev/null 2>&1; then
-    docker stop "$ai_container" >/dev/null || true
-fi
+for container in "$worker_container" "$ai_container"; do
+    if docker container inspect "$container" >/dev/null 2>&1; then
+        docker stop "$container" >/dev/null
+    fi
+done
 
 printf 'Remplacement de PostgreSQL...\n'
-docker exec "$postgres_container" sh -eu -c \
-    'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
-        -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"'
-docker run --rm -v "$restore_volume:/restore:ro" "$BACKUP_HELPER_IMAGE" \
-    cat "$database_path/postgresql.dump" \
-    | docker exec -i "$postgres_container" sh -eu -c \
-        'pg_restore --exit-on-error --no-owner --no-privileges \
-            -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+restore_postgres_database "$postgres_container" "$database_path/postgresql.dump"
+if [[ "$ai_database_saved" == true ]]; then
+    printf 'Remplacement de la base IA...\n'
+    restore_postgres_database "$ai_database_container" "$database_path/ai-postgresql.dump"
+elif docker container inspect "$ai_database_container" >/dev/null 2>&1; then
+    printf 'Attention : ce snapshot ne contient pas la base IA, elle reste inchangee.\n' >&2
+fi
 
 printf 'Remplacement de MongoDB...\n'
 docker run --rm -v "$restore_volume:/restore:ro" "$BACKUP_HELPER_IMAGE" \
@@ -245,4 +302,7 @@ printf 'Redemarrage de l application...\n'
 docker start "$app_container" >/dev/null
 backup_wait_for_healthy "$app_container" 120 \
     || backup_die "L'application n'est pas redevenue disponible apres restauration."
+if docker container inspect "$worker_container" >/dev/null 2>&1; then
+    docker start "$worker_container" >/dev/null
+fi
 printf 'Restauration du snapshot %s terminee depuis %s.\n' "$RESTORE_SNAPSHOT" "$RESTORE_SOURCE"

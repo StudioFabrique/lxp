@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Sauvegarde de PostgreSQL, MongoDB et des fichiers televerses vers les
-# destinations Restic activees.
+# Sauvegarde de PostgreSQL, MongoDB, de la base IA et des fichiers televerses
+# vers les destinations Restic activees.
 
 set -euo pipefail
 set +x
@@ -64,6 +64,8 @@ if [[ "$postgres_exists" == false && "$mongo_exists" == false ]]; then
             && persisted_data="${persisted_data} ${LXP_DEPLOYMENT_NAME}_pg"
         docker volume inspect "${LXP_DEPLOYMENT_NAME}_mongo" >/dev/null 2>&1 \
             && persisted_data="${persisted_data} ${LXP_DEPLOYMENT_NAME}_mongo"
+        docker volume inspect "${LXP_DEPLOYMENT_NAME}_pg_ai" >/dev/null 2>&1 \
+            && persisted_data="${persisted_data} ${LXP_DEPLOYMENT_NAME}_pg_ai"
         if backup_target_sh "test -d '$DEPLOY_PATH/uploads' && find '$DEPLOY_PATH/uploads' -mindepth 1 -print -quit | grep -q ."; then
             persisted_data="${persisted_data} $DEPLOY_PATH/uploads"
         fi
@@ -76,6 +78,15 @@ if [[ "$postgres_exists" == false && "$mongo_exists" == false ]]; then
 fi
 [[ "$postgres_exists" == true && "$mongo_exists" == true ]] \
     || backup_die "La cible est partiellement initialisee : un seul des deux conteneurs de base existe."
+
+# La base IA n'existe que sur les stacks deployees avec la couche IA.
+ai_database_container="$LXP_DEPLOYMENT_NAME-db-ai"
+ai_database_exists=false
+if docker container inspect "$ai_database_container" >/dev/null 2>&1; then
+    ai_database_exists=true
+elif docker container inspect "$LXP_DEPLOYMENT_NAME-ai" >/dev/null 2>&1; then
+    backup_die "Le service IA est present mais sa base $ai_database_container est absente."
+fi
 
 [[ -d "$DEPLOY_PATH" || "${BACKUP_REMOTE:-false}" == true ]] || backup_die "DEPLOY_PATH n'existe pas."
 backup_validate_repositories
@@ -123,6 +134,20 @@ docker run --rm -v "$staging_volume:/staging:ro" "$BACKUP_HELPER_IMAGE" \
             --password "$MONGO_INITDB_ROOT_PASSWORD" \
             --authenticationDatabase admin' >/dev/null
 
+database_files='postgresql.dump mongodb.archive.gz'
+if [[ "$ai_database_exists" == true ]]; then
+    printf 'Export de la base IA...\n'
+    docker exec "$ai_database_container" sh -eu -c \
+        'pg_dump --format=custom --no-owner --no-privileges -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+        | docker run --rm -i -v "$staging_volume:/staging" "$BACKUP_HELPER_IMAGE" \
+            sh -eu -c 'umask 077; cat > /staging/ai-postgresql.dump'
+    docker run --rm -v "$staging_volume:/staging:ro" "$BACKUP_POSTGRES_IMAGE" \
+        pg_restore --list /staging/ai-postgresql.dump >/dev/null
+    database_files="$database_files ai-postgresql.dump"
+else
+    printf 'Aucune base IA sur cette stack : elle ne figure pas dans ce snapshot.\n'
+fi
+
 app_image="$(docker inspect --format '{{.Config.Image}}' "$app_container" 2>/dev/null || printf 'unknown')"
 docker run --rm \
     -e BACKUP_SET_ID="$backup_set_id" \
@@ -130,6 +155,7 @@ docker run --rm \
     -e BACKUP_REASON \
     -e LXP_DEPLOYMENT_NAME \
     -e APP_IMAGE="$app_image" \
+    -e DATABASE_FILES="$database_files" \
     -v "$staging_volume:/staging" \
     "$BACKUP_HELPER_IMAGE" sh -eu -c '
         cd /staging
@@ -139,7 +165,7 @@ docker run --rm \
             printf "reason=%s\n" "$BACKUP_REASON"
             printf "stack=%s\n" "$LXP_DEPLOYMENT_NAME"
             printf "app_image=%s\n" "$APP_IMAGE"
-            sha256sum postgresql.dump mongodb.archive.gz
+            sha256sum $DATABASE_FILES
         } > manifest.txt
     '
 

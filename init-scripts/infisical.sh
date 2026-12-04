@@ -91,6 +91,10 @@ infisical_login() {
     printf 'INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET="%s"\n' "$client_secret"
   } > "$INFISICAL_CREDENTIALS_FILE"
   echo "Identifiants enregistrés dans $INFISICAL_CREDENTIALS_FILE"
+  # Remplace dans le processus courant d'éventuels anciens identifiants déjà
+  # chargés : sinon ils primeraient sur ceux qui viennent d'être vérifiés.
+  export INFISICAL_UNIVERSAL_AUTH_CLIENT_ID="$client_id"
+  export INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET="$client_secret"
 }
 
 # Écrit la configuration locale et active le mode Infisical.
