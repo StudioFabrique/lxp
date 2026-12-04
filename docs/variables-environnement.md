@@ -129,19 +129,20 @@ peuvent les lire dans Infisical à la place, dans l'environnement `local` (disti
 | `INFISICAL_SECRET_PATHS`| `/runtime /mailer`         | Dossiers lus, dans l'ordre ; le dernier l'emporte en cas de doublon. |
 
 La CLI Infisical s'exécute dans le conteneur officiel `infisical/cli` (version
-épinglée dans `init-scripts/infisical.sh`) et ne garde aucune session.
+épinglée dans `init-scripts/infisical.sh`).
 
-L'authentification se fait **uniquement par Machine Identity** (Universal Auth).
-La connexion par e-mail et mot de passe, ou par SSO, n'est pas prise en charge.
-Demandez à un administrateur une identité en lecture sur l'environnement `local`,
-puis fournissez ses identifiants de l'une de ces façons :
+En local, connectez-vous avec votre compte personnel. `npm run infisical:login`
+(et `npm run init`, si besoin) propose :
 
-- `npm run infisical:login` (et `npm run init`, si besoin) demande le Client ID et
-  le Client Secret, vérifie qu'Infisical les accepte, puis les enregistre dans
-  `~/.config/lxp/infisical-auth` (lisible par vous seul, hors du dépôt) ;
-- ou exportez `INFISICAL_UNIVERSAL_AUTH_CLIENT_ID` et
-  `INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET` dans votre shell : ils priment sur le
-  fichier. Un `INFISICAL_TOKEN` déjà émis est aussi accepté.
+1. **Navigateur** (par défaut) : e-mail, Google ou SSO. La CLI affiche une adresse
+   à ouvrir ; si le navigateur ne peut pas la joindre, collez dans le terminal le
+   jeton qu'il affiche.
+2. **Terminal** : e-mail et mot de passe.
+
+La session reste dans le volume Docker `lxp-infisical` jusqu'à son expiration.
+Elle donne les droits de votre compte à quiconque peut utiliser Docker sur le
+poste : `docker volume rm lxp-infisical` l'efface. Les pipelines continuent
+d'utiliser leur Machine Identity.
 
 - `npm run dev`, `npm run demo:seed`, `npm run generate-activation-key`,
   `npm run services:up`, `npm run dump` et `npm run notify-triggers --prefix api`
