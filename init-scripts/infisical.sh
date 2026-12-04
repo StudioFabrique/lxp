@@ -6,16 +6,13 @@
 # projet n'a besoin d'aucun compte Infisical.
 #
 # La CLI Infisical tourne dans le conteneur officiel `infisical/cli` : rien à
-# installer sur la machine. Seule l'authentification par Machine Identity
-# (Universal Auth) est acceptée : pas de connexion par e-mail et mot de passe.
-# Le conteneur ne conserve aucune session.
+# installer sur la machine. En local, la connexion se fait avec le compte
+# personnel ; la session reste dans un volume Docker. Les pipelines ne passent
+# pas par ce fichier.
 
 INFISICAL_LOCAL_CONFIG="./infisical.local.env"
 INFISICAL_IMAGE="${INFISICAL_IMAGE:-infisical/cli:0.45.14}"
-# Identifiants de la Machine Identity, hors du dépôt, lisibles par vous seul.
-# Les variables d'environnement INFISICAL_UNIVERSAL_AUTH_CLIENT_ID et
-# INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET, si elles existent, ont priorité.
-INFISICAL_CREDENTIALS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/lxp/infisical-auth"
+INFISICAL_SESSION_VOLUME="lxp-infisical"
 
 infisical_enabled() { [[ -f "$INFISICAL_LOCAL_CONFIG" ]]; }
 
@@ -36,61 +33,39 @@ infisical_load_config() {
   done < "$INFISICAL_LOCAL_CONFIG"
 }
 
-# Lit le fichier d'identifiants sans l'exécuter. L'environnement prime.
-infisical_load_credentials() {
-  [[ -f "$INFISICAL_CREDENTIALS_FILE" ]] || return 0
-  while IFS='=' read -r key value || [[ -n "$key" ]]; do
-    value=${value%\"}; value=${value#\"}
-    case "$key" in
-      INFISICAL_UNIVERSAL_AUTH_CLIENT_ID|INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET)
-        [[ -n "${!key:-}" ]] || export "$key=$value" ;;
-      *) ;;
-    esac
-  done < "$INFISICAL_CREDENTIALS_FILE"
-}
-
-# infisical_cli <arguments> : exécute la CLI dans le conteneur, sans volume.
-# Seuls les identifiants de la Machine Identity ou un jeton sont transmis.
+# infisical_cli <arguments> : exécute la CLI dans le conteneur, avec la session.
+# Sans entrée : une session absente ou expirée échoue au lieu d'attendre une saisie.
 infisical_cli() {
-  docker run --rm -i \
-    -e INFISICAL_TOKEN \
-    -e INFISICAL_UNIVERSAL_AUTH_CLIENT_ID \
-    -e INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET \
+  docker run --rm -v "$INFISICAL_SESSION_VOLUME:/root" \
     -e INFISICAL_DISABLE_UPDATE_CHECK=true \
-    "$INFISICAL_IMAGE" "$@"
+    "$INFISICAL_IMAGE" "$@" < /dev/null
 }
 
-# Échange les identifiants de la Machine Identity contre un jeton court.
-infisical_token() {
-  infisical_cli login --method=universal-auth --domain "$INFISICAL_DOMAIN" \
-    --plain --silent
-}
-
-# Demande et enregistre les identifiants de la Machine Identity, après avoir
-# vérifié qu'ils fonctionnent. Les connexions par compte utilisateur (e-mail,
-# mot de passe, SSO) ne sont pas prises en charge.
+# Propose la connexion par le navigateur (par défaut) ou dans le terminal.
 infisical_login() {
   infisical_load_config
   [[ -t 0 ]] || { echo "Un terminal interactif est nécessaire." >&2; return 1; }
-  echo "Identifiants d'une Machine Identity Infisical (Universal Auth)."
-  read -r -p "Client ID : " client_id
-  read -r -s -p "Client Secret : " client_secret
-  echo
-  [[ -n "$client_id" ]] && [[ -n "$client_secret" ]] || { echo "Valeur vide." >&2; return 1; }
-
-  (
-    export INFISICAL_UNIVERSAL_AUTH_CLIENT_ID="$client_id"
-    export INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET="$client_secret"
-    [[ -n "$(infisical_token)" ]]
-  ) || { echo "Identifiants refusés par Infisical." >&2; return 1; }
-
-  umask 077
-  mkdir -p "$(dirname "$INFISICAL_CREDENTIALS_FILE")"
-  {
-    printf 'INFISICAL_UNIVERSAL_AUTH_CLIENT_ID="%s"\n' "$client_id"
-    printf 'INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET="%s"\n' "$client_secret"
-  } > "$INFISICAL_CREDENTIALS_FILE"
-  echo "Identifiants enregistrés dans $INFISICAL_CREDENTIALS_FILE"
+  echo "Comment vous connecter à Infisical ?"
+  echo "  1  Navigateur : e-mail, Google ou SSO"
+  echo "  2  Terminal : e-mail et mot de passe"
+  read -r -p "Votre choix [1] : " choice || return 1
+  local mode=""
+  case "${choice:-1}" in
+    1)
+      echo
+      echo "Ouvrez l'adresse affichée ci-dessous et connectez-vous."
+      echo "Le navigateur ne peut pas toujours joindre le conteneur : copiez alors le"
+      echo "jeton qu'il affiche et collez-le ici."
+      ;;
+    2) mode=--interactive ;;
+    *) echo "Choix inconnu : répondez 1 ou 2." >&2; return 1 ;;
+  esac
+  docker run --rm -it -v "$INFISICAL_SESSION_VOLUME:/root" \
+    -e INFISICAL_DISABLE_UPDATE_CHECK=true --entrypoint sh "$INFISICAL_IMAGE" \
+    -c 'infisical vault set file > /dev/null 2>&1; exec infisical login --domain "$@"' \
+    sh "$INFISICAL_DOMAIN" ${mode:+"$mode"} \
+    || { echo "Connexion Infisical échouée." >&2; return 1; }
+  echo "Compte connecté. Pour effacer la session : docker volume rm $INFISICAL_SESSION_VOLUME"
 }
 
 # Écrit la configuration locale et active le mode Infisical.
@@ -112,21 +87,9 @@ infisical_export_secrets() {
   infisical_load_config
   [[ -n "$INFISICAL_PROJECT_ID" ]] || { echo "INFISICAL_PROJECT_ID manquant dans $INFISICAL_LOCAL_CONFIG" >&2; return 1; }
 
-  infisical_load_credentials
-  if [[ -z "${INFISICAL_TOKEN:-}" ]]; then
-    [[ -n "${INFISICAL_UNIVERSAL_AUTH_CLIENT_ID:-}" ]] && [[ -n "${INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET:-}" ]] \
-      || { echo "Identifiants de Machine Identity absents." >&2; return 1; }
-    INFISICAL_TOKEN=$(infisical_token) && [[ -n "$INFISICAL_TOKEN" ]] || { INFISICAL_TOKEN=""; return 1; }
-    token_is_local=true
-  fi
-  # Le jeton ne reste exporté que le temps des lectures.
-  export INFISICAL_TOKEN
-  status=0
   for secret_path in $INFISICAL_SECRET_PATHS; do
-    infisical_export_path "$secret_path" || { status=1; break; }
+    infisical_export_path "$secret_path" || return 1
   done
-  if [[ "${token_is_local:-false}" = true ]]; then unset INFISICAL_TOKEN token_is_local; fi
-  return $status
 }
 
 # JSON plutôt que dotenv : le guillemetage est refait ici.
@@ -160,7 +123,7 @@ infisical_export_path() {
 load_secrets() {
   infisical_enabled || return 0
   infisical_export_secrets || {
-    echo "Secrets Infisical indisponibles. Identifiants Machine Identity : npm run infisical:login" >&2
+    echo "Secrets Infisical indisponibles. Reconnectez-vous : npm run infisical:login" >&2
     return 1
   }
 }

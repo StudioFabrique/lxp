@@ -318,13 +318,12 @@ configure_infisical() {
   info "Téléchargement de la CLI Infisical (conteneur $INFISICAL_IMAGE)"
   docker pull "$INFISICAL_IMAGE" > /dev/null || { fail "Image Infisical"; exit 1; }
   if ! infisical_export_secrets > /dev/null 2>&1; then
-    info "Identifiants de Machine Identity requis (Universal Auth, pas de compte utilisateur)"
+    info "Connexion à Infisical requise"
     infisical_login || { rm -f "$INFISICAL_LOCAL_CONFIG"; fail "Authentification Infisical"; exit 1; }
     infisical_export_secrets > /dev/null || { rm -f "$INFISICAL_LOCAL_CONFIG"; fail "Lecture des secrets Infisical"; exit 1; }
   fi
   ok "Secrets Infisical accessibles"
-  info "Rappel : l'accès passe par une Machine Identity (Universal Auth), pas par un compte utilisateur."
-  info "Identifiants : $INFISICAL_CREDENTIALS_FILE, ou variables INFISICAL_UNIVERSAL_AUTH_CLIENT_ID et INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET."
+  info "Session expirée ou autre compte : npm run infisical:login."
   info "Documentation : README.md (encadré « Infisical, facultatif ») et deployment/README.md (« Préparer Infisical »)"
 }
 
