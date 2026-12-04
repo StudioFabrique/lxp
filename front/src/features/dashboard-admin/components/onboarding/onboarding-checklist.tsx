@@ -5,7 +5,10 @@ import PermissionGuard from "../../../../components/guards/PermissionGuard";
 import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
 import { cn } from "../../../../utils/cn";
 import { formatNumber } from "../../../../utils/helpers/format-number";
-import type { OnboardingStep, OnboardingStepId } from "./build-onboarding-steps";
+import type {
+  OnboardingStep,
+  OnboardingStepId,
+} from "./build-onboarding-steps";
 
 type Props = {
   steps: OnboardingStep[];
@@ -33,7 +36,9 @@ export default function OnboardingChecklist({
   const listId = useId();
   const requiredSteps = steps.filter((step) => !step.isOptional);
   const doneCount = requiredSteps.filter((step) => step.isDone).length;
-  const currentStepId = steps.find((step) => !step.isDone && !step.isLocked)?.id;
+  const currentStepId = steps.find(
+    (step) => !step.isDone && !step.isLocked,
+  )?.id;
   // Repliée, la checklist ne montre que l'étape à faire. Avec une seule étape restante, il n'y a rien à déplier.
   const remainingCount = steps.filter((step) => !step.isDone).length;
   const canCollapse = remainingCount > 1 && currentStepId !== undefined;
@@ -83,7 +88,10 @@ export default function OnboardingChecklist({
   };
 
   return (
-    <BoxWrapper className="gap-4 p-5" data-chatbot-target="onboarding-checklist">
+    <BoxWrapper
+      className="gap-4 p-5"
+      data-chatbot-target="onboarding-checklist"
+    >
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-xl font-bold text-primary">Bien démarrer</h3>
@@ -151,10 +159,14 @@ export default function OnboardingChecklist({
                 )}
               </span>
               <div className="min-w-0 flex-1">
-                <p className={cn("font-semibold", step.isDone && "line-through")}>
+                <p
+                  className={cn("font-semibold", step.isDone && "line-through")}
+                >
                   {step.title}
                   {step.isOptional && (
-                    <span className="badge badge-ghost badge-sm ml-2 align-middle">Optionnelle</span>
+                    <span className="badge badge-ghost badge-sm ml-2 align-middle">
+                      Optionnel
+                    </span>
                   )}
                   {step.isDone && <span className="sr-only"> (terminée)</span>}
                 </p>
@@ -176,9 +188,7 @@ export default function OnboardingChecklist({
                       isCurrent && action === actionsByStep[step.id][0];
                     const className = cn(
                       "btn btn-sm max-w-full whitespace-nowrap",
-                      isFirstOfCurrentStep
-                        ? "btn-primary"
-                        : "btn-outline",
+                      isFirstOfCurrentStep ? "btn-primary" : "btn-outline",
                     );
                     const control = action.to ? (
                       step.isLocked ? (
@@ -190,7 +200,11 @@ export default function OnboardingChecklist({
                         <Link
                           to={action.to}
                           className={className}
-                          data-chatbot-target={isFirstOfCurrentStep ? "onboarding-current-step" : undefined}
+                          data-chatbot-target={
+                            isFirstOfCurrentStep
+                              ? "onboarding-current-step"
+                              : undefined
+                          }
                         >
                           {action.label}
                         </Link>
@@ -200,10 +214,16 @@ export default function OnboardingChecklist({
                         type="button"
                         className={className}
                         disabled={step.isLocked}
-                        data-chatbot-target={isFirstOfCurrentStep ? "onboarding-current-step" : undefined}
+                        data-chatbot-target={
+                          isFirstOfCurrentStep
+                            ? "onboarding-current-step"
+                            : undefined
+                        }
                         onClick={action.onClick}
                       >
-                        {step.isLocked && <Lock className="size-3.5" aria-hidden="true" />}
+                        {step.isLocked && (
+                          <Lock className="size-3.5" aria-hidden="true" />
+                        )}
                         {action.label}
                       </button>
                     );

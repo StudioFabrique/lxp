@@ -107,7 +107,7 @@ describe("AdminOnboarding", () => {
 
     expect(container.querySelectorAll("li")).toHaveLength(6);
     expect(container.textContent).toContain("Ajouter un administrateur supplémentaire");
-    expect(container.textContent).toContain("Optionnelle");
+    expect(container.textContent).toContain("Optionnel");
   });
 
   it("permet de passer l'étape optionnelle et s'en souvient", () => {
