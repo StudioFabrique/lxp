@@ -56,6 +56,18 @@ processus HTTP. Les pipelines chargent ce second fichier quand
 Une instance de démonstration utilise seulement `compose.yml`. Elle ne démarre
 pas le service IA.
 
+### Modèles de prédiction
+
+Les modèles sont livrés dans l'image IA, mais le montage de
+`${DEPLOY_PATH}/data` sur `/app/data` les masque. Avant chaque démarrage de
+`ai`, le service ponctuel `ai-models-init` les copie dans ce dossier si
+`indicators/models/target_outcome/latest.joblib` est absent.
+
+Un modèle présent n'est jamais remplacé : publier un nouveau modèle dans l'image
+ne met donc pas à jour une instance existante. Pour reprendre celui de l'image,
+mettez de côté `${DEPLOY_PATH}/data/indicators/models`, puis relancez le
+déploiement (en local, `npm run services:up`).
+
 ## Mots de passe des bases
 
 PostgreSQL et MongoDB n'appliquent leurs mots de passe qu'à la création du

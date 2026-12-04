@@ -68,6 +68,53 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # Le montage de `${DEPLOY_PATH}/data` sur `/app/data` masque les modèles de
+  # prédiction livrés dans l'image. Ce service ponctuel les copie avant le
+  # démarrage de `ai`, uniquement s'ils manquent : un modèle présent, par
+  # exemple réentraîné sur l'instance, n'est jamais remplacé.
+  ai-models-init:
+    image: "${LXP_AI_IMAGE:-studiostep/lxp-ai}:${LXP_AI_IMAGE_TAG:-latest}"
+    pull_policy: always
+    container_name: ${LXP_DEPLOYMENT_NAME:-lxp}-ai-models-init
+    restart: "no"
+    network_mode: none
+    volumes:
+      # Monté ailleurs que sur `/app/data` pour garder les modèles de l'image.
+      - ${DEPLOY_PATH:?Set DEPLOY_PATH}/data:/seed
+    command:
+      - sh
+      - -euc
+      - |
+        source=/app/data/indicators/models
+        target=/seed/indicators/models
+        champion=target_outcome/latest.joblib
+        if [ -f "$$target/$$champion" ]; then
+          echo "Modèle de prédiction déjà présent, aucune copie."
+          exit 0
+        fi
+        if [ ! -f "$$source/$$champion" ]; then
+          echo "ATTENTION : l'image IA ne contient aucun modèle de prédiction." >&2
+          exit 0
+        fi
+        mkdir -p "$$target/target_outcome"
+        # Les fichiers déjà présents sont conservés.
+        (cd "$$source" && find . -type f ! -path "./$$champion") | while read -r file; do
+          [ -e "$$target/$$file" ] && continue
+          mkdir -p "$$(dirname "$$target/$$file")"
+          cp "$$source/$$file" "$$target/$$file"
+        done
+        # Copié en dernier puis renommé : une copie interrompue sera reprise.
+        cp "$$source/$$champion" "$$target/$$champion.tmp"
+        mv "$$target/$$champion.tmp" "$$target/$$champion"
+        echo "Modèles de prédiction copiés depuis l'image IA."
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   ai:
     image: "${LXP_AI_IMAGE:-studiostep/lxp-ai}:${LXP_AI_IMAGE_TAG:-latest}"
     pull_policy: always
@@ -78,6 +125,8 @@ services:
         condition: service_healthy
       db-ai:
         condition: service_healthy
+      ai-models-init:
+        condition: service_completed_successfully
     expose:
       - "8000"
     networks:
