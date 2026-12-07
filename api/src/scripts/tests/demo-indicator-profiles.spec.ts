@@ -5,6 +5,10 @@ import {
   predictedOutcome,
 } from "../demo-indicator-profiles.ts";
 import {
+  DEMO_ASSIGNMENTS,
+  submissionDay,
+} from "../demo-assignment-scenarios.ts";
+import {
   MODEL_INDICATOR_KEYS,
   type ModelIndicators,
 } from "../../models/indicators/model-features.ts";
@@ -48,5 +52,23 @@ describe("scénarios d'indicateurs de la démonstration", () => {
       earlierIndicators(indicators({ days_since_last_activity: 19 }), 7)
         .days_since_last_activity,
     ).toBe(12);
+  });
+});
+
+describe("devoirs de la démonstration", () => {
+  const [graded, toGrade, upcoming] = DEMO_ASSIGNMENTS;
+
+  it("fait noter chaque profil sur le devoir classé évalué", () => {
+    for (const [name, profile] of Object.entries(DEMO_PROFILES)) {
+      expect(submissionDay(graded!, profile.connectionDaysAgo)).not.toBeNull();
+      expect(graded!.grades).toHaveProperty(name);
+    }
+  });
+
+  it("ne fait rien rendre à un apprenant décrocheur depuis son absence", () => {
+    const days = DEMO_PROFILES.disengaged.connectionDaysAgo;
+
+    expect(submissionDay(toGrade!, days)).toBeNull();
+    expect(submissionDay(upcoming!, days)).toBeNull();
   });
 });

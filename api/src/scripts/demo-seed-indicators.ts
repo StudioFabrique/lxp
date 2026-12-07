@@ -29,6 +29,7 @@ import {
   type DemoProfile,
   type DemoProfileName,
 } from "./demo-indicator-profiles.ts";
+import seedDemoAssignments from "./demo-seed-assignments.ts";
 
 /**
  * Données fictives des indicateurs et alertes de décrochage.
@@ -298,6 +299,47 @@ async function seedQuizAttempts(
   }
 }
 
+/** Les devoirs sont créés par parcours, pour tous les membres de ses groupes. */
+async function seedAssignments(
+  groups: DemoGroup[],
+  learners: Learner[],
+  teacherId: string,
+  now: Date,
+) {
+  const members = await Group.find({ _id: { $in: groups.map((g) => g.groupId) } })
+    .select("users")
+    .lean();
+  const students = await prisma.orm.public.Student.where((row) =>
+    row.idMdb.in(learners.map((learner) => learner.userId)),
+  )
+    .select("id", "idMdb")
+    .all();
+  const studentIds = new Map(students.map((s) => [s.idMdb, s.id]));
+
+  for (const parcoursId of new Set(groups.map((group) => group.parcoursId))) {
+    const userIds = new Set(
+      groups
+        .filter((group) => group.parcoursId === parcoursId)
+        .flatMap(
+          (group) =>
+            members.find((m) => String(m._id) === group.groupId)?.users ?? [],
+        )
+        .map(String),
+    );
+    await seedDemoAssignments(
+      parcoursId,
+      learners
+        .filter((learner) => userIds.has(learner.userId))
+        .map((learner) => ({
+          studentId: studentIds.get(learner.userId)!,
+          profile: learner.profile,
+        })),
+      teacherId,
+      now,
+    );
+  }
+}
+
 /** Les données envoyées au modèle, calculées comme en production. */
 async function computeModelFeatures(userId: string, now: Date) {
   const context = await resolveIndicatorContext(userId, undefined, now);
@@ -395,6 +437,8 @@ export default async function seedDemoIndicators(
 
   await ensureFictitiousLearners(groups);
   const learners = await findLearners(groups, demoStudentId);
+  // Avant les analyses : les notes des devoirs entrent dans leurs données.
+  await seedAssignments(groups, learners, authorId, now);
   const week = weekKey(now);
   const criticalIds = new Set<string>();
 

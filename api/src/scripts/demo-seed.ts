@@ -26,7 +26,9 @@ import seedDemoIndicators from "./demo-seed-indicators.ts";
 const PROFILES = [
   {
     variable: "DEMO_ADMIN_EMAIL",
-    role: "admin",
+    // Formateur et non administrateur : « Évaluations » et les alertes de
+    // groupe sont réservées à ce rôle.
+    role: "teacher",
     firstname: "Camille",
     lastname: "Démo",
   },
@@ -118,6 +120,38 @@ async function ensureAccount(profile: (typeof PROFILES)[number]) {
 }
 
 /**
+ * Affecte le formateur de démonstration à chaque parcours publié et à ses
+ * modules : sans ces affectations, son espace serait vide.
+ */
+async function ensureTeaching(userId: string) {
+  const contact = await prisma.orm.public.Contact.where({ idMdb: userId })
+    .select("id")
+    .first();
+  if (!contact) throw new Error("Fiche formateur de démonstration absente.");
+  const contactId = contact.id;
+  const parcours = await prisma.orm.public.Parcours.where((row) =>
+    row.isPublished.eq(true),
+  )
+    .select("id")
+    .include("modules", (modules) => modules.select("id"))
+    .all();
+
+  for (const { id: parcoursId, modules } of parcours) {
+    const link = { parcoursId, contactId };
+    if (!(await prisma.orm.public.ContactsOnParcours.where(link).first())) {
+      await prisma.orm.public.ContactsOnParcours.create(link);
+    }
+    for (const { id: moduleId } of modules) {
+      const assignment = { moduleId, contactId };
+      if (!(await prisma.orm.public.ContactsOnModule.where(assignment).first())) {
+        await prisma.orm.public.ContactsOnModule.create(assignment);
+      }
+    }
+  }
+  console.log(`  formateur affecté à ${parcours.length} parcours publié(s)`);
+}
+
+/**
  * Rattache l'apprenant de démonstration à chaque parcours publié.
  *
  * L'inscription est à cheval sur les deux bases : l'appartenance au groupe vit
@@ -175,7 +209,7 @@ async function main() {
   await mongoConnect();
   console.log("Préparation des comptes de démonstration…");
 
-  let adminId = "";
+  let teacherId = "";
   let studentId: string | null = null;
   for (const profile of PROFILES) {
     const { user, role } = await ensureAccount(profile);
@@ -183,12 +217,13 @@ async function main() {
       studentId = user._id.toString();
       await ensureEnrollment(studentId);
     } else {
-      adminId = user._id.toString();
+      teacherId = user._id.toString();
+      await ensureTeaching(teacherId);
     }
   }
 
   // Après les inscriptions : les indicateurs portent sur les membres des groupes.
-  await seedDemoIndicators(adminId, studentId);
+  await seedDemoIndicators(teacherId, studentId);
 
   console.log("\x1b[32mComptes de démonstration prêts.\x1b[0m");
 }
