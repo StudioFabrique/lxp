@@ -110,7 +110,10 @@ export const getUsersColumns = (
 
       return (
         <div className="flex gap-2 justify-center items-center">
-          {canManage &&
+          {/* Les actions indisponibles gardent leur place pour aligner les colonnes d'icônes. */}
+          {!canManage ? (
+            <span className="size-6 shrink-0" aria-hidden="true" />
+          ) : (
             (user.isActive ? (
               <button
                 onClick={() => onSendResetPassword(userId)}
@@ -144,7 +147,8 @@ export const getUsersColumns = (
                   <Send className="w-4 h-4 text-primary" />
                 )}
               </button>
-            ))}
+            ))
+          )}
           <PermissionGuard object="user" action="update">
             {!canManage ? (
               <span
@@ -172,8 +176,8 @@ export const getUsersColumns = (
               </Link>
             )}
           </PermissionGuard>
-          {canManage && (
-            <PermissionGuard object="user" action="delete">
+          <PermissionGuard object="user" action="delete">
+            {canManage ? (
               <button
                 onClick={() => onDelete(userId)}
                 className="btn btn-ghost btn-xs btn-square text-error tooltip"
@@ -181,8 +185,10 @@ export const getUsersColumns = (
               >
                 <Trash2 className="w-4 h-4" />
               </button>
-            </PermissionGuard>
-          )}
+            ) : (
+              <span className="size-6 shrink-0" aria-hidden="true" />
+            )}
+          </PermissionGuard>
         </div>
       );
     },

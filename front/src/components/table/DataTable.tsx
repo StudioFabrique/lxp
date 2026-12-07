@@ -191,12 +191,18 @@ export function DataTable<TData extends RowData>({
                         : undefined
                     }
                   >
-                    {isClickable && cellIndex === cells.length - 1 ? (
+                    {onRowClick && cellIndex === cells.length - 1 ? (
                       // Ligne cliquable : un chevron glisse en place au survol ou au focus de la ligne.
+                      // Sa place reste réservée sur les autres lignes pour aligner les actions.
                       <div className="flex items-center justify-center gap-1">
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         <ChevronRight
-                          className="size-5 shrink-0 -translate-x-2 text-primary opacity-0 transition-all duration-200 ease-out group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-none"
+                          className={cn(
+                            "size-5 shrink-0 -translate-x-2 text-primary opacity-0 transition-all duration-200 ease-out motion-reduce:transition-none",
+                            isClickable
+                              ? "group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                              : "invisible",
+                          )}
                           aria-hidden="true"
                         />
                       </div>
