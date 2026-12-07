@@ -3,6 +3,7 @@ import { ArrowUpRight, ExternalLink } from "lucide-react";
 import { type Key, type ReactNode, useState } from "react";
 import { Link, type LinkProps } from "react-router";
 import { cn } from "../../../utils/cn";
+import TruncatedText from "../truncated-text";
 import { type HierarchicalListMenuControl } from "./HierarchicalListRow.types";
 
 export type HierarchicalListCardItem = {
@@ -26,6 +27,8 @@ export type HierarchicalListCardItem = {
         menuControl: HierarchicalListMenuControl,
       ) => ReactNode);
   ariaLabel?: string;
+  /** Ligne cliquable sans le bouton d'ouverture ajouté par défaut à droite. */
+  hideLinkAction?: boolean;
 };
 
 export const HierarchicalListRow = ({
@@ -50,6 +53,15 @@ export const HierarchicalListRow = ({
     typeof item.action === "function"
       ? item.action(handleDismissOverflow, menuControl)
       : item.action;
+
+  // Un texte coupé recouvre le lien ou le bouton de la ligne : il en reprend la destination et l'action.
+  const textTarget = {
+    to: item.to,
+    state: item.state,
+    onClick: item.to ? undefined : item.onClick,
+  };
+
+  const hasLinkAction = Boolean(item.to) && !item.hideLinkAction;
 
   return (
     <li
@@ -78,13 +90,15 @@ export const HierarchicalListRow = ({
 
       <div className="pointer-events-none relative z-10 list-col-grow min-w-0 self-center">
         {item.description ? (
-          <div className="truncate text-xs text-base-content/80">
+          <TruncatedText {...textTarget} className="text-xs text-base-content/80">
             {item.description}
-          </div>
+          </TruncatedText>
         ) : null}
         <div className="block max-w-full text-left first-letter:uppercase">
           <div className="flex min-w-0 items-center gap-2">
-            <div className="truncate font-semibold">{formatTitle(item.title)}</div>
+            <TruncatedText {...textTarget} className="min-w-0 font-semibold">
+              {formatTitle(item.title)}
+            </TruncatedText>
             {item.titleAccessory ? (
               <div className="shrink-0">{item.titleAccessory}</div>
             ) : null}
@@ -92,18 +106,18 @@ export const HierarchicalListRow = ({
         </div>
 
         {item.subDescription ? (
-          <div className="truncate text-xs text-base-content/80">
+          <TruncatedText {...textTarget} className="text-xs text-base-content/80">
             {item.subDescription}
-          </div>
+          </TruncatedText>
         ) : null}
       </div>
 
-      {itemAction || item.to || item.onClick ? (
+      {itemAction || hasLinkAction || item.onClick ? (
         <div
           className={cn("relative z-10 flex items-center gap-1 ml-auto self-center justify-self-end", item.onClick && "pointer-events-none")}
         >
           {itemAction ??
-            (item.to ? (
+            (item.to && hasLinkAction ? (
               <Link
                 className="btn btn-square btn-sm btn-ghost"
                 to={item.to}
