@@ -21,6 +21,14 @@ const SelectableSubCard = <T extends { id?: number | string; title: string }>({
     <div
       key={data.id}
       onClick={() => onSelect(data)}
+      role="button"
+      tabIndex={0}
+      aria-pressed={isSelected}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        onSelect(data);
+      }}
       className={cn("card bg-base-100 shadow-sm border cursor-pointer transition-all duration-200", isSelected ? "border-secondary ring-1 ring-secondary bg-secondary/20" : "border-base-200 hover:border-secondary/50")}
     >
       <div className="card-body p-4 flex flex-row items-center gap-3">
