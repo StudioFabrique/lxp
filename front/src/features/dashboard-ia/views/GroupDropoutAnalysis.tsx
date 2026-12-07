@@ -1,7 +1,12 @@
 import { isAxiosError } from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { CalendarDays, ChartNoAxesCombined, CheckCheck, TriangleAlert, Users } from "lucide-react";
+import {
+  CalendarDays,
+  ChartNoAxesCombined,
+  CheckCheck,
+  TriangleAlert,
+  Users,
+} from "lucide-react";
 import { Link, useLocation, useParams } from "react-router";
 import Header from "../../../components/headers/Header";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
@@ -10,7 +15,7 @@ import BoxWrapper from "../../../components/wrappers/BoxWrapper";
 import PageWrapper from "../../../components/wrappers/PageWrapper";
 import { dashboardIAApi } from "../api/dashboardIA.api";
 import { groupAnalysisNameLines } from "../helpers/group-analysis-name";
-import { StudentAnalysis } from "./StudentAnalysis";
+import StudentAnalysisCard from "../components/StudentAnalysisCard";
 
 export default function GroupDropoutAnalysis() {
   const { groupId } = useParams();
@@ -18,8 +23,6 @@ export default function GroupDropoutAnalysis() {
   const groupName = (location.state as { groupName?: string } | null)
     ?.groupName;
   const queryClient = useQueryClient();
-  const [editingAlerts, setEditingAlerts] = useState(false);
-  const [disabledStudentIds, setDisabledStudentIds] = useState<string[]>([]);
   const query = useQuery({
     queryKey: ["dropout-group", groupId],
     queryFn: () => dashboardIAApi.queries.getGroupDropoutAnalysis(groupId!),
@@ -41,7 +44,7 @@ export default function GroupDropoutAnalysis() {
     },
   });
   const saveAlerts = useMutation({
-    mutationFn: () =>
+    mutationFn: (disabledStudentIds: string[]) =>
       dashboardIAApi.updateGroupDropoutAlertSettings(
         groupId!,
         disabledStudentIds,
@@ -55,19 +58,22 @@ export default function GroupDropoutAnalysis() {
             disabledStudentIds: saved,
           },
       );
-      setEditingAlerts(false);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["dropout-summaries"] }),
         queryClient.invalidateQueries({ queryKey: ["dropout-group", groupId] }),
       ]);
     },
   });
-  const toggleStudent = (studentId: string) =>
-    setDisabledStudentIds((ids) =>
+  // La liste complète est envoyée : un seul enregistrement à la fois évite
+  // qu'un second clic écrase le premier.
+  const toggleStudent = (studentId: string) => {
+    const ids = summary?.disabledStudentIds ?? [];
+    saveAlerts.mutate(
       ids.includes(studentId)
         ? ids.filter((id) => id !== studentId)
         : [...ids, studentId],
     );
+  };
   return (
     <PageWrapper as="main">
       <Header
@@ -155,58 +161,22 @@ export default function GroupDropoutAnalysis() {
               </BoxWrapper>
             </div>
             <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-xl font-semibold">Apprenants concernés</h2>
-                {summary.canManageAlerts &&
-                  (editingAlerts ? (
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm normal-case"
-                        disabled={saveAlerts.isPending}
-                        onClick={() => setEditingAlerts(false)}
-                      >
-                        Annuler
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-sm normal-case"
-                        disabled={saveAlerts.isPending}
-                        onClick={() => saveAlerts.mutate()}
-                      >
-                        {saveAlerts.isPending
-                          ? "Enregistrement…"
-                          : "Enregistrer"}
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm normal-case"
-                      onClick={() => {
-                        setDisabledStudentIds(summary.disabledStudentIds);
-                        setEditingAlerts(true);
-                      }}
-                    >
-                      Modifier les alertes
-                    </button>
-                  ))}
-              </div>
+              <h2 className="text-xl font-semibold">Apprenants concernés</h2>
               {summary.students.length ? (
-                <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 xl:grid-cols-3">
                   {summary.students.map((student) => (
-                    <StudentAnalysis
+                    <StudentAnalysisCard
                       key={student.userId}
                       student={student}
-                      editing={editingAlerts}
-                      disabled={(editingAlerts
-                        ? disabledStudentIds
-                        : summary.disabledStudentIds
-                      ).includes(student.userId)}
+                      canManage={summary.canManageAlerts}
+                      disabled={summary.disabledStudentIds.includes(
+                        student.userId,
+                      )}
+                      pending={saveAlerts.isPending}
                       onToggle={() => toggleStudent(student.userId)}
                     />
                   ))}
-                </ul>
+                </div>
               ) : (
                 <EmptyStatePlaceholder title="Aucun détail individuel disponible pour ce traitement." />
               )}
