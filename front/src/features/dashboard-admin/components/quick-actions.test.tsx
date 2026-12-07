@@ -1,9 +1,10 @@
-import { act, type ReactNode } from "react";
+import { act, type ContextType, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import QuickActions from "./quick-actions";
+import { AbilityContext } from "../../../rbac/AbilityProvider";
 import { MobileHeaderActionsProvider } from "../../../store/MobileHeaderActionsProvider";
 import { useMobileHeaderActions } from "../../../hooks/useMobileHeaderActions";
 
@@ -12,6 +13,7 @@ vi.mock("../../../components/guards/PermissionGuard", () => ({
 }));
 
 const roots: Root[] = [];
+const ability = { can: () => true } as unknown as ContextType<typeof AbilityContext>;
 
 const mockViewport = (isMobile: boolean) => {
   window.matchMedia = ((query: string) => ({
@@ -37,9 +39,11 @@ const renderQuickActions = () => {
       <MemoryRouter>
         <MobileHeaderActionsProvider>
           <ActionsHost />
-          <section data-testid="page">
-            <QuickActions onCreateFormation={vi.fn()} onCreateParcours={vi.fn()} />
-          </section>
+          <AbilityContext.Provider value={ability}>
+            <section data-testid="page">
+              <QuickActions onCreateFormation={vi.fn()} onCreateParcours={vi.fn()} />
+            </section>
+          </AbilityContext.Provider>
         </MobileHeaderActionsProvider>
       </MemoryRouter>,
     ),

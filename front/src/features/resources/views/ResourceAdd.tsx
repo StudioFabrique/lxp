@@ -8,8 +8,8 @@ import {
   PanelLeftOpen,
   Edit,
 } from "lucide-react";
-import { Link } from "react-router";
 import Header from "../../../components/headers/Header";
+import HeaderActions from "../../../components/headers/HeaderActions";
 import PageWrapper from "../../../components/wrappers/PageWrapper";
 import Modal from "../../../components/UI/modal/modal";
 import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
@@ -22,6 +22,7 @@ import { AbilityContext } from "../../../rbac/AbilityProvider";
 import activityIconType from "../../../utils/helpers/activity-icon-type";
 import { cn } from "../../../utils/cn";
 import { formatNumber } from "../../../utils/helpers/format-number";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 export default function ResourceAdd({
   readOnly = false,
@@ -64,23 +65,21 @@ export default function ResourceAdd({
           "Enregistrez la ressource pour y ajouter des activités"
         }
       >
-        <div className="flex flex-wrap gap-2">
-          <Link
-            className="btn btn-outline btn-primary"
-            to={readOnly ? "/student/ressources" : "/admin/resources"}
-          >
-            <ArrowLeft /> Retour aux ressources
-          </Link>
-          {state.resourceId && canEdit && (
-            <button
-              type="button"
-              className="btn btn-outline btn-primary"
-              onClick={() => setShowSettings(true)}
-            >
-              <Edit /> Modifier les détails de la ressource
-            </button>
-          )}
-        </div>
+        <HeaderActions
+          actions={[
+            {
+              label: "Retour aux ressources",
+              icon: ArrowLeft,
+              to: readOnly ? "/student/ressources" : "/admin/resources",
+            },
+            {
+              label: "Modifier les détails de la ressource",
+              icon: Edit,
+              onSelect: () => setShowSettings(true),
+              hidden: !state.resourceId || !canEdit,
+            },
+          ]}
+        />
       </Header>
       {state.isLoading ? (
         <output aria-label="Chargement de la ressource" className="block space-y-5">
@@ -92,9 +91,10 @@ export default function ResourceAdd({
           </div>
         </output>
       ) : state.error ? (
-        <div role="alert" className="alert alert-error">
-          {state.error}
-        </div>
+        <ErrorStatePlaceholder
+          title="La ressource n'a pas pu être chargée"
+          description={state.error}
+        />
       ) : !state.resourceId ? (
         <div className="max-w-2xl rounded-lg border border-base-300 bg-base-200 p-6">
           {form}
