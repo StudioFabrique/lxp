@@ -272,6 +272,57 @@ model AssignmentCriterionScore {
   @@map("AssignmentCriterionScore")
 }
 
+// Un seul formulaire de suivi par parcours : la contrainte d'unicité porte cette règle.
+model FollowUpForm {
+  id        Int                        @id @default(autoincrement())
+  parcoursId Int                       @unique
+  sendDelay String                     @default("immediate") // délai d'envoi après la fin du parcours
+  createdAt TimestamptzString          @default(now())
+  updatedAt temporal.updatedAtString()
+  parcours  Parcours                   @relation(fields: [parcoursId], references: [id], onDelete: Cascade)
+  questions FollowUpQuestion[]
+  invitations FollowUpInvitation[]
+
+  @@map("FollowUpForm")
+}
+
+model FollowUpQuestion {
+  id      Int          @id @default(autoincrement())
+  formId  Int
+  order   Int
+  label   String
+  type    String // "free", "choice", "scale"
+  choices String[]
+  form    FollowUpForm @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@index([formId])
+  @@map("FollowUpQuestion")
+}
+
+// File d'envoi du formulaire de suivi, créée lorsque l'envoi est dû. Les réponses y sont conservées
+// avec le libellé des questions, pour rester lisibles si le formulaire est modifié ensuite.
+model FollowUpInvitation {
+  id            Int                        @id @default(autoincrement())
+  formId        Int
+  studentId     Int
+  status        String                     @default("pending") // "pending", "sent", "failed"
+  attemptCount  Int                        @default(0)
+  nextAttemptAt TimestamptzString          @default(now())
+  lastAttemptAt TimestamptzString?
+  sentAt        TimestamptzString?
+  lastError     String?
+  answers       Json?
+  answeredAt    TimestamptzString?
+  createdAt     TimestamptzString          @default(now())
+  updatedAt     temporal.updatedAtString()
+  form          FollowUpForm               @relation(fields: [formId], references: [id], onDelete: Cascade)
+  student       Student                    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([formId, studentId])
+  @@index([status, nextAttemptAt], map: "FollowUpInvitation_due")
+  @@map("FollowUpInvitation")
+}
+
 model Formation {
   id          Int               @id @default(autoincrement())
   title       String            @unique
@@ -454,6 +505,7 @@ model Parcours {
   tags             TagsOnParcours[]
   modules          Module[]
   duplicationIndex Int                  @default(0)
+  followUpForms    FollowUpForm[]
 
   @@map("Parcours")
 }
@@ -535,6 +587,7 @@ model Student {
   formationAssessments  StudentFormationAssessment[]
   moduleAssessments StudentModuleAssessment[]
   availabilityNotifications ContentAvailabilityNotification[]
+  followUpInvitations FollowUpInvitation[]
 
   @@map("Student")
 }

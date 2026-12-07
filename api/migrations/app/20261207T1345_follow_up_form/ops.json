@@ -1,0 +1,245 @@
+[
+  {
+    "id": "table.FollowUpForm",
+    "label": "Create table \"FollowUpForm\"",
+    "summary": "Creates table \"FollowUpForm\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "FollowUpForm"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FollowUpForm\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUpForm\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"FollowUpForm\"",
+        "sql": "CREATE TABLE \"public\".\"FollowUpForm\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"parcoursId\" int4 NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FollowUpForm\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUpForm\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.FollowUpQuestion",
+    "label": "Create table \"FollowUpQuestion\"",
+    "summary": "Creates table \"FollowUpQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "FollowUpQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FollowUpQuestion\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUpQuestion\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"FollowUpQuestion\"",
+        "sql": "CREATE TABLE \"public\".\"FollowUpQuestion\" (\n  \"choices\" text[] NOT NULL,\n  \"formId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"label\" text NOT NULL,\n  \"order\" int4 NOT NULL,\n  \"type\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"FollowUpQuestion_choices_elem_not_null_b3322847\" CHECK (array_position(\"choices\", NULL) IS NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FollowUpQuestion\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUpQuestion\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.FollowUpForm.FollowUpForm_parcoursId_key",
+    "label": "Add unique constraint on \"FollowUpForm\" (parcoursId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "FollowUpForm_parcoursId_key",
+        "table": "FollowUpForm"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"FollowUpForm_parcoursId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FollowUpForm_parcoursId_key",
+          "public",
+          "\"public\".\"FollowUpForm\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"FollowUpForm_parcoursId_key\"",
+        "sql": "ALTER TABLE \"public\".\"FollowUpForm\" ADD CONSTRAINT \"FollowUpForm_parcoursId_key\" UNIQUE (\"parcoursId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"FollowUpForm_parcoursId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FollowUpForm_parcoursId_key",
+          "public",
+          "\"public\".\"FollowUpForm\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FollowUpQuestion.FollowUpQuestion_formId_idx_3c13a9fa",
+    "label": "Create index \"FollowUpQuestion_formId_idx_3c13a9fa\" on \"FollowUpQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FollowUpQuestion_formId_idx_3c13a9fa",
+        "table": "FollowUpQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FollowUpQuestion_formId_idx_3c13a9fa\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUpQuestion_formId_idx_3c13a9fa\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FollowUpQuestion_formId_idx_3c13a9fa\"",
+        "sql": "CREATE INDEX \"FollowUpQuestion_formId_idx_3c13a9fa\" ON \"public\".\"FollowUpQuestion\" (\"formId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FollowUpQuestion_formId_idx_3c13a9fa\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUpQuestion_formId_idx_3c13a9fa\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FollowUpForm.FollowUpForm_parcoursId_fkey",
+    "label": "Add foreign key \"FollowUpForm_parcoursId_fkey\" on \"FollowUpForm\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FollowUpForm_parcoursId_fkey",
+        "table": "FollowUpForm"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FollowUpForm_parcoursId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FollowUpForm_parcoursId_fkey",
+          "public",
+          "\"public\".\"FollowUpForm\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FollowUpForm_parcoursId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FollowUpForm\"\nADD CONSTRAINT \"FollowUpForm_parcoursId_fkey\"\nFOREIGN KEY (\"parcoursId\")\nREFERENCES \"public\".\"Parcours\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FollowUpForm_parcoursId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FollowUpForm_parcoursId_fkey",
+          "public",
+          "\"public\".\"FollowUpForm\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FollowUpQuestion.FollowUpQuestion_formId_fkey",
+    "label": "Add foreign key \"FollowUpQuestion_formId_fkey\" on \"FollowUpQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FollowUpQuestion_formId_fkey",
+        "table": "FollowUpQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FollowUpQuestion_formId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FollowUpQuestion_formId_fkey",
+          "public",
+          "\"public\".\"FollowUpQuestion\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FollowUpQuestion_formId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FollowUpQuestion\"\nADD CONSTRAINT \"FollowUpQuestion_formId_fkey\"\nFOREIGN KEY (\"formId\")\nREFERENCES \"public\".\"FollowUpForm\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FollowUpQuestion_formId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FollowUpQuestion_formId_fkey",
+          "public",
+          "\"public\".\"FollowUpQuestion\""
+        ]
+      }
+    ]
+  }
+]

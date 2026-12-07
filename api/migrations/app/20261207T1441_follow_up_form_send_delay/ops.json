@@ -1,0 +1,44 @@
+[
+  {
+    "id": "column.public.FollowUpForm.sendDelay",
+    "label": "Add column \"sendDelay\" to \"FollowUpForm\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sendDelay",
+        "table": "FollowUpForm"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sendDelay\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "FollowUpForm",
+          "sendDelay"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sendDelay\"",
+        "sql": "ALTER TABLE \"public\".\"FollowUpForm\" ADD COLUMN \"sendDelay\" text DEFAULT 'immediate' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sendDelay\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "FollowUpForm",
+          "sendDelay"
+        ]
+      }
+    ]
+  }
+]

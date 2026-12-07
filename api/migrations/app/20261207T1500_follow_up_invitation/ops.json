@@ -1,0 +1,284 @@
+[
+  {
+    "id": "table.FollowUpInvitation",
+    "label": "Create table \"FollowUpInvitation\"",
+    "summary": "Creates table \"FollowUpInvitation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "FollowUpInvitation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FollowUpInvitation\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUpInvitation\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"FollowUpInvitation\"",
+        "sql": "CREATE TABLE \"public\".\"FollowUpInvitation\" (\n  \"answeredAt\" timestamptz,\n  \"answers\" json,\n  \"attemptCount\" int4 DEFAULT 0 NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"formId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"lastAttemptAt\" timestamptz,\n  \"lastError\" text,\n  \"nextAttemptAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"sentAt\" timestamptz,\n  \"status\" text DEFAULT 'pending' NOT NULL,\n  \"studentId\" int4 NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FollowUpInvitation\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUpInvitation\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.FollowUpInvitation.FollowUpInvitation_formId_studentId_key",
+    "label": "Add unique constraint on \"FollowUpInvitation\" (formId, studentId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "FollowUpInvitation_formId_studentId_key",
+        "table": "FollowUpInvitation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"FollowUpInvitation_formId_studentId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FollowUpInvitation_formId_studentId_key",
+          "public",
+          "\"public\".\"FollowUpInvitation\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"FollowUpInvitation_formId_studentId_key\"",
+        "sql": "ALTER TABLE \"public\".\"FollowUpInvitation\" ADD CONSTRAINT \"FollowUpInvitation_formId_studentId_key\" UNIQUE (\"formId\", \"studentId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"FollowUpInvitation_formId_studentId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FollowUpInvitation_formId_studentId_key",
+          "public",
+          "\"public\".\"FollowUpInvitation\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FollowUpInvitation.FollowUpInvitation_due",
+    "label": "Create index \"FollowUpInvitation_due\" on \"FollowUpInvitation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FollowUpInvitation_due",
+        "table": "FollowUpInvitation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FollowUpInvitation_due\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUpInvitation_due\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FollowUpInvitation_due\"",
+        "sql": "CREATE INDEX \"FollowUpInvitation_due\" ON \"public\".\"FollowUpInvitation\" (\"status\", \"nextAttemptAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FollowUpInvitation_due\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUpInvitation_due\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FollowUpInvitation.FollowUpInvitation_formId_idx_3c13a9fa",
+    "label": "Create index \"FollowUpInvitation_formId_idx_3c13a9fa\" on \"FollowUpInvitation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FollowUpInvitation_formId_idx_3c13a9fa",
+        "table": "FollowUpInvitation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FollowUpInvitation_formId_idx_3c13a9fa\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUpInvitation_formId_idx_3c13a9fa\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FollowUpInvitation_formId_idx_3c13a9fa\"",
+        "sql": "CREATE INDEX \"FollowUpInvitation_formId_idx_3c13a9fa\" ON \"public\".\"FollowUpInvitation\" (\"formId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FollowUpInvitation_formId_idx_3c13a9fa\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUpInvitation_formId_idx_3c13a9fa\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FollowUpInvitation.FollowUpInvitation_studentId_idx_bf255322",
+    "label": "Create index \"FollowUpInvitation_studentId_idx_bf255322\" on \"FollowUpInvitation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FollowUpInvitation_studentId_idx_bf255322",
+        "table": "FollowUpInvitation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FollowUpInvitation_studentId_idx_bf255322\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUpInvitation_studentId_idx_bf255322\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FollowUpInvitation_studentId_idx_bf255322\"",
+        "sql": "CREATE INDEX \"FollowUpInvitation_studentId_idx_bf255322\" ON \"public\".\"FollowUpInvitation\" (\"studentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FollowUpInvitation_studentId_idx_bf255322\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUpInvitation_studentId_idx_bf255322\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FollowUpInvitation.FollowUpInvitation_formId_fkey",
+    "label": "Add foreign key \"FollowUpInvitation_formId_fkey\" on \"FollowUpInvitation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FollowUpInvitation_formId_fkey",
+        "table": "FollowUpInvitation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FollowUpInvitation_formId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FollowUpInvitation_formId_fkey",
+          "public",
+          "\"public\".\"FollowUpInvitation\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FollowUpInvitation_formId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FollowUpInvitation\"\nADD CONSTRAINT \"FollowUpInvitation_formId_fkey\"\nFOREIGN KEY (\"formId\")\nREFERENCES \"public\".\"FollowUpForm\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FollowUpInvitation_formId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FollowUpInvitation_formId_fkey",
+          "public",
+          "\"public\".\"FollowUpInvitation\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FollowUpInvitation.FollowUpInvitation_studentId_fkey",
+    "label": "Add foreign key \"FollowUpInvitation_studentId_fkey\" on \"FollowUpInvitation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FollowUpInvitation_studentId_fkey",
+        "table": "FollowUpInvitation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FollowUpInvitation_studentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FollowUpInvitation_studentId_fkey",
+          "public",
+          "\"public\".\"FollowUpInvitation\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FollowUpInvitation_studentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FollowUpInvitation\"\nADD CONSTRAINT \"FollowUpInvitation_studentId_fkey\"\nFOREIGN KEY (\"studentId\")\nREFERENCES \"public\".\"Student\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FollowUpInvitation_studentId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FollowUpInvitation_studentId_fkey",
+          "public",
+          "\"public\".\"FollowUpInvitation\""
+        ]
+      }
+    ]
+  }
+]
