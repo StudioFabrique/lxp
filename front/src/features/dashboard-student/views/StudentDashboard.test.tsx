@@ -6,7 +6,11 @@ import { DEFAULT_DEMO_CONFIG, DemoContext } from "../../../store/DemoContext";
 
 import StudentDashboard from "./StudentDashboard";
 
-const dashboardState = vi.hoisted(() => ({ onboardingRequired: false, shouldAutoRedirect: false }));
+const dashboardState = vi.hoisted(() => ({
+  onboardingRequired: false,
+  shouldAutoRedirect: false,
+  hasFollowUp: false,
+}));
 
 vi.mock("../hooks/use-student-dashboard", () => ({
   useStudentDashboard: () => ({
@@ -34,7 +38,15 @@ vi.mock("../../../components/headers/Header", () => ({
 vi.mock("../../../components/wrappers/PageWrapper", () => ({
   default: ({ children }: PropsWithChildren) => <main>{children}</main>,
 }));
-vi.mock("../components/resume-parcours", () => ({ default: () => <div /> }));
+vi.mock("../../follow-up-form/usePendingFollowUp", () => ({
+  usePendingFollowUp: () => ({
+    form: dashboardState.hasFollowUp ? { formId: 1 } : null,
+    isError: false,
+    retry: vi.fn(),
+  }),
+}));
+vi.mock("../components/follow-up-hero", () => ({ default: () => <p>Formulaire à remplir</p> }));
+vi.mock("../components/resume-parcours", () => ({ default: () => <p>Reprise du parcours</p> }));
 vi.mock("../components/timeline/student-timeline", () => ({ default: () => <div /> }));
 vi.mock("../components/right-side/feeling-feedback", () => ({ default: () => <div /> }));
 vi.mock("../components/right-side/feedback-apprenant/student-accomplishments", () => ({ default: () => <div /> }));
@@ -47,6 +59,7 @@ describe("StudentDashboard", () => {
   beforeEach(() => {
     dashboardState.onboardingRequired = false;
     dashboardState.shouldAutoRedirect = false;
+    dashboardState.hasFollowUp = false;
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -91,5 +104,19 @@ describe("StudentDashboard", () => {
 
     expect(container.querySelector(".grid")).not.toBeNull();
     expect(container.querySelector('a[href="/student/onboarding"]')).toBeNull();
+  });
+
+  it("remplace la reprise par le formulaire de suivi à remplir", () => {
+    dashboardState.hasFollowUp = true;
+    act(() =>
+      root.render(
+        <MemoryRouter>
+          <StudentDashboard />
+        </MemoryRouter>,
+      ),
+    );
+
+    expect(container.textContent).toContain("Formulaire à remplir");
+    expect(container.textContent).not.toContain("Reprise du parcours");
   });
 });
