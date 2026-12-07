@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'dae3340eb8f66c82e5140f379b40427a8fed799abe03f86d4c40fd6988a81f93'>;
+  StorageHashBase<'2f8615900c3a84209362d11fed07e7aaba3012c21350d50e6c73988c4e311817'>;
 export type ExecutionHash =
-  ExecutionHashBase<'66190f9a80de94e86878e89872489dc18e562c01c8c62b54232716f90998ee70'>;
+  ExecutionHashBase<'d84438bf074f33dd14c6b31681f85efc816f2c85f7e568ba42d957810943422e'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -432,6 +432,36 @@ export type FieldOutputTypes = {
       readonly readTimeMs: CodecTypes['pg/int4@1']['output'];
       readonly courseId: CodecTypes['pg/int4@1']['output'];
       readonly studentId: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly FollowUpForm: {
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly parcoursId: CodecTypes['pg/int4@1']['output'];
+      readonly sendDelay: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly FollowUpInvitation: {
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly formId: CodecTypes['pg/int4@1']['output'];
+      readonly studentId: CodecTypes['pg/int4@1']['output'];
+      readonly status: CodecTypes['pg/text@1']['output'];
+      readonly attemptCount: CodecTypes['pg/int4@1']['output'];
+      readonly nextAttemptAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly lastAttemptAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly sentAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly lastError: CodecTypes['pg/text@1']['output'] | null;
+      readonly answers: CodecTypes['pg/json@1']['output'] | null;
+      readonly answeredAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly FollowUpQuestion: {
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly formId: CodecTypes['pg/int4@1']['output'];
+      readonly order: CodecTypes['pg/int4@1']['output'];
+      readonly label: CodecTypes['pg/text@1']['output'];
+      readonly type: CodecTypes['pg/text@1']['output'];
+      readonly choices: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
     };
     readonly Formation: {
       readonly id: CodecTypes['pg/int4@1']['output'];
@@ -897,6 +927,36 @@ export type FieldInputTypes = {
       readonly courseId: CodecTypes['pg/int4@1']['input'];
       readonly studentId: CodecTypes['pg/int4@1']['input'];
     };
+    readonly FollowUpForm: {
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly parcoursId: CodecTypes['pg/int4@1']['input'];
+      readonly sendDelay: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly FollowUpInvitation: {
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly formId: CodecTypes['pg/int4@1']['input'];
+      readonly studentId: CodecTypes['pg/int4@1']['input'];
+      readonly status: CodecTypes['pg/text@1']['input'];
+      readonly attemptCount: CodecTypes['pg/int4@1']['input'];
+      readonly nextAttemptAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly lastAttemptAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly sentAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly lastError: CodecTypes['pg/text@1']['input'] | null;
+      readonly answers: CodecTypes['pg/json@1']['input'] | null;
+      readonly answeredAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly FollowUpQuestion: {
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly formId: CodecTypes['pg/int4@1']['input'];
+      readonly order: CodecTypes['pg/int4@1']['input'];
+      readonly label: CodecTypes['pg/text@1']['input'];
+      readonly type: CodecTypes['pg/text@1']['input'];
+      readonly choices: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+    };
     readonly Formation: {
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly title: CodecTypes['pg/text@1']['input'];
@@ -1361,6 +1421,36 @@ export type StorageColumnTypes = {
       readonly readTimeMs: CodecTypes['pg/int4@1']['output'];
       readonly studentId: CodecTypes['pg/int4@1']['output'];
     };
+    readonly FollowUpForm: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly parcoursId: CodecTypes['pg/int4@1']['output'];
+      readonly sendDelay: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly FollowUpInvitation: {
+      readonly answeredAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly answers: CodecTypes['pg/json@1']['output'] | null;
+      readonly attemptCount: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly formId: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly lastAttemptAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly lastError: CodecTypes['pg/text@1']['output'] | null;
+      readonly nextAttemptAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly sentAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly status: CodecTypes['pg/text@1']['output'];
+      readonly studentId: CodecTypes['pg/int4@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly FollowUpQuestion: {
+      readonly choices: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly formId: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly label: CodecTypes['pg/text@1']['output'];
+      readonly order: CodecTypes['pg/int4@1']['output'];
+      readonly type: CodecTypes['pg/text@1']['output'];
+    };
     readonly Formation: {
       readonly adminId: CodecTypes['pg/int4@1']['output'];
       readonly code: CodecTypes['pg/text@1']['output'] | null;
@@ -1824,6 +1914,36 @@ export type StorageColumnInputTypes = {
       readonly lastOpenedAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly readTimeMs: CodecTypes['pg/int4@1']['input'];
       readonly studentId: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly FollowUpForm: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly parcoursId: CodecTypes['pg/int4@1']['input'];
+      readonly sendDelay: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly FollowUpInvitation: {
+      readonly answeredAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly answers: CodecTypes['pg/json@1']['input'] | null;
+      readonly attemptCount: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly formId: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly lastAttemptAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly lastError: CodecTypes['pg/text@1']['input'] | null;
+      readonly nextAttemptAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly sentAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly status: CodecTypes['pg/text@1']['input'];
+      readonly studentId: CodecTypes['pg/int4@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly FollowUpQuestion: {
+      readonly choices: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly formId: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly label: CodecTypes['pg/text@1']['input'];
+      readonly order: CodecTypes['pg/int4@1']['input'];
+      readonly type: CodecTypes['pg/text@1']['input'];
     };
     readonly Formation: {
       readonly adminId: CodecTypes['pg/int4@1']['input'];
@@ -2334,6 +2454,45 @@ export namespace Models {
     submission: public_AssignmentSubmission;
     readonly [RelationKeys]?: 'criterion' | 'submission';
   };
+  export type public_FollowUpForm = {
+    id: CodecTypes['pg/int4@1']['output'];
+    parcoursId: CodecTypes['pg/int4@1']['output'];
+    sendDelay: CodecTypes['pg/text@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    invitations: public_FollowUpInvitation[];
+    parcours: public_Parcours;
+    questions: public_FollowUpQuestion[];
+    readonly [RelationKeys]?: 'invitations' | 'parcours' | 'questions';
+  };
+  export type public_FollowUpQuestion = {
+    id: CodecTypes['pg/int4@1']['output'];
+    formId: CodecTypes['pg/int4@1']['output'];
+    order: CodecTypes['pg/int4@1']['output'];
+    label: CodecTypes['pg/text@1']['output'];
+    type: CodecTypes['pg/text@1']['output'];
+    choices: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+    form: public_FollowUpForm;
+    readonly [RelationKeys]?: 'form';
+  };
+  export type public_FollowUpInvitation = {
+    id: CodecTypes['pg/int4@1']['output'];
+    formId: CodecTypes['pg/int4@1']['output'];
+    studentId: CodecTypes['pg/int4@1']['output'];
+    status: CodecTypes['pg/text@1']['output'];
+    attemptCount: CodecTypes['pg/int4@1']['output'];
+    nextAttemptAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    lastAttemptAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+    sentAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+    lastError: CodecTypes['pg/text@1']['output'] | null;
+    answers: CodecTypes['pg/json@1']['output'] | null;
+    answeredAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    form: public_FollowUpForm;
+    student: public_Student;
+    readonly [RelationKeys]?: 'form' | 'student';
+  };
   export type public_Formation = {
     id: CodecTypes['pg/int4@1']['output'];
     title: CodecTypes['pg/text@1']['output'];
@@ -2495,6 +2654,7 @@ export namespace Models {
     admin: public_Admin;
     bonusSkills: public_BonusSkill[];
     contacts: public_ContactsOnParcours[];
+    followUpForms: public_FollowUpForm[];
     formation: public_Formation;
     groups: public_GroupsOnParcours[];
     modules: public_Module[];
@@ -2505,6 +2665,7 @@ export namespace Models {
       | 'admin'
       | 'bonusSkills'
       | 'contacts'
+      | 'followUpForms'
       | 'formation'
       | 'groups'
       | 'modules'
@@ -2569,6 +2730,7 @@ export namespace Models {
     availabilityNotifications: public_ContentAvailabilityNotification[];
     contentReadCredits: public_ContentReadCredit[];
     coursesRead: public_CourseRead[];
+    followUpInvitations: public_FollowUpInvitation[];
     formationAssessments: public_StudentFormationAssessment[];
     learningProfile: public_StudentLearningProfile | null;
     lessonRating: public_LessonRating[];
@@ -2584,6 +2746,7 @@ export namespace Models {
       | 'availabilityNotifications'
       | 'contentReadCredits'
       | 'coursesRead'
+      | 'followUpInvitations'
       | 'formationAssessments'
       | 'learningProfile'
       | 'lessonRating'
@@ -2843,6 +3006,9 @@ export declare const models: {
     AssignmentSubmission: Models.public_AssignmentSubmission;
     AssignmentSubmissionFile: Models.public_AssignmentSubmissionFile;
     AssignmentCriterionScore: Models.public_AssignmentCriterionScore;
+    FollowUpForm: Models.public_FollowUpForm;
+    FollowUpQuestion: Models.public_FollowUpQuestion;
+    FollowUpInvitation: Models.public_FollowUpInvitation;
     Formation: Models.public_Formation;
     Group: Models.public_Group;
     GroupsOnParcours: Models.public_GroupsOnParcours;
@@ -4598,6 +4764,253 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Student';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly FollowUpForm: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly parcoursId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly sendDelay: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'immediate'>;
+                  };
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['parcoursId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FollowUpForm';
+                    readonly columns: readonly ['parcoursId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Parcours';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly FollowUpInvitation: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly formId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly studentId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly status: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pending'>;
+                  };
+                };
+                readonly attemptCount: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly nextAttemptAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly lastAttemptAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                };
+                readonly sentAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                };
+                readonly lastError: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly answers: {
+                  readonly nativeType: 'json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                };
+                readonly answeredAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['formId', 'studentId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'FollowUpInvitation_due';
+                  readonly columns: readonly ['status', 'nextAttemptAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'FollowUpInvitation_formId_idx_3c13a9fa';
+                  readonly prefix: 'FollowUpInvitation_formId_idx';
+                  readonly columns: readonly ['formId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'FollowUpInvitation_studentId_idx_bf255322';
+                  readonly prefix: 'FollowUpInvitation_studentId_idx';
+                  readonly columns: readonly ['studentId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FollowUpInvitation';
+                    readonly columns: readonly ['formId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FollowUpForm';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FollowUpInvitation';
+                    readonly columns: readonly ['studentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Student';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly FollowUpQuestion: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly formId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly order: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly label: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly type: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly choices: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'FollowUpQuestion_formId_idx_3c13a9fa';
+                  readonly prefix: 'FollowUpQuestion_formId_idx';
+                  readonly columns: readonly ['formId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FollowUpQuestion';
+                    readonly columns: readonly ['formId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FollowUpForm';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -7033,6 +7446,18 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'AssignmentCriterionScore';
     };
+    readonly FollowUpForm: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FollowUpForm';
+    };
+    readonly FollowUpQuestion: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FollowUpQuestion';
+    };
+    readonly FollowUpInvitation: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FollowUpInvitation';
+    };
     readonly Formation: { readonly namespace: 'public' & NamespaceId; readonly model: 'Formation' };
     readonly Group: { readonly namespace: 'public' & NamespaceId; readonly model: 'Group' };
     readonly GroupsOnParcours: {
@@ -8958,6 +9383,257 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly FollowUpForm: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly parcoursId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sendDelay: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly invitations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FollowUpInvitation';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['formId'];
+                };
+              };
+              readonly parcours: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Parcours';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['parcoursId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly questions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FollowUpQuestion';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['formId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'FollowUpForm';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly parcoursId: { readonly column: 'parcoursId' };
+                readonly sendDelay: { readonly column: 'sendDelay' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly FollowUpInvitation: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly formId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly studentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly attemptCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly nextAttemptAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly lastAttemptAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly sentAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly lastError: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly answers: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly answeredAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly form: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FollowUpForm';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['formId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly student: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Student';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['studentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'FollowUpInvitation';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly formId: { readonly column: 'formId' };
+                readonly studentId: { readonly column: 'studentId' };
+                readonly status: { readonly column: 'status' };
+                readonly attemptCount: { readonly column: 'attemptCount' };
+                readonly nextAttemptAt: { readonly column: 'nextAttemptAt' };
+                readonly lastAttemptAt: { readonly column: 'lastAttemptAt' };
+                readonly sentAt: { readonly column: 'sentAt' };
+                readonly lastError: { readonly column: 'lastError' };
+                readonly answers: { readonly column: 'answers' };
+                readonly answeredAt: { readonly column: 'answeredAt' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly FollowUpQuestion: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly formId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly order: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly label: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly choices: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: true;
+              };
+            };
+            readonly relations: {
+              readonly form: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FollowUpForm';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['formId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'FollowUpQuestion';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly formId: { readonly column: 'formId' };
+                readonly order: { readonly column: 'order' };
+                readonly label: { readonly column: 'label' };
+                readonly type: { readonly column: 'type' };
+                readonly choices: { readonly column: 'choices' };
+              };
+            };
+          };
           readonly Formation: {
             readonly fields: {
               readonly id: {
@@ -10003,6 +10679,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['parcoursId'];
                 };
               };
+              readonly followUpForms: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FollowUpForm';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['parcoursId'];
+                };
+              };
               readonly formation: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -10908,6 +11595,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['studentId'];
                 };
               };
+              readonly followUpInvitations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FollowUpInvitation';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['studentId'];
+                };
+              };
               readonly formationAssessments: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -11651,6 +12349,24 @@ type ContractBase = Omit<
           readonly ref: {
             readonly namespace: 'public';
             readonly table: 'CourseAssignment';
+            readonly column: 'updatedAt';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
+          readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'FollowUpForm';
+            readonly column: 'updatedAt';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
+          readonly onUpdate: { readonly kind: 'generator'; readonly id: 'timestampNow' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'FollowUpInvitation';
             readonly column: 'updatedAt';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'timestampNow' };

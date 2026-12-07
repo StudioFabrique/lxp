@@ -4,6 +4,7 @@ import LessonReaderAndEditor from "../../../module-preview/components/preview/le
 import { Activity } from "../../../../utils/interfaces/activity";
 import { ACTIVITIES } from "../../../../config/urls";
 import { regexGeneric } from "../../../../config/constantes";
+import ErrorStatePlaceholder from "../../../../components/UI/error-state-placeholder";
 import { getApiErrorMessage } from "../../../../utils/helpers/api-error-message";
 import { resourcesApi } from "../../api/resources.api";
 
@@ -69,7 +70,7 @@ export default function ActivityContent({ parentId, activity, activityType, mode
   };
 
   if (loading) return <output aria-label="Chargement de l'activité" className="block space-y-4"><span className="sr-only">Chargement de l'activité…</span><div className="skeleton h-10 w-2/3" /><div className="skeleton h-64 w-full" /></output>;
-  if (loadError) return <div role="alert" className="alert alert-error">{loadError}</div>;
+  if (loadError) return <ErrorStatePlaceholder title="L'activité n'a pas pu être chargée" description={loadError} />;
 
   return <LessonReaderAndEditor
     parent="resource"

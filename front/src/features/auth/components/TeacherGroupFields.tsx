@@ -7,6 +7,7 @@ import { dashboardAdminApi } from "../../dashboard-admin/api/dashboard-admin.api
 import { groupApi } from "../../group/api/group.api";
 import { formatTitle } from "../../../utils/helpers/text-helpers";
 import OnboardingStudentIdentity from "./OnboardingStudentIdentity";
+import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 
 type Props = {
   name: string;
@@ -69,7 +70,7 @@ export default function TeacherGroupFields({
 
   const renderStudents = () => {
     if (students.isPending) {
-      return <p className="text-sm">Chargement des apprenants…</p>;
+      return <LoadingSkeleton variant="rows" label="Chargement des apprenants" />;
     }
     if (students.isError) {
       return (

@@ -31,6 +31,7 @@ import {
 import EmailTemplateSettings, {
   type EmailTemplateId,
 } from "../../profile/components/email-template-settings";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 const DEFAULT_NAME = "ANDRIA";
 const DEFAULT_LOGO_BACKGROUND = "#ffffff";
@@ -236,16 +237,11 @@ export default function InstanceSetup() {
             variant="setup"
           >
             {settingsQuery.isError && (
-              <div role="alert" className="alert alert-error mb-4">
-                <span>La configuration de l’instance est indisponible.</span>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  onClick={() => void settingsQuery.refetch()}
-                >
-                  Réessayer
-                </button>
-              </div>
+              <ErrorStatePlaceholder
+                title="La configuration de l’instance est indisponible"
+                onRetry={() => void settingsQuery.refetch()}
+                compact
+              />
             )}
             <form
               id="instance-setup-form"

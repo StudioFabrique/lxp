@@ -11,6 +11,7 @@ import { guard, lazyRoute } from "../utils/helpers/router-helpers";
 import { Navigate, RouteObject } from "react-router";
 import StudentOnboardingGate from "../components/guards/StudentOnboardingGate";
 import RouteGuard from "../components/guards/RouteGuard";
+import { studentFollowUpFormRoutes } from "../features/follow-up-form/routes";
 
 export const studentRoutes: RouteObject[] = [
   {
@@ -30,6 +31,7 @@ export const studentRoutes: RouteObject[] = [
               { index: true, element: <Navigate to="./dashboard" replace /> },
               guard("cursus", studentDashboardRoutes),
               guard("parcours", studentParcoursRoutes),
+              guard("parcours", studentFollowUpFormRoutes),
               guard("module", studentModulePreviewRoutes),
               guard("resource", studentResourcesRoutes),
               guard("cursus", studentCalendarRoutes),

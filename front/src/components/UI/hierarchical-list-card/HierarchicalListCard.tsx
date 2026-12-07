@@ -7,6 +7,7 @@ import { cn } from "../../../utils/cn";
 import { BoxWrapperNestingContext } from "../../wrappers/box-wrapper-nesting";
 import CursorGlowCard from "../cursor-glow-card";
 import Modal from "../modal/modal";
+import TruncatedText from "../truncated-text";
 import {
   HierarchicalListCardItem,
   HierarchicalListRow,
@@ -80,6 +81,7 @@ const HierarchicalListCard = ({
   const remainingItems = items.slice(maxItemsShown);
   const hasHeader = Boolean(title);
   const isNested = useContext(BoxWrapperNestingContext);
+  const titleClassName = "min-w-0 first-letter:uppercase text-xl font-bold";
 
   return (
     <>
@@ -142,14 +144,13 @@ const HierarchicalListCard = ({
                     </div>
                     <div className={cn("flex min-w-0 items-center gap-2", titleRowClassName)}>
                       {titleIcon ? <span className="flex shrink-0 items-center" aria-hidden="true">{titleIcon}</span> : null}
-                      <h4
-                        className={cn(
-                          "min-w-0 first-letter:uppercase text-xl font-bold",
-                          { truncate: truncateTitle },
-                        )}
-                      >
-                        {formatTitle(title)}
-                      </h4>
+                      {truncateTitle ? (
+                        <TruncatedText as="h4" to={to} className={titleClassName}>
+                          {formatTitle(title)}
+                        </TruncatedText>
+                      ) : (
+                        <h4 className={titleClassName}>{formatTitle(title)}</h4>
+                      )}
                     </div>
                     {description ? (
                       <div className={cn("mt-1 text-xs", headerBackgroundImage ? "text-white/80" : "text-base-content/80")}>
@@ -237,7 +238,8 @@ const HierarchicalListCard = ({
           leftLabel="Fermer"
           onLeftClick={() => setShowRemainingItems(false)}
           modalBoxStyle="max-w-2xl"
-          dialogAdditionalClass="z-20"
+          // Au-dessus du menu latéral (z-40) et de l'assistant (z-45), sous les menus d'actions des lignes (z-100).
+          dialogAdditionalClass="z-50"
         >
           <ul className="list mt-5 overflow-visible rounded-box border border-base-300 bg-base-200">
             {remainingItems.map((item) => (

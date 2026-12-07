@@ -20,6 +20,7 @@ import {
 } from "../student-assignments.utils";
 import { formatTitle } from "../../../utils/helpers/text-helpers";
 import { formatNumber } from "../../../utils/helpers/format-number";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
   dateStyle: "long",
@@ -112,16 +113,10 @@ export default function StudentAssignments() {
         <Loader variant="rows" label="Chargement des évaluations" />
       )}
       {!query.isPending && query.isError && (
-        <div className="alert alert-error" role="alert">
-          Impossible de charger les remises et évaluations.
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => void query.refetch()}
-          >
-            Réessayer
-          </button>
-        </div>
+        <ErrorStatePlaceholder
+          title="Impossible de charger les remises et évaluations"
+          onRetry={() => void query.refetch()}
+        />
       )}
       {!query.isPending && !query.isError && (
         <HierarchicalListCard

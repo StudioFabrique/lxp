@@ -5,6 +5,7 @@ import type { PermissionItem, PermissionTypes, RoleCounts } from "../../api/role
 import useRoleEdit from "../../hooks/useRoleEdit";
 import LoadingSkeleton from "../../../../components/loaders/LoadingSkeleton";
 import { PermissionIcon } from "./PermissionIcon";
+import ErrorStatePlaceholder from "../../../../components/UI/error-state-placeholder";
 
 type RolePermissionsModalProps = {
   role: RoleCounts;
@@ -105,9 +106,11 @@ export default function RolePermissionsModal({
         {isLoading ? (
           <LoadingSkeleton variant="rows" label="Chargement des permissions" />
         ) : isError ? (
-          <div className="alert alert-error">
-            Impossible de charger les permissions de ce rôle.
-          </div>
+          <ErrorStatePlaceholder
+            title="Impossible de charger les permissions de ce rôle"
+            description="Fermez puis rouvrez la fenêtre pour réessayer."
+            compact
+          />
         ) : (
           <>
             <section className="flex flex-col gap-3">

@@ -1,5 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { HierarchicalListRow } from "./HierarchicalListRow";
@@ -44,5 +46,19 @@ describe("HierarchicalListRow", () => {
 
     expect(event.defaultPrevented).toBe(true);
     expect(container.querySelector("[data-menu-open='true']")).not.toBeNull();
+  });
+
+  it("garde la ligne cliquable sans bouton d'ouverture lorsqu'il est masqué", () => {
+    const countLinks = (hideLinkAction: boolean) =>
+      renderToStaticMarkup(
+        <MemoryRouter>
+          <HierarchicalListRow
+            item={{ id: 1, title: "Sous-item", to: "/cible", hideLinkAction }}
+          />
+        </MemoryRouter>,
+      ).split('href="/cible"').length - 1;
+
+    expect(countLinks(false)).toBe(2);
+    expect(countLinks(true)).toBe(1);
   });
 });

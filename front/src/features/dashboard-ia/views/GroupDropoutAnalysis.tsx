@@ -16,6 +16,7 @@ import PageWrapper from "../../../components/wrappers/PageWrapper";
 import { dashboardIAApi } from "../api/dashboardIA.api";
 import { groupAnalysisNameLines } from "../helpers/group-analysis-name";
 import StudentAnalysisCard from "../components/StudentAnalysisCard";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 export default function GroupDropoutAnalysis() {
   const { groupId } = useParams();
@@ -124,9 +125,10 @@ export default function GroupDropoutAnalysis() {
           query.error.response?.status === 404 ? (
           <EmptyStatePlaceholder title="Aucune analyse IA disponible pour ce groupe." />
         ) : query.isError ? (
-          <BoxWrapper className="h-auto">
-            <p role="alert">Impossible de charger l’analyse de ce groupe.</p>
-          </BoxWrapper>
+          <ErrorStatePlaceholder
+            title="Impossible de charger l’analyse de ce groupe"
+            onRetry={() => void query.refetch()}
+          />
         ) : summary ? (
           <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

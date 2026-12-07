@@ -18,6 +18,7 @@ import { dashboardIAApi } from "../../dashboard-ia/api/dashboardIA.api";
 import { staffOnboardingApi } from "../api/staff-onboarding.api";
 import AuthIntroLoading from "../components/AuthIntroLoading";
 import { cn } from "../../../utils/cn";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 export default function StaffOnboarding() {
   const { user } = useContext(AuthContext);
@@ -51,17 +52,14 @@ export default function StaffOnboarding() {
     return <AuthIntroLoading />;
   if (admin ? adminStatus.isError : teacherStatus.isError)
     return (
-      <div role="alert" className="m-auto flex flex-col items-center gap-3">
-        <p>Impossible de charger votre accueil.</p>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() =>
+      <div className="m-auto w-full">
+        <ErrorStatePlaceholder
+          title="Impossible de charger votre accueil"
+          onRetry={() =>
             void (admin ? adminStatus.refetch() : teacherStatus.refetch())
           }
-        >
-          Réessayer
-        </button>
+          withBorder={false}
+        />
       </div>
     );
   if (saving || navigation.state !== "idle" || !required)

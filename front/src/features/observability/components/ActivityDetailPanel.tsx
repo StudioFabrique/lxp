@@ -19,6 +19,7 @@ import LoginsDetail from "./LoginsDetail";
 import PerformanceDetail from "./PerformanceDetail";
 import RequestsDetail from "./RequestsDetail";
 import SlowRequestsDetail from "./SlowRequestsDetail";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 const titles: Record<DetailKind, string> = {
   logins: "Détail des connexions",
@@ -84,18 +85,11 @@ export default function ActivityDetailPanel({
         {isPending ? (
           <LoadingSkeleton variant="rows" label="Chargement du détail" />
         ) : isError ? (
-          <div role="alert" className="alert alert-error">
-            <span>
-              Impossible de charger le détail. Réessayez dans un instant.
-            </span>
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={() => refetch()}
-            >
-              Réessayer
-            </button>
-          </div>
+          <ErrorStatePlaceholder
+            title="Impossible de charger le détail"
+            onRetry={() => void refetch()}
+            compact
+          />
         ) : data.kind === "logins" ? (
           <LoginsDetail data={data} onSelectUser={onSelectUser} />
         ) : data.kind === "failed-logins" ? (

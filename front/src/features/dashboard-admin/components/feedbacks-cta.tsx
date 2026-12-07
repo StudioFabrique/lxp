@@ -4,6 +4,7 @@ import CursorGlowCard from "../../../components/UI/cursor-glow-card";
 import BoxWrapper from "../../../components/wrappers/BoxWrapper";
 import { formatNumber } from "../../../utils/helpers/format-number";
 import { usePendingFeedbacks } from "../../feedbacks/hooks/usePendingFeedbacks";
+import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 
 export default function FeedbacksCta() {
   const { data, isPending, isError } = usePendingFeedbacks();
@@ -22,7 +23,7 @@ export default function FeedbacksCta() {
             <ArrowUpRight className="ml-auto size-4 shrink-0 text-base-content/60" aria-hidden="true" />
           </h2>
           {isPending ? (
-            <p className="text-sm">Chargement des feedbacks…</p>
+            <LoadingSkeleton variant="rows" label="Chargement des feedbacks" />
           ) : isError ? (
             <p role="alert" className="text-sm">Impossible de charger les feedbacks.</p>
           ) : total ? (

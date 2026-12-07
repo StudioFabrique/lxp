@@ -479,3 +479,41 @@ export async function sendDropoutSummaryEmail(input: {
     messageId: input.messageId, html,
   });
 }
+
+export async function sendFollowUpFormEmail(input: {
+  email: string;
+  firstname: string;
+  parcours: string;
+  formId: number;
+  messageId: string;
+}) {
+  if (mailerDisabled) return;
+  if (!regexMail.test(input.email)) throw { statusCode: 400, message: badQuery };
+  const destination =
+    env.ENVIRONMENT === "development" ? env.MAILER_DEV_RECIPIENT : input.email;
+  const formUrl = new URL(
+    `student/follow-up/${input.formId}`,
+    env.FRONT_URL ?? "http://localhost:5173/",
+  ).toString();
+  const context = await mailContext();
+  const parcours = formatDisplayTitle(input.parcours);
+  const html = layout(`
+    <h1 style="margin:0 0 20px;font-size:24px;line-height:32px">Votre avis sur votre parcours</h1>
+    <p>Bonjour ${escapeHtml(input.firstname)},</p>
+    <p>Vous avez terminé le parcours <strong>${escapeHtml(parcours)}</strong>. Quelques minutes suffisent pour répondre à son formulaire de suivi.</p>
+    ${button(formUrl, "Répondre au formulaire")}
+    <p>Si une connexion vous est demandée, vous retrouverez le formulaire sur votre tableau de bord.</p>
+  `, organizationName(context), instanceBrand(context));
+
+  return transporter.sendMail({
+    from: env.MAILER_FROM,
+    to: destination,
+    subject: `Votre avis sur le parcours ${parcours}`,
+    messageId: input.messageId,
+    html,
+    attachments: [
+      ...(await instanceLogoAttachment()),
+      ...andriaFooterLogoAttachment(),
+    ],
+  });
+}

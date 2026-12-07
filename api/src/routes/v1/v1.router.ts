@@ -39,6 +39,7 @@ import dashboardIa from "./dashboard-ia/dashboard-ia-router.ts";
 import demoRouter from "./demo/demo.router.ts";
 import assignmentRouter from "./assignment/assignment.router.ts";
 import observabilityRouter from "./observability/observability.router.ts";
+import followUpFormRouter from "./follow-up-form/follow-up-form.router.ts";
 import { mountRouter } from "../../utils/express/route-registry.ts";
 import {
   httpGetInstanceSettings,
@@ -63,6 +64,7 @@ mountRouter(v1Router, "/parcours", parcoursRouter);
 mountRouter(v1Router, "/skills", skillsRouter);
 mountRouter(v1Router, "/tag", tagRouter);
 mountRouter(v1Router, "/formation", formationRouter);
+mountRouter(v1Router, "/follow-up-form", followUpFormRouter);
 mountRouter(v1Router, "/bonus-skill", bonusSkillRouter);
 mountRouter(v1Router, "/objective", objectiveRouter);
 mountRouter(v1Router, "/modules", moduleRouter);

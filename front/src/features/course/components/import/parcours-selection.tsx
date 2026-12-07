@@ -16,6 +16,7 @@ import SelectableSubCard from "../../../../components/UI/selectable-sub-card";
 import FloatingBottomNavigation from "../../../../components/buttons/FloatingBottomNavigation";
 import { AuthContext } from "../../../../store/AuthProvider";
 import { isTeacherUser } from "../../../../utils/helpers/user-role";
+import ErrorStatePlaceholder from "../../../../components/UI/error-state-placeholder";
 
 type Props = {
   formationsList: Formation[];
@@ -109,7 +110,11 @@ const ParcoursSelection = ({
             </output>
           )}
           {!isFormationsLoading && formationsError && (
-            <div className="alert alert-error text-sm">{formationsError}</div>
+            <ErrorStatePlaceholder
+              title="Les formations n'ont pas pu être chargées"
+              description={formationsError}
+              compact
+            />
           )}
           {!isFormationsLoading &&
             !formationsError &&
@@ -215,7 +220,7 @@ const ParcoursSelection = ({
             </h3>
 
             {modulesList?.length === 0 ? (
-              <div className="alert alert-warning bg-warning/10 text-error border-warning/20 text-sm">
+              <div className="px-5 text-sm">
                 {isTeacher
                   ? "Aucun de mes modules n'est disponible pour ce parcours."
                   : "Aucun module disponible pour ce parcours."}

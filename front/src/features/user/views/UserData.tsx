@@ -5,7 +5,6 @@ import Header from "../../../components/headers/Header";
 import PageWrapper from "../../../components/wrappers/PageWrapper";
 import BoxWrapper from "../../../components/wrappers/BoxWrapper";
 import Loader from "../../../components/loaders/Loader";
-import ElementNotFound from "../../../components/UI/element-not-found";
 import UserConnection from "../components/user-data/UserConnection";
 import IndicatorsGrid from "../components/user-data/IndicatorsGrid";
 import PredictionButton from "../components/user-data/PredictionButton";
@@ -17,6 +16,7 @@ import AnalysisFeedbackForm from "../components/user-data/AnalysisFeedbackForm";
 import AnalysisHistory from "../components/user-data/AnalysisHistory";
 import DeclaredLearningProfile from "../components/user-data/DeclaredLearningProfile";
 import LinkPreview from "../../profile/components/information/LinkPreview";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 export default function UserData() {
   const { studentId } = useParams();
@@ -72,7 +72,9 @@ export default function UserData() {
       {isLoading ? (
         <Loader variant="detail" label="Chargement des informations de l'apprenant" />
       ) : isError ? (
-        <ElementNotFound message="Impossible de charger les informations de cet apprenant." />
+        <ErrorStatePlaceholder
+          title="Impossible de charger les informations de cet apprenant"
+        />
       ) : student ? (
         <>
           <BoxWrapper>

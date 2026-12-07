@@ -22,6 +22,7 @@ import { resourcesKeys } from "../api/resources.keys";
 import { Activity } from "../../../utils/interfaces/activity";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 import { formatNumber } from "../../../utils/helpers/format-number";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 export type ResourceListItem = {
   id: number;
@@ -103,19 +104,11 @@ export default function ResourcesHome() {
       {query.isPending ? (
         <LoadingSkeleton variant="cards" label="Chargement des ressources" />
       ) : query.isError ? (
-        <div role="alert" className="alert alert-error">
-          {getApiErrorMessage(
-            query.error,
-            "Les ressources n'ont pas pu être chargées.",
-          )}
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => query.refetch()}
-          >
-            Réessayer
-          </button>
-        </div>
+        <ErrorStatePlaceholder
+          title="Les ressources n'ont pas pu être chargées"
+          description={getApiErrorMessage(query.error, "Réessayez dans un instant.")}
+          onRetry={() => void query.refetch()}
+        />
       ) : (
         <ResourcesListCard
           resourcesList={query.data.list}

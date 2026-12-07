@@ -182,7 +182,7 @@ else
     # Les surcouches du mode suivent les fichiers qu'elles complètent.
     COMPOSE_FILES="$COMPOSE_FILES -f $MODE_BASE_COMPOSE_FILE"
     [ -z "$MODE_AI_COMPOSE_FILE" ] || COMPOSE_FILES="$COMPOSE_FILES -f $MODE_AI_COMPOSE_FILE"
-    LOG_SERVICES="app ai dropout-worker"
+    LOG_SERVICES="app ai dropout-worker follow-up-mail-worker"
 
     # Couche optionnelle : journaux (VictoriaLogs, Vector).
     case "${OBSERVABILITY_ENABLED:-false}" in
@@ -539,7 +539,7 @@ fi
 # démonstration.
 echo "Démarrage des applications..."
 if [ "$AI_ENABLED" = "true" ]; then
-    compose up -d --remove-orphans --wait --wait-timeout "${COMPOSE_WAIT_TIMEOUT:-600}" app dropout-worker
+    compose up -d --remove-orphans --wait --wait-timeout "${COMPOSE_WAIT_TIMEOUT:-600}" app dropout-worker follow-up-mail-worker
 else
     compose up -d --remove-orphans --wait --wait-timeout "${COMPOSE_WAIT_TIMEOUT:-600}" app
 fi

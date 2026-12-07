@@ -18,6 +18,7 @@ import {
 } from "../teacher-assignments.utils";
 import { cn } from "../../../utils/cn";
 import { formatNumber } from "../../../utils/helpers/format-number";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
   dateStyle: "medium",
@@ -113,16 +114,10 @@ export default function TeacherAssignments() {
         <Loader variant="cards" label="Chargement des devoirs" />
       )}
       {!query.isPending && query.isError && (
-        <div className="alert alert-error" role="alert">
-          Impossible de charger les évaluations.
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => void query.refetch()}
-          >
-            Réessayer
-          </button>
-        </div>
+        <ErrorStatePlaceholder
+          title="Impossible de charger les évaluations"
+          onRetry={() => void query.refetch()}
+        />
       )}
       {!query.isPending && !query.isError && assignments.length === 0 && (
         <EmptyStatePlaceholder title={emptyTitle} />

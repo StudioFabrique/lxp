@@ -9,10 +9,12 @@ import StudentAccomplishments from "../components/right-side/feedback-apprenant/
 import MostReadCourses from "../components/right-side/most-read-courses";
 import { useStudentDashboard } from "../hooks/use-student-dashboard";
 import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
-import BoxWrapper from "../../../components/wrappers/BoxWrapper";
 import { useDemoMode } from "../../../store/DemoContext";
 import { Link } from "react-router";
 import { ChartNoAxesCombined, Play } from "lucide-react";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
+import { usePendingFollowUp } from "../../follow-up-form/usePendingFollowUp";
+import FollowUpHero from "../components/follow-up-hero";
 
 const StudentDashboard = () => {
   const { demoMode } = useDemoMode();
@@ -24,6 +26,8 @@ const StudentDashboard = () => {
     hasLastLessons,
     learningContext,
   } = useStudentDashboard();
+
+  const followUp = usePendingFollowUp(!demoMode);
 
   const canResumeOnboarding =
     !demoMode && !learningContext.isError &&
@@ -62,18 +66,10 @@ const StudentDashboard = () => {
       </Header>
 
       {learningContext.isError ? (
-        <BoxWrapper className="min-h-[50vh] items-center justify-center text-center">
-          <p className="text-lg font-semibold">
-            Impossible de charger votre contexte pédagogique.
-          </p>
-          <button
-            type="button"
-            className="btn btn-primary mt-4"
-            onClick={() => void learningContext.refetch()}
-          >
-            Réessayer
-          </button>
-        </BoxWrapper>
+        <ErrorStatePlaceholder
+          title="Impossible de charger votre contexte pédagogique"
+          onRetry={() => void learningContext.refetch()}
+        />
       ) : null}
 
       {!learningContext.isError &&
@@ -89,12 +85,21 @@ const StudentDashboard = () => {
           className="flex flex-col gap-5 xl:col-span-2"
         >
           {/* <Notifications /> */}
+          {followUp.isError ? (
+            <ErrorStatePlaceholder
+              compact
+              title="Vos formulaires de suivi n'ont pas pu être chargés"
+              onRetry={followUp.retry}
+            />
+          ) : null}
+          {/* Un formulaire de suivi à remplir prend la place de la reprise. */}
+          {followUp.form ? <FollowUpHero form={followUp.form} /> : null}
           {hasLastLessons && lastLesson ? (
             <>
-              <ResumeActivity lastLesson={lastLesson} />
+              {followUp.form ? null : <ResumeActivity lastLesson={lastLesson} />}
               <ResumeActivities lastLessons={remainingLessons} />
             </>
-          ) : (
+          ) : followUp.form ? null : (
             <ResumeParcours />
           )}
           <StudentTimeline />

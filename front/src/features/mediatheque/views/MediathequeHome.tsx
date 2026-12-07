@@ -18,6 +18,7 @@ import type Media from "../interfaces/media";
 import type { MediaAssociatedActivity, MediaType } from "../interfaces/media";
 import { cn } from "../../../utils/cn";
 import { formatNumber } from "../../../utils/helpers/format-number";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 const mediaTypes: {
   type: MediaType;
@@ -157,12 +158,11 @@ function MediathequeHomePage() {
       {isLoading ? (
         <LoadingSkeleton variant="cards" label="Chargement des médias" />
       ) : error ? (
-        <div role="alert" className="alert alert-error">
-          {error}
-          <button type="button" className="btn btn-sm" onClick={refetch}>
-            Réessayer
-          </button>
-        </div>
+        <ErrorStatePlaceholder
+          title="Les médias n'ont pas pu être chargés"
+          description={error}
+          onRetry={refetch}
+        />
       ) : list.length > 0 ? (
         <MediaList
           medias={list as Media[]}

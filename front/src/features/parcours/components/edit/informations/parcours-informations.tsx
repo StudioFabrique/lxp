@@ -1,4 +1,11 @@
-import { FC, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  FC,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useSearchParams } from "react-router";
 import { toast } from "react-hot-toast";
 import { autoSaveToastId } from "../../../../../config/auto-submit-timer";
@@ -158,14 +165,15 @@ const ParcoursInformations: FC<Props> = ({ parcoursId }) => {
       const data = await updateParcours({ virtualClass: url });
       if (!data.success) throw new Error(data.message);
       toast.success(data.message, { id: autoSaveToastId });
-    } catch (error) { toast.error("Le lien vers la classe virtuelle n'a pas été mis à jour"); throw error; }
+    } catch (error) {
+      toast.error("Le lien vers la classe virtuelle n'a pas été mis à jour");
+      throw error;
+    }
   };
 
   return (
     <div className="flex flex-col gap-y-4">
-      <div
-        className="w-full grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-8"
-      >
+      <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-8">
         <BoxWrapper>
           <div className="flex flex-col gap-y-8" id="parcours-field-title">
             <ParcoursInformationsForm
@@ -178,8 +186,14 @@ const ParcoursInformations: FC<Props> = ({ parcoursId }) => {
                 endDateProp={parcoursEndDate}
                 label="Dates de parcours"
                 onSubmitDates={submitDates}
-                disabled={readOnly}
+                // Les dates sont figées dès la publication (règle également appliquée par l'API).
+                disabled={readOnly || Boolean(parcours?.isPublished)}
               />
+              {parcours?.isPublished && !readOnly ? (
+                <p className="mt-2 text-xs text-base-content/70">
+                  Les dates d'un parcours publié ne sont plus modifiables.
+                </p>
+              ) : null}
             </div>
             <VirtualClass
               onSave={saveVirtualClass}

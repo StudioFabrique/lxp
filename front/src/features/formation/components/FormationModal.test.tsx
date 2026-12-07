@@ -36,7 +36,8 @@ vi.mock("react-router", async (importOriginal) => {
   };
 });
 
-vi.mock("../../parcours/helpers/read-parcours-archive-formation", () => ({
+vi.mock("../../parcours/helpers/read-parcours-archive-formation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../parcours/helpers/read-parcours-archive-formation")>()),
   readParcoursArchiveFormationTitle: mocks.readArchiveTitle,
 }));
 

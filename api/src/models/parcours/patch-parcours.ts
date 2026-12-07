@@ -5,6 +5,7 @@ import type { Models } from "../../prisma/contract.d.ts";
 import { enrichContactsWithNames } from "../../helpers/enrich-contacts-with-names.ts";
 import { getAdmin } from "../../helpers/get-admin.ts";
 import { prisma } from "../../utils/db.ts";
+import { assertParcoursDatesEditable } from "../../helpers/published-parcours-dates.ts";
 import { assertCanUnassignTags, canUnassignTag } from "../tag/tag-access.ts";
 import { removeParcoursContactsFromModules } from "./remove-parcours-contacts-from-modules.ts";
 
@@ -75,7 +76,7 @@ async function patchParcours(
             ),
       ),
     )
-      .select("id", "startDate", "endDate", "formationId")
+      .select("id", "startDate", "endDate", "formationId", "isPublished")
       .include("tags", (related0) => related0.select("tagId", "addedBy"))
       .include("contacts", (related1) => related1.select("contactId"))
       .first();
@@ -176,6 +177,8 @@ async function patchParcours(
       existingParcours.startDate,
     );
     const endDate = resolveDateUpdate(payload.endDate, existingParcours.endDate);
+
+    assertParcoursDatesEditable(existingParcours, { startDate, endDate });
 
     if (startDate && endDate && startDate > endDate) {
       throw {

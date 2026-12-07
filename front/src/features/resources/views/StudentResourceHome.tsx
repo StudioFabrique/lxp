@@ -7,6 +7,7 @@ import TablePagination from "../../../components/table/TablePagination";
 import PageWrapper from "../../../components/wrappers/PageWrapper";
 import useStudentResources from "../hooks/useStudentResources";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 export default function StudentResourceHome() {
   const {
@@ -45,12 +46,10 @@ export default function StudentResourceHome() {
           label="Chargement des ressources supplémentaires"
         />
       ) : isError ? (
-        <div role="alert" className="alert alert-error">
-          Impossible de charger les ressources supplémentaires.
-          <button type="button" className="btn btn-sm" onClick={refetch}>
-            Réessayer
-          </button>
-        </div>
+        <ErrorStatePlaceholder
+          title="Impossible de charger les ressources supplémentaires"
+          onRetry={refetch}
+        />
       ) : dataList && dataList.length > 0 ? (
         <>
           <ResourcesListCard resourcesList={dataList} />

@@ -19,18 +19,23 @@ import HeaderMenu from "../../../components/UI/header-menu";
 import ImageHeader from "../../../../src/components/image-header/image-header";
 import {
   ChartNoAxesCombined,
+  ClipboardList,
   Download,
   Edit,
   GraduationCap,
-  LoaderCircle,
   Play,
   RocketIcon,
 } from "lucide-react";
+import FollowUpFormMissingModal from "../../follow-up-form/components/FollowUpFormMissingModal";
+import { useFollowUpFormShortcut } from "../../follow-up-form/useFollowUpFormShortcut";
+import { useParcoursFollowUp } from "../../follow-up-form/useParcoursFollowUp";
 import useParcoursView from "../hooks/useParcoursView";
 import Header from "../../../../src/components/headers/Header";
+import HeaderActions from "../../../components/headers/HeaderActions";
 import PageWrapper from "../../../components/wrappers/PageWrapper";
 import PermissionGuard from "../../../components/guards/PermissionGuard";
-import RoleRankGuard from "../../../components/guards/RoleRankGuard";
+import { AuthContext } from "../../../store/AuthProvider";
+import { hasRoleRank } from "../../../utils/helpers/user-role";
 import { AbilityContext } from "../../../rbac/AbilityProvider";
 import { parcoursApi } from "../api/parcours.api";
 import { cn } from "../../../utils/cn";
@@ -63,6 +68,7 @@ const ParcoursView = () => {
     enabled: currentRoute[0] === "student",
   });
   const ability = useContext(AbilityContext);
+  const { user } = useContext(AuthContext);
   const canEditParcours =
     ability.can("update", "parcours") && parcours.canManage !== false;
   const isStudent = !canEditParcours;
@@ -90,6 +96,12 @@ const ParcoursView = () => {
     pairedSections.length === 2 && pairedSections.includes(section)
       ? { open: arePairedSectionsOpen, onOpenChange: setArePairedSectionsOpen }
       : {};
+
+  const followUpForm = useFollowUpFormShortcut(Number(id));
+  const satisfactionFormId = useParcoursFollowUp(
+    Number(id),
+    currentRoute[0] === "student" && !demoMode,
+  );
 
   const exportParcoursMutation = useMutation({
     mutationFn: () => parcoursApi.mutations.exportParcours(Number(id)),
@@ -167,32 +179,36 @@ const ParcoursView = () => {
         description="Prévisualiser les modules qui composent ce parcours"
       >
         {canEditParcours ? (
-          <div className="flex gap-4 w-full">
-            <Link
-              to={`/admin/parcours/edit/${id}`}
-              className="btn btn-outline btn-primary"
-            >
-              <Edit />
-              Modifier le parcours
-            </Link>
-            <RoleRankGuard ranks={[0, 1]}>
-              <PermissionGuard action="read" object="parcours">
-                <button
-                  type="button"
-                  className="btn btn-outline btn-primary"
-                  disabled={exportParcoursMutation.isPending}
-                  onClick={() => exportParcoursMutation.mutate()}
-                >
-                  {exportParcoursMutation.isPending ? (
-                    <LoaderCircle className="size-5 animate-spin" />
-                  ) : (
-                    <Download />
-                  )}
-                  Exporter (.zip)
-                </button>
-              </PermissionGuard>
-            </RoleRankGuard>
-          </div>
+          <HeaderActions
+            actions={[
+              {
+                label: "Modifier le parcours",
+                icon: Edit,
+                to: `/admin/parcours/edit/${id}`,
+              },
+              {
+                label: "Exporter (.zip)",
+                icon: Download,
+                onSelect: () => exportParcoursMutation.mutate(),
+                permission: { action: "read", object: "parcours" },
+                hidden: !hasRoleRank(user, [0, 1]),
+                pending: exportParcoursMutation.isPending,
+              },
+              {
+                label: "Gérer le formulaire de suivi",
+                icon: ClipboardList,
+                onSelect: followUpForm.open,
+                hidden: !hasRoleRank(user, [0, 1]),
+                pending: followUpForm.isPending,
+              },
+            ]}
+          />
+        ) : satisfactionFormId !== null ? (
+          // Parcours terminé : le formulaire prend la place de « Mon avancement » jusqu'à la réponse.
+          <Link to={`/student/follow-up/${satisfactionFormId}`} className="btn btn-primary">
+            <ClipboardList className="size-4" aria-hidden="true" />
+            Répondre au formulaire de suivi
+          </Link>
         ) : currentRoute[0] === "student" && learningContext.data ? (
           <Link
             to={
@@ -293,6 +309,12 @@ const ParcoursView = () => {
         />
       ) : (
         <Error404 />
+      )}
+      {followUpForm.isMissing && (
+        <FollowUpFormMissingModal
+          onCancel={followUpForm.close}
+          onConfirm={followUpForm.create}
+        />
       )}
     </PageWrapper>
   );

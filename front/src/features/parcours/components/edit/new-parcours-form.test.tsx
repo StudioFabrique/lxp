@@ -5,7 +5,13 @@ import { describe, expect, it, vi } from "vitest";
 
 import NewParcoursForm from "./new-parcours-form";
 
-const formations = [{ id: 7, title: "Formation test" }];
+const formations = [
+  {
+    id: 7,
+    title: "Formation test",
+    parcours: [1, 2, 3].map((id) => ({ id, title: `Parcours ${id}` })),
+  },
+];
 
 async function renderForm(initialFormationId?: number) {
   const container = document.createElement("div");
@@ -40,18 +46,29 @@ describe("NewParcoursForm", () => {
     await cleanup();
   });
 
+  it("déplie les parcours restants dans la carte, sans seconde modale", async () => {
+    const { container, cleanup } = await renderForm();
+    expect(container.textContent).not.toContain("Parcours 3");
+
+    const more = [...container.querySelectorAll("button")].find(
+      (button) => button.textContent === "Afficher plus de parcours (1)",
+    );
+    await act(async () => more?.click());
+
+    expect(container.textContent).toContain("Parcours 3");
+    expect(container.querySelector("dialog")).toBeNull();
+    await cleanup();
+  });
+
   it("place le focus sur le nom après la sélection d'une formation", async () => {
     const { container, cleanup } = await renderForm();
-    const select = container.querySelector<HTMLSelectElement>("select[name=menu]");
+    const choose = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Choisir la formation Formation test"]',
+    );
     expect(container.querySelector("input[name=title]")).toBeNull();
     expect(container.textContent).not.toContain("Donner un nom au parcours");
 
-    await act(async () => {
-      if (select) {
-        select.value = "7";
-        select.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-    });
+    await act(async () => choose?.click());
 
     const title = container.querySelector<HTMLInputElement>(
       "input[name=title]",

@@ -6,6 +6,7 @@ import { useDemoMode } from "../../store/DemoContext";
 import { dashboardIAApi } from "../../features/dashboard-ia/api/dashboardIA.api";
 import { staffOnboardingApi } from "../../features/auth/api/staff-onboarding.api";
 import AppLoadingSkeleton from "../loaders/AppLoadingSkeleton";
+import ErrorStatePlaceholder from "../UI/error-state-placeholder";
 
 export default function StaffOnboardingGate() {
   const { user } = useContext(AuthContext);
@@ -15,10 +16,13 @@ export default function StaffOnboardingGate() {
   const teacher = useQuery({ queryKey: ["dropout-preferences"], queryFn: dashboardIAApi.queries.getDropoutPreferences, enabled: !demoMode && rank === 2 });
   if (!demoMode && ((rank === 1 && admin.isPending) || (rank === 2 && teacher.isPending))) return <AppLoadingSkeleton />;
   if (!demoMode && ((rank === 1 && admin.isError) || (rank === 2 && teacher.isError)))
-    return <div className="flex min-h-screen flex-col items-center justify-center gap-4" role="alert">
-      <p>Impossible de vérifier votre accueil.</p>
-      <button type="button" className="btn btn-primary" onClick={() => { (rank === 1 ? admin : teacher).refetch(); }}>Réessayer</button>
-    </div>;
+    return <main className="flex min-h-screen flex-col justify-center bg-base-100 px-6">
+      <ErrorStatePlaceholder
+        title="Impossible de vérifier votre accueil"
+        onRetry={() => void (rank === 1 ? admin : teacher).refetch()}
+        withBorder={false}
+      />
+    </main>;
   if (!demoMode && ((rank === 1 && admin.data?.required) || (rank === 2 && teacher.data?.onboardingRequired)))
     return <Navigate to="/staff/onboarding" replace />;
   return <Outlet />;

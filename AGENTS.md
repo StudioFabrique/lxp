@@ -122,6 +122,16 @@ const inputClassName = cn("input input-bordered", hasError && "input-error");
 - Placer les hooks et utilitaires partagés dans des fichiers dédiés.
 - Appliquer cette règle aux nouveaux composants et aux composants refactorisés, sans lancer une réorganisation globale non demandée.
 
+## Frontend : états de chargement et échecs de chargement
+
+- Tout chargement visible s'affiche avec un squelette, jamais avec un simple texte « Chargement… » ni un écran vide. Utiliser `front/src/components/loaders/LoadingSkeleton.tsx` (`cards`, `rows`, `detail`, `panel`) avec un `label` qui nomme ce qui est chargé, ou des éléments DaisyUI `skeleton` reprenant la forme du contenu attendu.
+- L'indicateur tournant reste réservé à l'action en cours d'un bouton.
+- Tout échec de chargement d'une vue, d'une section ou d'un panneau s'affiche avec `front/src/components/UI/error-state-placeholder.tsx` (`ErrorStatePlaceholder`), qui reprend la présentation centrée de `EmptyStatePlaceholder` : icône, message, puis bouton « Réessayer » séparé du texte.
+- Ne pas utiliser de bandeau `alert alert-error`, ni un texte brut suivi d'un bouton sur la même ligne, pour un échec de chargement.
+- Utiliser `compact` dans les modales, panneaux latéraux et blocs de formulaire, où la pleine hauteur serait disproportionnée.
+- Donner un titre qui nomme ce qui n'a pas pu être chargé, passer le message exploitable dans `description` (via `getApiErrorMessage` pour une erreur d'API) et fournir `onRetry` dès que la lecture peut être relancée.
+- Les erreurs de saisie ou d'enregistrement ne relèvent pas de cette règle : elles restent près des champs ou en notification, en conservant les valeurs saisies.
+
 ## Frontend : accessibilité et interactions
 
 - Relier chaque label à son contrôle avec `htmlFor` et un identifiant unique, par exemple `useId`. Donner un nom accessible aux boutons constitués uniquement d'une icône.

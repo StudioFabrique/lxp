@@ -51,6 +51,10 @@
               "message": "Rôles. Définissez les rôles et les permissions associées à chaque profil."
             },
             {
+              "selector": "aside a[href=\"/admin/notifications\"]",
+              "message": "Gestion des notifications. Retrouvez les formulaires de suivi de parcours et les notifications périodiques."
+            },
+            {
               "selector": "aside a[href=\"/admin/tags\"]",
               "message": "Tags. Classez vos contenus avec des tags pour les retrouver plus vite."
             },

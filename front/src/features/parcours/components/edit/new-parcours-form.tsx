@@ -5,16 +5,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { newParcoursSchema } from "../../parcours.schema";
 import { showFormErrors } from "../../../../components/form/form-errors";
 import { Link } from "react-router";
-import Selecter from "../../../../components/UI/selecter/selecter.component";
+import FormationCardPicker, {
+  type FormationChoice,
+} from "../create/FormationCardPicker";
 import { cn } from "../../../../utils/cn";
 
-type Item = {
-  id: number;
-  title: string;
-};
-
 type Props = {
-  formations: Array<Item>;
+  formations: FormationChoice[];
   initialFormationId?: number;
   onCreateFormation?: () => void;
   onSubmit: ({
@@ -78,11 +75,10 @@ const NewParcoursForm: FC<Props> = ({
       <div className="font-bold">
         <div className="flex flex-col gap-y-4">
           <div className="flex flex-col gap-y-4">
-            <Selecter
-              list={formations}
-              title="A quelle formation souhaitez-vous attacher ce parcours ?"
-              defaultItem={{ id: initialFormationId ?? 0, title: "" }}
-              onSelectItem={handleFormation}
+            <FormationCardPicker
+              formations={formations}
+              selectedId={formationId}
+              onSelect={handleFormation}
             />
             <Link
               className="text-xs underline font-normal pl-2"

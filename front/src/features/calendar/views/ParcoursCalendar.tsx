@@ -26,6 +26,7 @@ import {
 } from "../components/read-calendar-utils";
 import { formatDate } from "../components/calendar-utils";
 import { type ParcoursOption } from "./CalendarHome.types";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 function getSelectionTimeLabel(event: CalendarEvent): string {
   if (event.category === "assignment") {
@@ -170,12 +171,10 @@ export function ParcoursCalendar({
         </output>
       )}
       {!query.isPending && query.isError && (
-        <p role="alert">
-          Impossible de charger le calendrier.
-          <button className="btn btn-sm" onClick={() => void query.refetch()}>
-            Réessayer
-          </button>
-        </p>
+        <ErrorStatePlaceholder
+          title="Impossible de charger le calendrier"
+          onRetry={() => void query.refetch()}
+        />
       )}
       {!query.isPending && !query.isError && (
         <>
