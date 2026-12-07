@@ -2,10 +2,12 @@ import { formatTitle } from "../../../../utils/helpers/text-helpers";
 import { useContext, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
-import { GraduationCap, PlusCircle, Rocket } from "lucide-react";
+import { ClipboardList, GraduationCap, PlusCircle, Rocket } from "lucide-react";
 import toast from "react-hot-toast";
 
 import Header from "../../../../components/headers/Header";
+import { followUpFormListPath } from "../../../follow-up-form/follow-up-form.paths";
+import HeaderActions from "../../../../components/headers/HeaderActions";
 import PageWrapper from "../../../../components/wrappers/PageWrapper";
 import PermissionGuard from "../../../../components/guards/PermissionGuard";
 import TablePagination from "../../../../components/table/TablePagination";
@@ -41,15 +43,20 @@ const AdminParcoursManagement = ({
   const usesFullWidthLayout = !isAdmin || (isTeacher && formations.length <= 1);
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [parcoursFormationId, setParcoursFormationId] = useState<number | null>(null);
-  const isParcoursModalOpen = isAdmin &&
-    (parcoursFormationId !== null || searchParams.get("createParcours") === "true");
+  const [parcoursFormationId, setParcoursFormationId] = useState<number | null>(
+    null,
+  );
+  const isParcoursModalOpen =
+    isAdmin &&
+    (parcoursFormationId !== null ||
+      searchParams.get("createParcours") === "true");
   const requestedFormationId = Number(searchParams.get("formationId"));
-  const initialFormationId = parcoursFormationId && parcoursFormationId > 0
-    ? parcoursFormationId
-    : Number.isInteger(requestedFormationId) && requestedFormationId > 0
-      ? requestedFormationId
-      : undefined;
+  const initialFormationId =
+    parcoursFormationId && parcoursFormationId > 0
+      ? parcoursFormationId
+      : Number.isInteger(requestedFormationId) && requestedFormationId > 0
+        ? requestedFormationId
+        : undefined;
   const [parcoursToDelete, setParcoursToDelete] =
     useState<ParcoursSummary | null>(null);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
@@ -213,31 +220,29 @@ const AdminParcoursManagement = ({
         }
       >
         {isAdmin ? (
-          <div className="flex flex-wrap justify-end gap-2">
-            {/* Même style que les actions des autres en-têtes de page (bouton contour primaire). */}
-            <PermissionGuard action="write" object="formation">
-              <button
-                type="button"
-                className="btn btn-outline btn-primary"
-                onClick={openFormationCreation}
-              >
-                <PlusCircle />
-                Créer une formation
-              </button>
-            </PermissionGuard>
-            {formations.length > 0 ? (
-              <PermissionGuard action="write" object="parcours">
-                <button
-                  type="button"
-                  className="btn btn-outline btn-primary"
-                  onClick={() => setParcoursFormationId(-1)}
-                >
-                  <PlusCircle />
-                  Créer un parcours
-                </button>
-              </PermissionGuard>
-            ) : null}
-          </div>
+          <HeaderActions
+            actions={[
+              {
+                label: "Créer une formation",
+                icon: GraduationCap,
+                onSelect: openFormationCreation,
+                permission: { action: "write", object: "formation" },
+              },
+              {
+                label: "Créer un parcours",
+                icon: Rocket,
+                onSelect: () => setParcoursFormationId(-1),
+                permission: { action: "write", object: "parcours" },
+                hidden: formations.length === 0,
+              },
+              {
+                label: "Gérer les formulaires de suivi",
+                icon: ClipboardList,
+                to: followUpFormListPath,
+                hidden: !hasRoleRank(user, [0, 1]),
+              },
+            ]}
+          />
         ) : null}
       </Header>
 
@@ -254,7 +259,12 @@ const AdminParcoursManagement = ({
       ) : null}
 
       <section
-        className={cn("grid items-start gap-5", usesFullWidthLayout ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-2 xl:grid-cols-3")}
+        className={cn(
+          "grid items-start gap-5",
+          usesFullWidthLayout
+            ? "grid-cols-1"
+            : "grid-cols-1 lg:grid-cols-2 xl:grid-cols-3",
+        )}
       >
         {paginatedFormations?.length === 0 ? (
           <div className="col-span-full">
@@ -340,7 +350,9 @@ const AdminParcoursManagement = ({
         />
       ) : null}
 
-      {isAdmin && (formationModal.isOpen || searchParams.get("createFormation") === "true") ? (
+      {isAdmin &&
+      (formationModal.isOpen ||
+        searchParams.get("createFormation") === "true") ? (
         <FormationModal
           formationId={formationModal.formationId}
           onClose={closeFormationModal}
