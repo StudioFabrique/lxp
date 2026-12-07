@@ -25,7 +25,7 @@ import {
   type RoleCounts,
 } from "../api/role.api";
 import RoleCard from "../components/RoleCard";
-import RolePermissionsDrawer from "../components/permissions/RolePermissionsDrawer";
+import RolePermissionsModal from "../components/permissions/RolePermissionsModal";
 import RoleForm from "../components/role-form/RoleForm";
 import { useRoleActions } from "../hooks/useRoleActions";
 import { formatNumber } from "../../../utils/helpers/format-number";
@@ -346,7 +346,7 @@ const RoleList = () => {
       </PermissionGuard>
 
       {permissionDrawer ? (
-        <RolePermissionsDrawer
+        <RolePermissionsModal
           role={permissionDrawer.role}
           permissionType={permissionDrawer.type}
           permissionLabel={permissionDrawer.label}

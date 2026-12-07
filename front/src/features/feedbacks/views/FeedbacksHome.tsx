@@ -1,19 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { feedbacksApi } from "../api/feedbacks.api";
 import FeedbacksList from "../components/FeedbacksList";
+import PendingFeedbacks from "../components/PendingFeedbacks";
 import BoxWrapper from "../../../../src/components/wrappers/BoxWrapper";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 
 const FeedbacksHome = () => {
   const { data: feedbacks = [], isPending, isError } = useQuery({
-    queryKey: ["last-feedbacks"],
-    queryFn: feedbacksApi.queries.getLastFeedbacks,
+    queryKey: ["feedbacks", "reviewed"],
+    queryFn: feedbacksApi.queries.getReviewedFeedbacks,
   });
 
   return (
     <div className="flex flex-col gap-y-4">
       <h1 className="text-2xl font-bold">Feedbacks des apprenants</h1>
-      <section className="w-full">
+      <PendingFeedbacks />
+      <section className="flex w-full flex-col gap-y-2">
+        <h2 className="font-bold">Traités</h2>
         {isPending ? (
           <LoadingSkeleton variant="rows" label="Chargement des feedbacks" />
         ) : isError ? (
@@ -24,7 +27,7 @@ const FeedbacksHome = () => {
           <div className="w-full mt-2">
             <BoxWrapper>
               <p>
-                Vous n'avez reçu aucun feedback de la part de vos apprenants.
+                Aucun feedback traité pour le moment.
               </p>
             </BoxWrapper>
           </div>

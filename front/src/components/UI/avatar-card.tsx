@@ -1,11 +1,12 @@
 import { CheckCircle } from "lucide-react";
 import FeelingLevel from "./feeling-level";
 import { localeTime } from "../../../src/utils/helpers/locale-date";
-import AppImage from "./image/app-image";
+import { AvatarSmall } from "../avatar/AvatarSmall";
 
 interface AvatarCardProps {
   _id: string;
-  avatarSrc: string;
+  /** Sans photo, les initiales sont affichées. */
+  avatarSrc?: string | null;
   username: string;
   message: string;
   feelingLevel: number;
@@ -26,6 +27,7 @@ export default function AvatarCard({
   studentId,
   onReview,
 }: Readonly<AvatarCardProps>) {
+  const [firstname = "", ...lastname] = username.trim().split(/\s+/);
   const handleReview = () => {
     if (!hasBeenReviewed) {
       onReview(studentId, _id);
@@ -35,11 +37,15 @@ export default function AvatarCard({
   return (
     <>
       <span className="text-xs flex items-start gap-x-4">
-        <div className="avatar">
-          <div className="w-12 mask mask-squircle">
-            <AppImage src={avatarSrc} alt={`Avatar de ${username}`} />
-          </div>
-        </div>
+        <AvatarSmall
+          user={{
+            avatar: avatarSrc ?? undefined,
+            firstname,
+            lastname: lastname.join(" "),
+          }}
+          noImgClassName="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-content"
+          imgClassName="size-12 shrink-0 rounded-full object-cover"
+        />
         <div className="h-5/6 flex-1 flex flex-col gap-y-2">
           <h2 className="font-bold capitalize">
             {username}

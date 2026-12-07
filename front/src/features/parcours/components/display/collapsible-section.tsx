@@ -11,6 +11,8 @@ type CollapsibleSectionProps = {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   className?: string;
+  /** Le contenu occupe toute la hauteur de la carte et défile au-delà. */
+  fillHeight?: boolean;
 };
 
 const CollapsibleSection = ({
@@ -22,10 +24,16 @@ const CollapsibleSection = ({
   open,
   onOpenChange,
   className,
+  fillHeight = false,
 }: CollapsibleSectionProps) => {
   return (
     <details
-      className={cn("group min-w-0 rounded-lg bg-secondary/20", className)}
+      className={cn(
+        "group min-w-0 rounded-lg bg-secondary/20",
+        // La hauteur minimale sert quand aucune carte voisine n'étire celle-ci.
+        fillHeight && "relative flex-1 open:min-h-88",
+        className,
+      )}
       open={open ?? defaultOpen}
       onToggle={(event) => onOpenChange?.(event.currentTarget.open)}
     >
@@ -46,7 +54,15 @@ const CollapsibleSection = ({
         </span>
         <span className="mt-3 block group-open:hidden">{preview}</span>
       </summary>
-      <div className="px-5 pb-5 pt-1">{children}</div>
+      {/* Hors flux : le contenu ne doit pas agrandir la rangée qu'il remplit. `top-15` correspond à la hauteur du titre. */}
+      <div
+        className={cn(
+          "px-5 pb-5 pt-1",
+          fillHeight && "absolute inset-x-0 bottom-0 top-15 overflow-y-auto",
+        )}
+      >
+        {children}
+      </div>
     </details>
   );
 };

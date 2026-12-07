@@ -1,4 +1,4 @@
-import { useContext, useState, type ReactNode } from "react";
+import { useContext, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { MoveUpRight } from "lucide-react";
 import type { FormationParcoursSummary } from "../interfaces/parcours-summary";
@@ -15,7 +15,6 @@ type LastParcoursProps = {
   parcours: FormationParcoursSummary[];
   isLoading: boolean;
   showQuickActions?: boolean;
-  sideContent?: ReactNode;
   /** La checklist « Bien démarrer » occupe le haut de la page : la carte vide réduit sa hauteur minimale d'autant, pour ne pas dépasser l'écran. */
   hasOnboarding?: boolean;
 };
@@ -24,7 +23,6 @@ export default function LastParcours({
   parcours,
   isLoading,
   showQuickActions = true,
-  sideContent,
   hasOnboarding = false,
 }: Readonly<LastParcoursProps>) {
   const { user } = useContext(AuthContext);
@@ -99,7 +97,7 @@ export default function LastParcours({
         </div>
       )}
 
-      <div className={cn(hasHeader && "mt-4", "grid grid-cols-1 items-start gap-x-6 gap-y-2", sideContent && "2xl:grid-cols-[minmax(0,1fr)_20rem]")}>
+      <div className={cn(hasHeader && "mt-4", "grid grid-cols-1 gap-y-2")}>
         <div className="min-w-0">
           {isLoading ? (
             <div className={cn("grid gap-5", gridClassName)}>
@@ -155,7 +153,6 @@ export default function LastParcours({
             </div>
           )}
         </div>
-        {sideContent && <div className="mt-4 flex min-w-0 2xl:col-start-2 2xl:row-start-1 2xl:mt-0">{sideContent}</div>}
       </div>
       {formationModal.isOpen || searchParams.get("createFormation") === "true" ? (
         <FormationModal formationId={formationModal.formationId} onClose={closeFormationModal} />

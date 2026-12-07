@@ -36,8 +36,8 @@ export function Indicator({
         style={
           {
             "--value": percent ?? 0,
-            "--size": "4.5rem",
-            "--thickness": "5px",
+            "--size": "3.25rem",
+            "--thickness": "4px",
           } as React.CSSProperties
         }
         role="progressbar"
@@ -46,7 +46,7 @@ export function Indicator({
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <span className="text-sm font-semibold">
+        <span className="text-xs font-semibold">
           {percent === null ? "—" : `${percent}%`}
         </span>
       </div>

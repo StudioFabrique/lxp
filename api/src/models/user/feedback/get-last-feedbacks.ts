@@ -6,6 +6,8 @@ import { imageToDataUrl } from "../../../utils/images/image-source.ts";
 import { Types } from "mongoose";
 import type { IUser } from "../../../utils/interfaces/db/user.ts";
 
+const MAX_FEEDBACKS = 50;
+
 export default async function getLastFeedbacks(
   teacherId: string,
   notReviewed: boolean,
@@ -28,28 +30,20 @@ export default async function getLastFeedbacks(
   );
 
   // retourne la liste des feedbacks vu ou non vus dont les apprenants
-  // ont cours avec l'utilisateur
-  let result = notReviewed
-    ? await StudentFeedback.find({
-        $and: [{ user: { $in: ids } }, { hasBeenReviewed: true }],
-      })
-        .sort({ feedbackAt: "desc" })
-        .limit(5)
-        .populate<{ user: IUser }>("user", {
-          firstname: 1,
-          lastname: 1,
-          avatar: 1,
-        })
-    : await StudentFeedback.find({
-        $and: [{ user: { $in: ids } }, { hasBeenReviewed: false }],
-      })
-        .sort({ feedbackAt: "desc" })
-        .limit(5)
-        .populate<{ user: IUser }>("user", {
-          firstname: 1,
-          lastname: 1,
-          avatar: 1,
-        });
+  // ont cours avec l'utilisateur. `notReviewed` à vrai désigne en réalité les
+  // feedbacks traités : le paramètre d'URL est conservé tel quel.
+  const filter = { user: { $in: ids }, hasBeenReviewed: notReviewed };
+  const [result, total] = await Promise.all([
+    StudentFeedback.find(filter)
+      .sort({ feedbackAt: "desc" })
+      .limit(MAX_FEEDBACKS)
+      .populate<{ user: IUser }>("user", {
+        firstname: 1,
+        lastname: 1,
+        avatar: 1,
+      }),
+    StudentFeedback.countDocuments(filter),
+  ]);
 
   // retourne la liste des identifiants des formateurs ayant vus les feedbacks
   const teachersIds = result
@@ -85,5 +79,5 @@ export default async function getLastFeedbacks(
       })[0] ?? "",
   }));
 
-  return feedbacks;
+  return { feedbacks, total };
 }

@@ -126,7 +126,7 @@ comptes restent inchangés.
 
 Deux points de vigilance :
 
-- le compte équipe pédagogique doit être de **rang ≤ 2**. `isRestrictedToEnrollment`
+- le compte équipe pédagogique est de **rang 2** (formateur). `isRestrictedToEnrollment`
   (`api/src/utils/services/permissions/accessible-parcours.ts`) limiterait un rang
   supérieur à ses seules inscriptions, et l'espace d'administration paraîtrait vide ;
 - le compte apprenant doit appartenir à un **groupe rattaché à un parcours publié**,
@@ -135,6 +135,20 @@ Deux points de vigilance :
 `npm run demo:seed` (`api/src/scripts/demo-seed.ts`) crée ou répare les deux
 comptes, leurs miroirs PostgreSQL et l'inscription de l'apprenant. Il est
 idempotent, et refuse de tourner si `DEMO_MODE` n'est pas actif.
+
+Il génère aussi les données fictives des indicateurs
+(`api/src/scripts/demo-seed-indicators.ts`) : six apprenants fictifs répartis
+dans les groupes des parcours publiés, leur activité, l'historique des analyses
+et la dernière analyse de décrochage de chaque groupe. Ces données ne sont pas
+dans le dump : leurs dates sont relatives au jour de l'exécution, les
+indicateurs portant sur les trente derniers jours. Relancez `demo:seed` pour les
+rafraîchir. Les scénarios sont dans `demo-indicator-profiles.ts`.
+
+Le compte « équipe pédagogique » (`DEMO_ADMIN_EMAIL`) est un **formateur**,
+affecté à tous les parcours publiés et à leurs modules : la page « Évaluations »
+et la carte « Alertes » sont réservées à ce rôle. Le seed crée trois devoirs par
+parcours (évalué, à corriger, à venir), décrits dans
+`demo-assignment-scenarios.ts`.
 
 ## La consultation seule côté interface
 
@@ -178,6 +192,9 @@ au prochain rafraîchissement des données.
    (`api/src/helpers/calculate-module-progress.ts`).
 2. `npm run dump`, qui écrit dans `api/dumps/`.
 3. Déplacer le résultat dans **`api/dumps/demo/`**, qui est versionné.
+4. **Anonymiser avant de committer** : noms, e-mails (domaine `demo.invalid`),
+   téléphones, auteurs des contenus, empreintes de mots de passe, jetons de
+   session et métadonnées des documents joints.
 
 **Contrainte sur les médias.** Le SQL et le dump Mongo sont compacts et vont
 sans problème dans le dépôt. Les fichiers d'activités, non : privilégier les
@@ -188,14 +205,20 @@ des images compressées, plutôt que des vidéos déposées localement.
 
 En local :
 
+Définissez `DEMO_MODE=true`, dans `api/.env` ou dans le dossier `runtime`
+d'Infisical, puis lancez :
+
 ```bash
-npm run init:demo   # restaure api/dumps/demo/ puis prépare les comptes
+npm run init   # restaure api/dumps/demo/ puis prépare les comptes
 ```
 
-Sans Infisical, la commande active aussi `DEMO_MODE=true` dans `api/.env` et
-demande les adresses des deux comptes de démonstration si elles manquent. Avec
-Infisical, renseignez `DEMO_MODE=true`, `DEMO_ADMIN_EMAIL` et
-`DEMO_STUDENT_EMAIL` dans le dossier `runtime` avant de lancer la commande.
+La variable suffit à choisir le mode : l'option `--with-data` n'a alors pas
+d'effet. Au tout premier lancement sans `api/.env`, le script crée ce fichier
+avec `DEMO_MODE=false` : passez la variable à `true` puis relancez la commande.
+
+Sans Infisical, la commande demande les adresses des deux comptes de
+démonstration si elles manquent. Avec Infisical, renseignez aussi
+`DEMO_ADMIN_EMAIL` et `DEMO_STUDENT_EMAIL` dans le dossier `runtime`.
 Dans les deux cas, le Compose local ne démarre que les bases LXP ; la base et le
 service IA restent arrêtés.
 

@@ -61,6 +61,7 @@ const Contacts = ({ open, onOpenChange }: ContactsProps) => {
         icon={<Users className="size-5 shrink-0" aria-hidden="true" />}
         className="bg-transparent"
         defaultOpen={contacts.length <= 2}
+        fillHeight={contacts.length > 3}
         open={open}
         onOpenChange={onOpenChange}
         preview={
@@ -84,7 +85,7 @@ const Contacts = ({ open, onOpenChange }: ContactsProps) => {
           </span>
         }
       >
-        <div className="flex flex-col gap-y-2 overflow-y-auto max-h-72">
+        <div className="flex flex-col gap-y-2">
           {contactsList}
         </div>
       </CollapsibleSection>

@@ -1,5 +1,7 @@
 import { formatTitle } from "../../../utils/helpers/text-helpers";
 import { useContext, useState, type ReactNode } from "react";
+import { Link } from "react-router";
+import { ArrowUpRight } from "lucide-react";
 
 import { cn } from "../../../utils/cn";
 import { BoxWrapperNestingContext } from "../../wrappers/box-wrapper-nesting";
@@ -36,6 +38,11 @@ type HierarchicalListCardProps = {
   fullWidth?: boolean;
   disableHoverScale?: boolean;
   glowIntensity?: number;
+  /** Contenu libre affiché à la place de la liste d'éléments. */
+  children?: ReactNode;
+  /** Rend toute la carte cliquable ; l'action et le pied restent utilisables. */
+  to?: string;
+  ariaLabel?: string;
 };
 
 const HierarchicalListCard = ({
@@ -64,6 +71,9 @@ const HierarchicalListCard = ({
   fullWidth = false,
   disableHoverScale = false,
   glowIntensity = 1,
+  children,
+  to,
+  ariaLabel,
 }: HierarchicalListCardProps) => {
   const [showRemainingItems, setShowRemainingItems] = useState(false);
   const visibleItems = items.slice(0, maxItemsShown);
@@ -100,6 +110,8 @@ const HierarchicalListCard = ({
               <li
                 className={cn(
                   "rounded-t-[inherit] p-4 pb-3",
+                  // Marges égales des deux côtés ; la flèche d'une carte cliquable tient dans le coin.
+                  to && "px-5 pt-5",
                   {
                     "flex min-h-24 items-end bg-cover bg-center text-white":
                       Boolean(headerBackgroundImage),
@@ -146,9 +158,11 @@ const HierarchicalListCard = ({
                     ) : null}
                   </div>
                   {/* Mobile : les icônes d'action s'empilent en colonne à droite du titre au lieu de le serrer. */}
-                  {action ? <div className="shrink-0 max-md:[&>div]:flex-col max-md:[&>div]:items-center">{action}</div> : null}
+                  {action ? <div className={cn("shrink-0 max-md:[&>div]:flex-col max-md:[&>div]:items-center", to && "relative z-10")}>{action}</div> : null}
                 </div>
               </li>
+
+              {children ? <li className={cn("py-2", to ? "px-5" : "px-4")}>{children}</li> : null}
 
               {visibleItems.map((item, index) => (
                 <HierarchicalListRow
@@ -160,7 +174,7 @@ const HierarchicalListCard = ({
                 />
               ))}
 
-              {items.length === 0 ? (
+              {items.length === 0 && !children ? (
                 <li className="flex flex-1 items-center justify-center px-5 py-8 text-sm text-base-content/80 select-none">
                   {emptyMessage}
                 </li>
@@ -182,6 +196,7 @@ const HierarchicalListCard = ({
                 <li
                   className={cn(
                     "flex flex-col items-center gap-2 py-5",
+                    to && "relative z-10",
                     {
                       "mt-auto": items.length > 0 || footerAtBottom,
                       "flex-1 justify-center":
@@ -200,6 +215,20 @@ const HierarchicalListCard = ({
             </li>
           )}
         </ul>
+        {to ? (
+          <>
+            <Link
+              to={to}
+              aria-label={ariaLabel ?? `Ouvrir ${formatTitle(title)}`}
+              className="peer absolute inset-0 rounded-box focus-visible:outline-2 focus-visible:outline-primary"
+            />
+            {/* Signale au survol, ou au focus clavier, que toute la carte est cliquable. */}
+            <ArrowUpRight
+              className="pointer-events-none absolute right-1 top-1 size-4 translate-y-1 text-primary opacity-0 transition-all duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 peer-focus-visible:translate-y-0 peer-focus-visible:opacity-100 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          </>
+        ) : null}
       </CursorGlowCard>
 
       {showMore && showRemainingItems ? (

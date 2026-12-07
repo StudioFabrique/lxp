@@ -18,22 +18,12 @@ export ANDRIA_INIT=1
 case "${1:-}" in
   "") ;;
   --with-data) restore_data=true ;;
-  --demo)
-    restore_data=true
-    demo_mode=true
-    dump_dir="./dumps/demo"
-    ;;
   *)
-    echo "Usage : npm run init [-- --with-data | --demo]"
+    echo "Usage : npm run init [-- --with-data]"
+    echo "La démonstration s'active avec la variable DEMO_MODE=true."
     exit 1
     ;;
 esac
-
-if [[ "$demo_mode" = true ]]; then init_mode="demonstration"
-elif [[ "$restore_data" = true ]]; then init_mode="avec données"
-else init_mode="installation à partir de zéro"; fi
-box "$c_cyan$c_bold" "ANDRIA  Initialisation du projet" "Mode : $init_mode"
-show_cancel_hint
 
 install_dependencies() {
   label="$1"
@@ -230,14 +220,24 @@ development_ai_needs_configuration() {
     || [[ -z "$(read_env_value "MISTRAL_CONTENT_API_KEY" "$file")" ]]
 }
 
+# DEMO_MODE décide du jeu de données : il est lu avant tout nettoyage, depuis
+# l'environnement (Infisical compris) puis api/.env.
+detect_demo_mode() {
+  value="${DEMO_MODE:-}"
+  if [[ -z "$value" ]] && [[ -f "$API_ENV_FILE" ]]; then
+    value=$(read_env_value "DEMO_MODE" "$API_ENV_FILE")
+  fi
+  [[ "$value" = "true" ]] || return 0
+
+  demo_mode=true
+  restore_data=true
+  dump_dir="./dumps/demo"
+}
+
 configure_demo_environment() {
   [[ "$demo_mode" = true ]] || return 0
 
   if infisical_enabled; then
-    if [[ "${DEMO_MODE:-false}" != "true" ]]; then
-      fail "Pour initialiser une démo avec Infisical, définissez DEMO_MODE=true dans le dossier runtime."
-      return 1
-    fi
     for key in DEMO_ADMIN_EMAIL DEMO_STUDENT_EMAIL; do
       if [[ -z "${!key:-}" ]]; then
         fail "$key doit être renseignée dans Infisical pour initialiser la démo."
@@ -246,9 +246,6 @@ configure_demo_environment() {
     done
     return 0
   fi
-
-  write_env_value "DEMO_MODE" "true" "$API_ENV_FILE"
-  export DEMO_MODE=true
 
   for key in DEMO_ADMIN_EMAIL DEMO_STUDENT_EMAIL; do
     if [[ -z "$(read_env_value "$key" "$API_ENV_FILE")" ]]; then
@@ -327,7 +324,19 @@ configure_infisical() {
   info "Documentation : README.md (encadré « Infisical, facultatif ») et deployment/README.md (« Préparer Infisical »)"
 }
 
-# --with-data et --demo restaurent dans des bases vides : sans nettoyage, le dump
+configure_infisical
+if infisical_enabled; then
+  load_secrets || { fail "Chargement des secrets Infisical"; exit 1; }
+fi
+detect_demo_mode
+
+if [[ "$demo_mode" = true ]]; then init_mode="démonstration"
+elif [[ "$restore_data" = true ]]; then init_mode="avec données"
+else init_mode="installation à partir de zéro"; fi
+box "$c_cyan$c_bold" "ANDRIA  Initialisation du projet" "Mode : $init_mode"
+show_cancel_hint
+
+# --with-data et la démonstration restaurent dans des bases vides : sans nettoyage, le dump
 # échoue sur les clés déjà présentes. Seule l'installation simple propose en plus
 # de récupérer une sauvegarde locale.
 requested_restore=$restore_data
@@ -385,11 +394,9 @@ install_dependencies "API" "api" --prefix api
 install_dependencies "frontend" "front" --prefix front
 
 step "Configuration de l'environnement"
-configure_infisical
 api_env_created=false
 if infisical_enabled; then
   info "Variables fournies par Infisical (environnement $(infisical_load_config; echo "$INFISICAL_ENVIRONMENT")), api/.env non utilisé"
-  load_secrets || { fail "Chargement des secrets Infisical"; exit 1; }
 elif [[ ! -f "$API_ENV_FILE" ]]; then
   if grep -q '^ENVIRONMENT=development' ./api/env.example && [[ ! -t 0 ]]; then
     fail "la création de api/.env en développement nécessite un terminal interactif."
@@ -495,7 +502,7 @@ echo
 if [[ "$demo_mode" = true ]]; then
   box "$c_green$c_bold" "TERMINÉ  Instance de démonstration ANDRIA prête"
 elif [[ "$restore_data" = true ]]; then
-  box "$c_green$c_bold" "TERMINÉ  ANDRIA configuré avec les données de démonstration"
+  box "$c_green$c_bold" "TERMINÉ  ANDRIA configuré avec les données restaurées"
 else
   box "$c_green$c_bold" "TERMINÉ  ANDRIA configuré"
 fi
