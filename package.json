@@ -11,7 +11,6 @@
     "test": "npm run test --prefix api",
     "generate": "npm run prisma-generate --prefix api",
     "init": "./init-scripts/init.sh",
-    "init:demo": "./init-scripts/init.sh --demo",
     "init:data": "./init-scripts/init.sh --with-data",
     "services:up": "./init-scripts/services.sh up",
     "services:down": "./init-scripts/services.sh down",
