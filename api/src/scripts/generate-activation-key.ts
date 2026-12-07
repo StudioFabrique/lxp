@@ -6,7 +6,7 @@ import Permission, {
 } from "../utils/interfaces/db/permission.ts";
 import { permDefsActions } from "../utils/rbac/config/fixtures-permissions.ts";
 import { env } from "../config/env.ts";
-import { renderAndriaLogo } from "./andria-logo.ts";
+import { copyToClipboard } from "./copy-to-clipboard.ts";
 
 const MONGO_URL = env.MONGO_LOCAL_URL;
 const secret = env.REGISTER_SECRET;
@@ -139,19 +139,22 @@ async function main() {
   });
 
   console.log("[3/3] Génération de la clé d'activation...");
-  console.log(`
-${renderAndriaLogo()}`);
+  const ttlMinutes = env.ROOT_ACTIVATION_TOKEN_TTL_MINUTES;
+  const validity =
+    ttlMinutes >= 60 ? `${ttlMinutes / 60} heure(s)` : `${ttlMinutes} minute(s)`;
 
   console.log("\n══════════════════════════════════════════════════");
-  console.log("  Clé d'activation du premier administrateur");
-  console.log(`\n  ${token}`);
-  console.log(
-    `\n  Ce token est valide pendant ${
-      env.ROOT_ACTIVATION_TOKEN_TTL_MINUTES >= 60
-        ? `${env.ROOT_ACTIVATION_TOKEN_TTL_MINUTES / 60} heure(s)`
-        : `${env.ROOT_ACTIVATION_TOKEN_TTL_MINUTES} minute(s)`
-    }.`,
-  );
+  // Hors terminal interactif (CI, redirection), le presse-papiers reste intact.
+  if (process.stdout.isTTY && copyToClipboard(token)) {
+    console.log(
+      "  ✓ Clé d'activation du premier administrateur copiée dans le presse-papiers.",
+    );
+  } else {
+    // Sans presse-papiers, l'affichage est le seul moyen de récupérer la clé.
+    console.log("  Clé d'activation du premier administrateur");
+    console.log(`\n  ${token}\n`);
+  }
+  console.log(`  Elle est valide pendant ${validity}.`);
   console.log("══════════════════════════════════════════════════\n");
 
   await mongoose.disconnect();

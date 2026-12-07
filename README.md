@@ -83,9 +83,11 @@ npm run init
    aussi l'image du service IA depuis Docker Hub.
 5. Applique les migrations.
 
-Pour créer le premier compte administrateur, lancez ensuite
-`npm run generate-activation-key` : la commande crée les rôles et permissions
-système puis affiche la **clé de création du premier compte administrateur**.
+Lors d'une installation à partir de zéro, l'initialisation se termine en créant
+les rôles et permissions système puis en copiant la **clé de création du
+premier compte administrateur** dans le presse-papiers. Si aucun presse-papiers
+n'est disponible, la clé est affichée. Pour en obtenir une nouvelle, lancez
+`npm run generate-activation-key`.
 
 &nbsp;
 

@@ -499,10 +499,18 @@ elif [[ "$restore_data" = true ]]; then
 else
   box "$c_green$c_bold" "TERMINÉ  ANDRIA configuré"
 fi
-if [[ "$demo_mode" = false ]] && [[ "$restore_data" = false ]]; then
-  info "Rôles, permissions et clé du premier administrateur : $(cmd "npm run generate-activation-key")"
-fi
 cd ..
+
+# Installation à partir de zéro : aucun compte n'existe encore, la clé du premier
+# administrateur est générée directement. Un échec n'annule pas l'initialisation.
+if [[ "$demo_mode" = false ]] && [[ "$restore_data" = false ]]; then
+  if npm run generate-activation-key; then
+    info "Nouvelle clé si celle-ci expire : $(cmd "npm run generate-activation-key")"
+  else
+    warn "La clé d'activation n'a pas pu être générée"
+    info "Réessayer à la racine du projet : $(cmd "npm run generate-activation-key")"
+  fi
+fi
 
 # Les journaux sont indisponibles en démonstration : le mode coupe la route
 # côté API, inutile alors de proposer de les démarrer.
