@@ -136,6 +136,15 @@ Deux points de vigilance :
 comptes, leurs miroirs PostgreSQL et l'inscription de l'apprenant. Il est
 idempotent, et refuse de tourner si `DEMO_MODE` n'est pas actif.
 
+Il génère aussi les données fictives des indicateurs
+(`api/src/scripts/demo-seed-indicators.ts`) : six apprenants fictifs répartis
+dans les groupes des parcours publiés, leur activité, l'historique des analyses
+et la dernière analyse de décrochage de chaque groupe. Ces données ne sont pas
+dans le dump : leurs dates sont relatives au jour de l'exécution, les
+indicateurs portant sur les trente derniers jours. Relancez `demo:seed` pour les
+rafraîchir. Les scénarios sont dans `demo-indicator-profiles.ts`. La carte
+« Alertes » de l'accueil reste réservée aux formateurs.
+
 ## La consultation seule côté interface
 
 L'exigence est que les boutons restent **visibles** et expliquent leur inaction,

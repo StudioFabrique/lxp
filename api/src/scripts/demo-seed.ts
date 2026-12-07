@@ -8,6 +8,7 @@ import User from "../utils/interfaces/db/user.ts";
 import Group from "../utils/interfaces/db/group.ts";
 import Role from "../utils/interfaces/db/role.ts";
 import { env } from "../config/env.ts";
+import seedDemoIndicators from "./demo-seed-indicators.ts";
 
 /**
  * Prépare les deux comptes empruntés par les visiteurs de la démonstration.
@@ -174,10 +175,20 @@ async function main() {
   await mongoConnect();
   console.log("Préparation des comptes de démonstration…");
 
+  let adminId = "";
+  let studentId: string | null = null;
   for (const profile of PROFILES) {
     const { user, role } = await ensureAccount(profile);
-    if (role.rank === 3) await ensureEnrollment(user._id.toString());
+    if (role.rank === 3) {
+      studentId = user._id.toString();
+      await ensureEnrollment(studentId);
+    } else {
+      adminId = user._id.toString();
+    }
   }
+
+  // Après les inscriptions : les indicateurs portent sur les membres des groupes.
+  await seedDemoIndicators(adminId, studentId);
 
   console.log("\x1b[32mComptes de démonstration prêts.\x1b[0m");
 }
