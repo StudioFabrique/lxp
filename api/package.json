@@ -21,6 +21,8 @@
     "start:prod": "NODE_ENV=production node dist/src/server.js",
     "start:worker:dev": "NODE_ENV=development node --watch src/scripts/dropout-worker.ts",
     "start:worker:prod": "NODE_ENV=production node dist/src/scripts/dropout-worker.js",
+    "start:worker:mail:dev": "NODE_ENV=development node --watch src/scripts/follow-up-mail-worker.ts",
+    "start:worker:mail:prod": "NODE_ENV=production node dist/src/scripts/follow-up-mail-worker.js",
     "prisma-generate": "prisma contract emit",
     "test:debug": "NODE_OPTIONS=--experimental-vm-modules dotenv -e .env.test -- jest --verbose --no-cache --runInBand",
     "test:list": "jest --listTests",
