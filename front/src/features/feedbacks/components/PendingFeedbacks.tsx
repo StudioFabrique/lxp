@@ -1,33 +1,20 @@
  
-import { useContext, useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Socket } from "socket.io-client";
+import { useContext, useState } from "react";
 import StudentFeedback from "../../../utils/interfaces/student-feedback";
 import { AuthContext } from "../../../store/AuthProvider";
-import { dashboardAdminApi } from "../api/dashboard-admin.api";
+import { usePendingFeedbacks } from "../hooks/usePendingFeedbacks";
 import BoxWrapper from "../../../components/wrappers/BoxWrapper";
-import imageProfileReplacement from "../../../config/image-profile-replacement";
 import AvatarCard from "../../../components/UI/avatar-card";
 import Modal from "../../../components/UI/modal/modal";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 
-export default function LastFeedback() {
+export default function PendingFeedbacks() {
   const { socket } = useContext(AuthContext);
+  const { data, isPending, isError } = usePendingFeedbacks();
+  const feedbacks = data?.response ?? [];
 
-  const [feedbacks, setFeedbacks] = useState<StudentFeedback[]>([]);
   const [feedbackToReview, setFeedbackToReview] = useState<StudentFeedback | null>(null);
   const [reviewMessage, setReviewMessage] = useState("");
-
-  const { isPending, isError } = useQuery({
-    queryKey: ["last-feedbacks-false"],
-    queryFn: async () => {
-      const data = await dashboardAdminApi.queries.getLastFeedbacks();
-      if (data.success) {
-        setFeedbacks(data.response as StudentFeedback[]);
-      }
-      return data;
-    },
-  });
 
   const reviewFeedback = (_studentId: string, feedbackId: string) => {
     const feedback = feedbacks.find((item) => item._id === feedbackId);
@@ -38,8 +25,8 @@ export default function LastFeedback() {
   };
 
   const confirmReview = () => {
-    if (!mySocket || !feedbackToReview) return;
-    mySocket.emit("feedback-reviewed", {
+    if (!socket || !feedbackToReview) return;
+    socket.emit("feedback-reviewed", {
       studentId: feedbackToReview.studentId,
       feedbackId: feedbackToReview._id,
       message: reviewMessage.trim(),
@@ -48,39 +35,13 @@ export default function LastFeedback() {
     setReviewMessage("");
   };
 
-  const mySocket: Socket | null = useMemo(() => {
-    return socket;
-  }, [socket]);
-
-  useEffect(() => {
-    if (!mySocket) return;
-    const onNewFeedback = (feedback: StudentFeedback) => {
-      setFeedbacks((prevState) => [feedback, ...prevState]);
-    };
-    const onReviewed = (feedbackId: string) => {
-      setFeedbacks((prevState) =>
-        prevState.map((feedback) =>
-          feedback._id === feedbackId
-            ? { ...feedback, hasBeenReviewed: true }
-            : feedback,
-        ),
-      );
-    };
-    mySocket.on("new-feedback-received", onNewFeedback);
-    mySocket.on("response-feedback-reviewed", onReviewed);
-    return () => {
-      mySocket.off("new-feedback-received", onNewFeedback);
-      mySocket.off("response-feedback-reviewed", onReviewed);
-    };
-  }, [mySocket]);
-
   return (
     <div className="flex flex-col gap-y-2 w-full">
-      <h2 className="font-bold">Derniers feedbacks des apprenants</h2>
+      <h2 className="font-bold">À traiter</h2>
       {isPending ? (
         <LoadingSkeleton variant="rows" label="Chargement des feedbacks" />
       ) : isError ? (
-        <p role="alert">Impossible de charger les feedbacks récents.</p>
+        <p role="alert">Impossible de charger les feedbacks à traiter.</p>
       ) : feedbacks.length > 0 ? (
         <ul className="flex flex-col gap-y-2">
           {feedbacks.map((item) => (
@@ -88,7 +49,7 @@ export default function LastFeedback() {
               <BoxWrapper>
                 <AvatarCard
                   _id={item._id}
-                  avatarSrc={item.avatar ?? imageProfileReplacement}
+                  avatarSrc={item.avatar}
                   username={item.name}
                   message={item.comment ?? "Aucun commentaire."}
                   feelingLevel={+item.feelingLevel}
@@ -104,7 +65,7 @@ export default function LastFeedback() {
       ) : (
         <div className="mt-2">
           <BoxWrapper>
-            <p>Aucun feedback récent.</p>
+            <p>Aucun feedback à traiter.</p>
           </BoxWrapper>
         </div>
       )}
@@ -114,7 +75,7 @@ export default function LastFeedback() {
           leftLabel="Annuler"
           rightLabel="Valider la review"
           rightClassName="btn-primary"
-          rightDisabled={!mySocket?.connected}
+          rightDisabled={!socket?.connected}
           onLeftClick={() => setFeedbackToReview(null)}
           onRightClick={confirmReview}
         >

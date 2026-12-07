@@ -1378,7 +1378,7 @@
           "steps": [
             {
               "selector": "#main-scroll-container h1",
-              "message": "Retrouvez ici les retours laissés par les apprenants sur les contenus. Survolez un commentaire pour le lire en entier."
+              "message": "Traitez ici les retours laissés par les apprenants avec « Review », puis retrouvez-les dans la liste « Traités ». Survolez un commentaire pour le lire en entier."
             }
           ]
         }

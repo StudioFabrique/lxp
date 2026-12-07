@@ -1,7 +1,5 @@
-import RoleRankGuard from "../../../components/guards/RoleRankGuard";
 import LastParcours from "../components/last-parcours";
-import LastFeedback from "../components/last-feedback";
-import TeacherLessonsQualityStats from "../components/teacher-lessons-quality-stats/teacher-lessons-quality-stats";
+import FeedbacksCta from "../components/feedbacks-cta";
 import LastModules from "../components/last-modules";
 import Header from "../../../components/headers/Header";
 import PageWrapper from "../../../components/wrappers/PageWrapper";
@@ -70,22 +68,25 @@ const AdminDashboard = () => {
             onCreateParcours={() => openCreateModal("createParcours")}
           />
         ) : null}
+        {isTeacher && !showOnboarding ? (
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
+            <div className="flex lg:w-80 lg:shrink-0">
+              <FeedbacksCta />
+            </div>
+            {parcours.some((formation) => formation.parcours.length > 0) ? (
+              <div className="flex min-w-0 flex-1">
+                <GroupAiAlerts />
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         <LastParcours
           parcours={parcours}
           isLoading={isParcoursLoading}
           showQuickActions={false}
           hasOnboarding={showOnboarding}
-          sideContent={isTeacher && parcours.some((formation) => formation.parcours.length > 0) ? <GroupAiAlerts /> : null}
         />
         <LastModules modules={modules} isLoading={isModulesLoading} />
-        <article className="flex w-full flex-col gap-6 xl:flex-row">
-          <RoleRankGuard ranks={[2]}>
-            <LastFeedback />
-          </RoleRankGuard>
-          <RoleRankGuard ranks={[2]}>
-            <TeacherLessonsQualityStats />
-          </RoleRankGuard>
-        </article>
       </section>
     </PageWrapper>
   );

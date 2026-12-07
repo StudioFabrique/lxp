@@ -114,7 +114,7 @@ export default function LastModules({ modules, isLoading }: Props) {
           className="text-sm font-semibold text-primary flex items-center gap-1 hover:underline select-none"
           to="/admin/module"
         >
-          {isTeacher ? "Voir mes modules" : "Voir tous les modules"}{" "}
+          {isTeacher ? "Voir tous mes modules" : "Voir tous les modules"}{" "}
           <MoveUpRight className="w-4 h-4" />
         </Link>
       </div>

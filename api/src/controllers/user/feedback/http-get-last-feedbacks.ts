@@ -25,11 +25,15 @@ export default async function httpGetLastFeedbacks(
 
     const { notReviewed } = req.params;
 
-    const response = await getLastFeedbacks(userId!, notReviewed === "true");
+    const { feedbacks: response, total } = await getLastFeedbacks(
+      userId!,
+      notReviewed === "true",
+    );
     return res.status(200).json({
       success: true,
       message: response.length === 0 ? "Liste vide" : "",
       response,
+      total,
     });
   } catch (error: any) {
     return res

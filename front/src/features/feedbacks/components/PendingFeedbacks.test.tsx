@@ -4,12 +4,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Socket } from "socket.io-client";
 import { AuthContext } from "../../../store/AuthProvider";
-import { dashboardAdminApi } from "../api/dashboard-admin.api";
-import LastFeedback from "./last-feedback";
+import { feedbacksApi } from "../api/feedbacks.api";
+import PendingFeedbacks from "./PendingFeedbacks";
 
-vi.mock("../api/dashboard-admin.api", () => ({
-  dashboardAdminApi: {
-    queries: { getLastFeedbacks: vi.fn() },
+vi.mock("../api/feedbacks.api", () => ({
+  feedbacksApi: {
+    queries: { getPendingFeedbacks: vi.fn() },
   },
 }));
 
@@ -25,8 +25,8 @@ describe("Review des feedbacks apprenants", () => {
   } as unknown as Socket;
 
   beforeEach(async () => {
-    vi.mocked(dashboardAdminApi.queries.getLastFeedbacks).mockResolvedValue({
-      success: true,
+    vi.mocked(feedbacksApi.queries.getPendingFeedbacks).mockResolvedValue({
+      total: 1,
       response: [{
         _id: "feedback-1",
         studentId: "student-1",
@@ -44,11 +44,13 @@ describe("Review des feedbacks apprenants", () => {
       root.render(
         <AuthContext.Provider value={{ socket } as ContextType<typeof AuthContext>}>
           <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-            <LastFeedback />
+            <PendingFeedbacks />
           </QueryClientProvider>
         </AuthContext.Provider>,
       );
     });
+    // Les données de la requête sont notifiées au tour suivant de la boucle.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
   });
 
   afterEach(() => {

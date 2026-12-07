@@ -1,7 +1,6 @@
 import apiClient from "../../../lib/axios";
 import type FormationItem from "../../formation/interfaces/formation-item";
 import type { FormationParcoursSummary } from "../interfaces/parcours-summary";
-import type LessonsQualityStats from "../interfaces/lessons-quality-stats";
 
 type GroupsResponse = { data?: unknown[] };
 
@@ -32,13 +31,10 @@ const queries = {
     const res = await apiClient.get("/user/last-feedbacks/false");
     return res.data;
   },
-  getBestRatedCourses: async (): Promise<LessonsQualityStats> => {
-    const res = await apiClient.get("/course/best-rated");
-    return res.data;
-  },
   getLastModules: async (): Promise<ModuleSummary[]> => {
     const res = await apiClient.get("/modules");
-    return (res.data.response ?? []).slice(0, 5);
+    // Trois lignes : l'accueil doit tenir sans défilement.
+    return (res.data.response ?? []).slice(0, 3);
   },
   getUsersCountByRole: async (role: "admin" | "teacher" | "student") => {
     const res = await apiClient.get<{ total: number }>(
