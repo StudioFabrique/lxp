@@ -25,6 +25,7 @@ import RecentLoginsTable from "../components/RecentLoginsTable";
 import SlowRoutesTable from "../components/SlowRoutesTable";
 import StatusBreakdown from "../components/StatusBreakdown";
 import UserActivityDrawer from "../components/UserActivityDrawer";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 export default function ObservabilityActivity() {
   const { user } = useContext(AuthContext);
@@ -123,19 +124,11 @@ export default function ObservabilityActivity() {
       {isPending ? (
         <LoadingSkeleton variant="cards" label="Chargement de l'activité" />
       ) : isError ? (
-        <div role="alert" className="flex flex-col gap-5 items-center">
-          <span>
-            Impossible de charger l'activité. Vérifiez que le service de
-            journaux est démarré.
-          </span>
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => refetch()}
-          >
-            Réessayer
-          </button>
-        </div>
+        <ErrorStatePlaceholder
+          title="Impossible de charger l'activité"
+          description="Vérifiez que le service de journaux est démarré."
+          onRetry={() => void refetch()}
+        />
       ) : (
         <>
           <ActivityStats

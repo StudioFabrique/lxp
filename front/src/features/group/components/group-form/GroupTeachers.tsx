@@ -3,6 +3,8 @@ import { Pencil, Users } from "lucide-react";
 import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
 import { toTitleCase } from "../../../../utils/helpers/text-helpers";
 import type Group from "../../../../utils/interfaces/group";
+import ErrorStatePlaceholder from "../../../../components/UI/error-state-placeholder";
+import LoadingSkeleton from "../../../../components/loaders/LoadingSkeleton";
 
 type Props = {
   group?: Group;
@@ -47,12 +49,13 @@ export default function GroupTeachers({
         )}
       </div>
       {isLoading ? (
-        <output className="block text-sm">Chargement des formateurs…</output>
+        <LoadingSkeleton variant="rows" label="Chargement des formateurs" />
       ) : isError ? (
-        <div role="alert" className="alert alert-error">
-          <span>Impossible de charger les formateurs associés au parcours.</span>
-          <button type="button" className="btn btn-sm" onClick={onRetry}>Réessayer</button>
-        </div>
+        <ErrorStatePlaceholder
+          title="Impossible de charger les formateurs associés au parcours"
+          onRetry={onRetry}
+          compact
+        />
       ) : teachers?.length ? (
         <ul className="flex flex-wrap gap-2">
           {teachers.map((teacher) => (

@@ -9,6 +9,7 @@ import apiClient from "../../../lib/axios";
 import type { CalendarView } from "../components/calendar-configuration";
 import { type ParcoursOption } from "./CalendarHome.types";
 import { ParcoursCalendar } from "./ParcoursCalendar";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 type ReadCalendarBrowserProps = {
   allowedViews?: CalendarView[];
@@ -38,15 +39,10 @@ export function ReadCalendarBrowser({
         <LoadingSkeleton variant="rows" label="Chargement des parcours" />
       )}
       {!parcoursQuery.isPending && parcoursQuery.isError && (
-        <p role="alert">
-          Impossible de charger les parcours.{" "}
-          <button
-            className="btn btn-sm"
-            onClick={() => void parcoursQuery.refetch()}
-          >
-            Réessayer
-          </button>
-        </p>
+        <ErrorStatePlaceholder
+          title="Impossible de charger les parcours"
+          onRetry={() => void parcoursQuery.refetch()}
+        />
       )}
       {!parcoursQuery.isPending && !parcoursQuery.isError && (
         <>

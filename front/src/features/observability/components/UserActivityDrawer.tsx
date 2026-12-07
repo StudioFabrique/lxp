@@ -11,6 +11,7 @@ import type { ActivityRange } from "../helpers/activity-range";
 import { groupActionsByDay } from "../helpers/group-actions-by-day";
 import UserActivityRow from "./UserActivityRow";
 import UserActivityStat from "./UserActivityStat";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 type Props = {
   user: ActivityUser;
@@ -54,12 +55,11 @@ export default function UserActivityDrawer({ user, range, onClose }: Readonly<Pr
         {isPending ? (
           <LoadingSkeleton variant="rows" label="Chargement de l'activité" />
         ) : isError ? (
-          <div role="alert" className="alert alert-error">
-            <span>Impossible de charger l'activité. Réessayez dans un instant.</span>
-            <button type="button" className="btn btn-sm" onClick={() => refetch()}>
-              Réessayer
-            </button>
-          </div>
+          <ErrorStatePlaceholder
+            title="Impossible de charger l'activité"
+            onRetry={() => void refetch()}
+            compact
+          />
         ) : actions.length === 0 ? (
           <p>Aucune action sur cette période.</p>
         ) : (

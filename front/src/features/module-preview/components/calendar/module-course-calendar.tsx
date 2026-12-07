@@ -13,6 +13,7 @@ import { calendarColor } from "../../../calendar/components/calendar-configurati
 import { cn } from "../../../../utils/cn";
 import { ColorPicker } from "./color-picker";
 import { DatesEditor } from "./dates-editor";
+import ErrorStatePlaceholder from "../../../../components/UI/error-state-placeholder";
 
 export default function ModuleCourseCalendar({
   module,
@@ -98,12 +99,10 @@ export default function ModuleCourseCalendar({
     );
   if (store.isError)
     return (
-      <div role="alert" className="p-6 flex flex-col items-center gap-5">
-        Impossible de charger le calendrier.
-        <button className="btn btn-sm" onClick={() => void store.refetch()}>
-          Réessayer
-        </button>
-      </div>
+      <ErrorStatePlaceholder
+        title="Impossible de charger le calendrier"
+        onRetry={() => void store.refetch()}
+      />
     );
 
   return (

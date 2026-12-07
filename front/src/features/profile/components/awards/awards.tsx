@@ -4,6 +4,7 @@ import { profileApi } from "../../api/profile.api";
 import { profileKeys } from "../../api/profile.keys";
 import Skills from "./skills";
 import type Parcours from "../../../../utils/interfaces/parcours";
+import ErrorStatePlaceholder from "../../../../components/UI/error-state-placeholder";
 
 type AwardsProps = {
   parcours?: Parcours;
@@ -47,9 +48,9 @@ const Awards = ({ parcours, isParcoursLoading = false }: Readonly<AwardsProps>) 
   return (
     <div className="flex flex-col gap-5">
       {isError ? (
-        <p role="alert" className="alert alert-error">
-          Impossible de charger les badges de compétences.
-        </p>
+        <ErrorStatePlaceholder
+          title="Impossible de charger les badges de compétences"
+        />
       ) : (
         <Skills skillData={parcoursSkills} />
       )}

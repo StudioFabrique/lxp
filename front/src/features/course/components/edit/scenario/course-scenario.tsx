@@ -14,6 +14,7 @@ import { autoSubmitTimer } from "../../../../../config/auto-submit-timer";
 import { courseApi } from "../../../api/course.api";
 import ButtonAdd from "../../../../../components/UI/button-add/button-add";
 import LoadingSkeleton from "../../../../../components/loaders/LoadingSkeleton";
+import ErrorStatePlaceholder from "../../../../../components/UI/error-state-placeholder";
 
 const CourseScenario = () => {
   const { courseId } = useParams();
@@ -112,7 +113,7 @@ const CourseScenario = () => {
     return <LoadingSkeleton variant="rows" label="Chargement du contenu du cours" />;
   }
   if (error) {
-    return <p role="alert">Impossible de charger le contenu du cours.</p>;
+    return <ErrorStatePlaceholder title="Impossible de charger le contenu du cours" />;
   }
 
   return (

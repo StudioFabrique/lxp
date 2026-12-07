@@ -166,7 +166,7 @@ describe("rôles du formulaire utilisateur", () => {
   it("affiche une erreur de chargement et permet de réessayer", async () => {
     queryError = true;
     const submit = renderForm(3);
-    expect(container.textContent).toContain("Impossible de charger les rôles.");
+    expect(container.textContent).toContain("Impossible de charger les rôles");
     const retry = Array.from(container.querySelectorAll("button")).find((button) => button.textContent === "Réessayer");
     act(() => retry?.click());
     expect(refetch).toHaveBeenCalledTimes(1);

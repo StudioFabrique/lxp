@@ -20,6 +20,7 @@ import { formatNumber } from "../../../utils/helpers/format-number";
 import CollapsibleTable from "./CollapsibleTable";
 import RouteLabel from "./RouteLabel";
 import { statusLabel } from "../helpers/status-labels";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 type Row = WithId<SearchResult>;
 
@@ -120,12 +121,10 @@ export default function ActivitySearchResults({
   }
   if (isError) {
     return (
-      <div role="alert" className="alert alert-error">
-        <span>La recherche a échoué. Réessayez dans un instant.</span>
-        <button type="button" className="btn btn-sm" onClick={() => refetch()}>
-          Réessayer
-        </button>
-      </div>
+      <ErrorStatePlaceholder
+        title="La recherche a échoué"
+        onRetry={() => void refetch()}
+      />
     );
   }
 

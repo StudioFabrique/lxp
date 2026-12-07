@@ -17,6 +17,7 @@ import Journal from "../components/journal/journal";
 import Awards from "../components/awards/awards";
 import ProgressSectionSkeleton from "../components/progress-section-skeleton";
 import { cn } from "../../../utils/cn";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 async function loadParcoursProgress(): Promise<Parcours[]> {
   const parcours = await parcoursApi.queries.getAll(true);
@@ -95,9 +96,9 @@ export default function MyProgress() {
         {isLoading ? (
           <ProgressSectionSkeleton variant="modules" label="Chargement de la progression" />
         ) : isError ? (
-          <p role="alert" className="alert alert-error">
-            Impossible de charger les progressions.
-          </p>
+          <ErrorStatePlaceholder
+            title="Impossible de charger les progressions"
+          />
         ) : parcours.length === 0 ? (
           <p className="rounded-lg bg-base-200 p-4">
             Aucun parcours disponible.

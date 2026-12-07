@@ -4,6 +4,7 @@ import { Link, createSearchParams } from "react-router";
 import type Role from "../../../../utils/interfaces/role";
 import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
 import RoleRadioCard from "../../../role/components/RoleRadioCard";
+import ErrorStatePlaceholder from "../../../../components/UI/error-state-placeholder";
 
 type Props = {
   roleId: string | null;
@@ -70,10 +71,12 @@ const UserFormTypeUser = ({
             {[0, 1, 2].map((item) => <div key={item} className="skeleton h-8 w-full" aria-hidden="true" />)}
           </output>
         ) : isError ? (
-          <div className="alert alert-error" role="alert">
-            <span>Impossible de charger les rôles.</span>
-            <button type="button" className="btn btn-sm" onClick={onRefresh} disabled={isFetching}>Réessayer</button>
-          </div>
+          <ErrorStatePlaceholder
+            title="Impossible de charger les rôles"
+            onRetry={onRefresh}
+            isRetrying={isFetching}
+            compact
+          />
         ) : (
           <div className="flex flex-col justify-between h-full gap-5">
             <div role="radiogroup" aria-required="true" aria-labelledby={`${fieldId}-label`} aria-describedby={error ? `${fieldId}-error` : undefined} className="flex flex-col gap-y-3">
