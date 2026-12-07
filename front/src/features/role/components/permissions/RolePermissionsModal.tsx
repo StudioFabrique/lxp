@@ -1,12 +1,12 @@
 import { LoaderCircle, LockKeyhole, Plus, X } from "lucide-react";
 import PermissionGuard from "../../../../components/guards/PermissionGuard";
-import RightSideDrawer from "../../../../components/UI/right-side-drawer/right-side-drawer";
+import Modal from "../../../../components/UI/modal/modal";
 import type { PermissionItem, PermissionTypes, RoleCounts } from "../../api/role.api";
 import useRoleEdit from "../../hooks/useRoleEdit";
 import LoadingSkeleton from "../../../../components/loaders/LoadingSkeleton";
 import { PermissionIcon } from "./PermissionIcon";
 
-type RolePermissionsDrawerProps = {
+type RolePermissionsModalProps = {
   role: RoleCounts;
   permissionType: PermissionTypes;
   permissionLabel: string;
@@ -55,12 +55,12 @@ const sortPermissions = (items: PermissionItem[] | undefined) =>
     ),
   );
 
-export default function RolePermissionsDrawer({
+export default function RolePermissionsModal({
   role,
   permissionType,
   permissionLabel,
   onClose,
-}: Readonly<RolePermissionsDrawerProps>) {
+}: Readonly<RolePermissionsModalProps>) {
   const {
     permissions,
     remainingResources,
@@ -87,15 +87,14 @@ export default function RolePermissionsDrawer({
   );
 
   return (
-    <RightSideDrawer
-      id="role-permissions-drawer"
-      visible={false}
-      isOpen
-      panelClassName="w-1/2 min-w-0"
+    <Modal
       title={`${permissionLabel} : ${role.label}`}
-      onCloseDrawer={onClose}
+      onLeftClick={onClose}
+      leftLabel="Fermer"
+      closeButtonAtTop
+      modalBoxStyle="w-11/12 max-w-3xl max-h-[85vh]"
     >
-      <div className="flex min-h-full flex-col gap-8 pb-8">
+      <div className="flex flex-col gap-8 pt-4">
         {permissionsAreLocked ? (
           <div className="flex gap-4 mx-auto text-info">
             <LockKeyhole className="size-5" />
@@ -215,6 +214,6 @@ export default function RolePermissionsDrawer({
           </>
         )}
       </div>
-    </RightSideDrawer>
+    </Modal>
   );
 }
