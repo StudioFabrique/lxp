@@ -178,6 +178,9 @@ au prochain rafraîchissement des données.
    (`api/src/helpers/calculate-module-progress.ts`).
 2. `npm run dump`, qui écrit dans `api/dumps/`.
 3. Déplacer le résultat dans **`api/dumps/demo/`**, qui est versionné.
+4. **Anonymiser avant de committer** : noms, e-mails (domaine `demo.invalid`),
+   téléphones, auteurs des contenus, empreintes de mots de passe, jetons de
+   session et métadonnées des documents joints.
 
 **Contrainte sur les médias.** Le SQL et le dump Mongo sont compacts et vont
 sans problème dans le dépôt. Les fichiers d'activités, non : privilégier les
