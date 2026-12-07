@@ -68,6 +68,11 @@ ne met donc pas à jour une instance existante. Pour reprendre celui de l'image,
 mettez de côté `${DEPLOY_PATH}/data/indicators/models`, puis relancez le
 déploiement (en local, `npm run services:up`).
 
+
+Hors démonstration, `follow-up-mail-worker` envoie aux apprenants le formulaire de suivi de leur
+parcours, une fois celui-ci terminé et le délai choisi écoulé. Il passe toutes les cinq minutes,
+reprend les envois en échec et exige les mêmes variables `MAILER_*` que l'application.
+
 ## Mots de passe des bases
 
 PostgreSQL et MongoDB n'appliquent leurs mots de passe qu'à la création du

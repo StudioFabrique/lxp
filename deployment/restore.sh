@@ -208,6 +208,7 @@ app_container="$LXP_DEPLOYMENT_NAME-app"
 ai_container="$LXP_DEPLOYMENT_NAME-ai"
 ai_database_container="$LXP_DEPLOYMENT_NAME-db-ai"
 worker_container="$LXP_DEPLOYMENT_NAME-dropout-worker"
+mail_worker_container="$LXP_DEPLOYMENT_NAME-follow-up-mail-worker"
 docker container inspect "$postgres_container" "$mongo_container" "$app_container" >/dev/null \
     || backup_die "La stack cible doit etre deployee avant une restauration."
 backup_validate_upload_mount "$app_container"
@@ -236,7 +237,7 @@ restore_postgres_database() {
 
 printf 'Arret des services applicatifs...\n'
 docker stop "$app_container" >/dev/null
-for container in "$worker_container" "$ai_container"; do
+for container in "$worker_container" "$mail_worker_container" "$ai_container"; do
     if docker container inspect "$container" >/dev/null 2>&1; then
         docker stop "$container" >/dev/null
     fi
@@ -302,7 +303,9 @@ printf 'Redemarrage de l application...\n'
 docker start "$app_container" >/dev/null
 backup_wait_for_healthy "$app_container" 120 \
     || backup_die "L'application n'est pas redevenue disponible apres restauration."
-if docker container inspect "$worker_container" >/dev/null 2>&1; then
-    docker start "$worker_container" >/dev/null
-fi
+for container in "$worker_container" "$mail_worker_container"; do
+    if docker container inspect "$container" >/dev/null 2>&1; then
+        docker start "$container" >/dev/null
+    fi
+done
 printf 'Restauration du snapshot %s terminee depuis %s.\n' "$RESTORE_SNAPSHOT" "$RESTORE_SOURCE"

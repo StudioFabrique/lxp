@@ -74,6 +74,53 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # Envoi des formulaires de suivi aux apprenants ayant terminé leur parcours.
+  # Démarré par `deploy.sh` hors démonstration, où aucun mail ne part.
+  follow-up-mail-worker:
+    image: "${LXP_IMAGE:-studiostep/lxp}:${LXP_IMAGE_TAG:-latest}"
+    pull_policy: always
+    container_name: ${LXP_DEPLOYMENT_NAME:-lxp}-follow-up-mail-worker
+    command: ["node", "api/dist/src/scripts/follow-up-mail-worker.js"]
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db-pg:
+        condition: service_healthy
+      db-mongo:
+        condition: service_healthy
+    volumes:
+      # Nom, logo et modèle d'e-mail de l'organisme.
+      - ${DEPLOY_PATH:?Set DEPLOY_PATH}/uploads:/app/api/dist/uploads
+      - ${DEPLOY_PATH}/logs:/app/api/dist/logs
+    networks:
+      - backend
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+      MONGO_LOCAL_URL: ${MONGO_LOCAL_URL:?Set MONGO_LOCAL_URL}
+      SECRET: ${SECRET:?Set SECRET}
+      REGISTER_SECRET: ${REGISTER_SECRET:?Set REGISTER_SECRET}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      # Le worker n'appelle jamais l'IA : sans cela, la configuration exigerait ses réglages.
+      DISABLE_AI_FEATURES: "true"
+      ENVIRONMENT: ${ENVIRONMENT}
+      FRONT_URL: ${FRONT_URL}
+      MAILER_EMAIL: ${MAILER_EMAIL:-}
+      MAILER_PASSWORD: ${MAILER_PASSWORD:-}
+      MAILER_SMTP: ${MAILER_SMTP:-}
+      MAILER_DEV_RECIPIENT: ${MAILER_DEV_RECIPIENT:-}
+      MAILER_SMTP_PORT: ${MAILER_SMTP_PORT:-}
+      MAILER_FROM: ${MAILER_FROM:-}
+      # Exigée par la validation de la configuration en production.
+      UNSPLASH_ACCESS_KEY: ${UNSPLASH_ACCESS_KEY}
+    stop_grace_period: 60s
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   db-pg:
     image: postgres:18-alpine
     container_name: ${LXP_DEPLOYMENT_NAME:-lxp}-db-pg

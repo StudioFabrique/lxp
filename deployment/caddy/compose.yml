@@ -25,9 +25,16 @@ services:
       homepage.href: "https://${APP_HOST}"
       homepage.description: "Plateforme de formation LXP"
 
+  # `backend` est interne dans ce mode : le worker a besoin d'une sortie pour joindre le SMTP.
+  follow-up-mail-worker:
+    networks:
+      - egress
+
 networks:
   caddy:
     external: true
   backend:
     # Aucune sortie vers l'extérieur : voir `ai.compose.yml` pour l'IA.
     internal: true
+  egress:
+    name: ${LXP_DEPLOYMENT_NAME:-lxp}_egress
