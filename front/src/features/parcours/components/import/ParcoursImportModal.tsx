@@ -7,6 +7,8 @@ import { useState } from "react";
 import { LoaderCircle, PlusCircle } from "lucide-react";
 
 import Modal from "../../../../components/UI/modal/modal";
+import { formatTitle } from "../../../../utils/helpers/text-helpers";
+import { findDetectedFormationId } from "../../helpers/read-parcours-archive-formation";
 
 type FormationItem = {
   id: number;
@@ -52,10 +54,18 @@ const ParcoursImportModal = ({
       publishCourses: false,
     },
   });
-  const [formationChoice, setFormationChoice] = useFormField(
+  const [selectedChoice, setFormationChoice] = useFormField(
     form,
     "formationChoice",
   );
+  // Une formation porte déjà le nom de l'archive : on propose de s'y rattacher plutôt que d'en créer un doublon.
+  const existingFormationId = findDetectedFormationId(
+    formations,
+    detectedFormationTitle,
+  );
+  const resolveChoice = (choice: ImportFormationChoice) =>
+    choice === "create" ? (existingFormationId ?? choice) : choice;
+  const formationChoice = resolveChoice(selectedChoice);
   const [showAutomaticFormationOption, setShowAutomaticFormationOption] =
     useState(showAutomaticFormationOptionInitially);
   const [publishCourses, setPublishCourses] = useFormField(
@@ -64,8 +74,9 @@ const ParcoursImportModal = ({
   );
 
   const handleImport = form.handleSubmit(
-    ({ formationChoice, publishCourses }) => {
+    ({ formationChoice: submittedChoice, publishCourses }) => {
       if (isImporting) return;
+      const formationChoice = resolveChoice(submittedChoice);
       onImport({
         archive,
         formationId:
@@ -89,18 +100,20 @@ const ParcoursImportModal = ({
             <label className="text-sm font-semibold" htmlFor="import-formation">
               Formation de destination
             </label>
-            <button
-              type="button"
-              className="btn btn-sm btn-primary btn-soft w-full sm:w-auto"
-              aria-pressed={formationChoice === "create"}
-              onClick={() => {
-                setShowAutomaticFormationOption(true);
-                setFormationChoice("create");
-              }}
-            >
-              <PlusCircle className="size-4" />
-              Créer une formation
-            </button>
+            {existingFormationId === undefined ? (
+              <button
+                type="button"
+                className="btn btn-sm btn-primary btn-soft w-full sm:w-auto"
+                aria-pressed={formationChoice === "create"}
+                onClick={() => {
+                  setShowAutomaticFormationOption(true);
+                  setFormationChoice("create");
+                }}
+              >
+                <PlusCircle className="size-4" />
+                Créer une formation
+              </button>
+            ) : null}
           </div>
           <select
             id="import-formation"
@@ -116,16 +129,16 @@ const ParcoursImportModal = ({
             }}
           >
             <option value="">Sélectionner une formation</option>
-            {showAutomaticFormationOption ? (
+            {showAutomaticFormationOption && existingFormationId === undefined ? (
               <option value="create">
                 Créer automatiquement « {detectedFormationTitle} »
               </option>
             ) : null}
             {formations.map((formation) => (
               <option key={formation.id} value={formation.id}>
-                <span className="inline-block first-letter:uppercase">
-                  {formation.title}
-                </span>
+                {formation.id === existingFormationId
+                  ? `Rattacher à la formation « ${formatTitle(formation.title)} »`
+                  : formatTitle(formation.title)}
               </option>
             ))}
           </select>
