@@ -28,6 +28,7 @@ import RoleRankGuard from "../../../../components/guards/RoleRankGuard";
 import PermissionGuard from "../../../../components/guards/PermissionGuard";
 import { parcoursApi } from "../../api/parcours.api";
 import { parcoursKeys } from "../../api/parcours.keys";
+import { dashboardAdminApi } from "../../../dashboard-admin/api/dashboard-admin.api";
 import NewParcoursForm from "../edit/new-parcours-form";
 import ParcoursImportModal, {
   type ImportFormationChoice,
@@ -74,6 +75,15 @@ export default function ParcoursCreationModal({
     queryFn: parcoursApi.queries.getFormations,
   });
   const formationList: Item[] = Array.isArray(formations) ? formations : [];
+  // Parcours déjà rattachés à chaque formation, affichés sur les cartes de choix.
+  const { data: formationSummaries } = useQuery({
+    queryKey: ["root-parcours"],
+    queryFn: dashboardAdminApi.queries.getRootParcours,
+  });
+  const formationChoices = formationList.map((formation) => ({
+    ...formation,
+    parcours: formationSummaries?.find((summary) => summary.id === formation.id)?.parcours,
+  }));
 
   // Sans parcours existant, aucun modèle n'est disponible : l'option est grisée.
   const { data: existingParcours, isPending: isExistingParcoursPending } =
@@ -239,7 +249,7 @@ export default function ParcoursCreationModal({
               <BoxWrapper>
                 <h2 className="text-lg font-bold">Créer un nouveau parcours</h2>
                 <NewParcoursForm
-                  formations={formationList}
+                  formations={formationChoices}
                   initialFormationId={initialFormationId}
                   onCreateFormation={close}
                   onSubmit={createParcours}

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { dashboardAdminApi } from "../../../dashboard-admin/api/dashboard-admin.api";
 import { parcoursApi } from "../../api/parcours.api";
 import ParcoursCreationModal from "./ParcoursCreationModal";
 
@@ -32,6 +33,7 @@ describe("ParcoursCreationModal", () => {
     vi.spyOn(parcoursApi.queries, "getFormations").mockResolvedValue([
       { id: 7, title: "Formation test" },
     ]);
+    vi.spyOn(dashboardAdminApi.queries, "getRootParcours").mockResolvedValue([]);
     vi.spyOn(parcoursApi.queries, "getAll").mockResolvedValue([
       { id: 12, title: "Parcours modèle" },
     ] as Awaited<ReturnType<typeof parcoursApi.queries.getAll>>);
