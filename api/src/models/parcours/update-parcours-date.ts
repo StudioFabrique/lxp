@@ -1,6 +1,7 @@
 import { requireDatabaseRow } from "../../utils/require-database-row.ts";
 import { getAdmin } from "../../helpers/get-admin.ts";
 import { prisma } from "../../utils/db.ts";
+import { assertParcoursDatesEditable } from "../../helpers/published-parcours-dates.ts";
 
 async function updateParcoursDates(
   parcoursId: number,
@@ -23,6 +24,8 @@ async function updateParcoursDates(
     };
     throw error;
   }
+
+  assertParcoursDatesEditable(existingParcours, { startDate, endDate });
 
   const updatedDates = await prisma.orm.public.Parcours.where({
     id: parcoursId /* adminId: admin.id */,
