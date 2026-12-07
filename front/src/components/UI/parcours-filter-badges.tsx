@@ -1,11 +1,15 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, type LucideIcon } from "lucide-react";
 import { cn } from "../../utils/cn";
 import { formatNumber } from "../../utils/helpers/format-number";
 
 type ParcoursFilterBadgesProps = {
   parcours: string[];
   allowAll?: boolean;
+  /** Libellé à préciser lorsque les badges filtrent autre chose que des parcours. */
+  groupLabel?: string;
+  /** Icône de certains badges, indexée par leur libellé. */
+  icons?: Record<string, LucideIcon>;
   selectedParcours: string | null;
   onSelect: (parcours: string | null) => void;
 };
@@ -15,6 +19,8 @@ const INITIAL_PARCOURS_COUNT = 5;
 const ParcoursFilterBadges = ({
   parcours,
   allowAll = true,
+  groupLabel = "Filtres par parcours",
+  icons,
   selectedParcours,
   onSelect,
 }: ParcoursFilterBadgesProps) => {
@@ -46,7 +52,7 @@ const ParcoursFilterBadges = ({
     <fieldset className="flex flex-col gap-2">
       <div
         className="flex flex-wrap items-center justify-center gap-2"
-        aria-label="Filtres par parcours"
+        aria-label={groupLabel}
         role="group"
       >
         {allowAll && <button
@@ -62,6 +68,7 @@ const ParcoursFilterBadges = ({
 
         {visibleParcours.map((parcoursTitle) => {
           const isSelected = selectedParcours === parcoursTitle;
+          const Icon = icons?.[parcoursTitle];
 
           return (
             <button
@@ -73,6 +80,7 @@ const ParcoursFilterBadges = ({
               aria-pressed={isSelected}
               onClick={() => onSelect(isSelected && allowAll ? null : parcoursTitle)}
             >
+              {Icon && <Icon className="size-4" aria-hidden="true" />}
               {parcoursTitle}
             </button>
           );

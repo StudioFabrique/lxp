@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { sidebarItems } from "../../config/sidebarItems";
 import { AbilityContext } from "../../rbac/AbilityProvider";
-import { getModulesLabel, isTeacherUser } from "../../utils/helpers/user-role";
+import { getModulesLabel, hasRoleRank, isTeacherUser } from "../../utils/helpers/user-role";
 import type StudentFeedback from "../../utils/interfaces/student-feedback";
 import { dashboardAdminApi } from "../dashboard-admin/api/dashboard-admin.api";
 import { buildOnboardingSteps } from "../dashboard-admin/components/onboarding/build-onboarding-steps";
@@ -65,7 +65,9 @@ export const useIntroTeamContent = (role: IntroRoleOption) => {
         title: welcomeTitle,
         message: welcomeMessage,
         nav: buildNavEntries(sidebarItems.admin, {
-          canRead: (item) => ability.can("read", item.subject),
+          canRead: (item) =>
+            ability.can("read", item.subject) &&
+            (!item.adminOnly || hasRoleRank(user, [0, 1])),
           isTeacher,
           displayLabel: (item) =>
             item.key === "module" ? getModulesLabel(user, item.label) : item.label,

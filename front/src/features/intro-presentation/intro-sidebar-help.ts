@@ -18,6 +18,7 @@ const buildSidebarHelp = (
     calendar: "Planifiez les séances et consultez le calendrier de vos groupes.",
     evaluations: "Corrigez les travaux remis par les apprenants et donnez vos retours pédagogiques.",
     resource: "Ajoutez des ressources complémentaires à proposer aux apprenants.",
+    notifications: "Retrouvez les formulaires de suivi de parcours et les notifications périodiques.",
     role: "Définissez les rôles et les permissions associées à chaque profil.",
     tag: "Classez vos contenus avec des tags pour les retrouver plus vite.",
     mediatheque: "Retrouvez et réutilisez les images, vidéos et fichiers déjà importés.",

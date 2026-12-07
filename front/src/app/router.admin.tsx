@@ -17,6 +17,8 @@ import { adminResourcesRoutes } from "../features/resources/routes";
 import { adminProfileRoutes } from "../features/profile/routes";
 import { adminObservabilityRoutes } from "../features/observability/routes";
 import { adminModulePreviewRoutes } from "../features/module-preview/routes";
+import { adminFollowUpFormRoutes } from "../features/follow-up-form/routes";
+import { adminNotificationsRoutes } from "../features/notifications/routes";
 
 import { studentCalendarRoutes } from "../features/calendar/routes";
 import { teacherAssignmentRoutes } from "../features/assignments/routes";
@@ -45,6 +47,8 @@ export const adminRoutes: RouteObject[] = [
                   guard("course", teacherAssignmentRoutes),
                   guard("stats", adminDashboardRoutes),
                   guard("parcours", adminParcoursRoutes),
+                  guard("parcours", adminFollowUpFormRoutes),
+                  guard("parcours", adminNotificationsRoutes),
                   guard("module", adminModulePreviewRoutes),
                   guard("group", adminGroupRoutes),
                   guard("module", adminModuleRoutes),
