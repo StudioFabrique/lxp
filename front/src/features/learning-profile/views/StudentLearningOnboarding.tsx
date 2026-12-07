@@ -45,6 +45,7 @@ import {
 import OnboardingProgressPanel from "../../../components/UI/OnboardingProgressPanel";
 import OnboardingFooter from "../../../components/UI/OnboardingFooter";
 import { cn } from "../../../utils/cn";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 type OnboardingStep = {
   key: string;
@@ -217,15 +218,11 @@ export default function StudentLearningOnboarding() {
   if (query.isError) {
     return (
       <AuthPageWrapper title="Personnalisons votre parcours">
-        <div className="py-12 text-center">
-          <p>Impossible de charger votre profil d’apprentissage.</p>
-          <button
-            className="btn btn-primary mt-4"
-            onClick={() => void query.refetch()}
-          >
-            Réessayer
-          </button>
-        </div>
+        <ErrorStatePlaceholder
+          title="Impossible de charger votre profil d’apprentissage"
+          onRetry={() => void query.refetch()}
+          withBorder={false}
+        />
       </AuthPageWrapper>
     );
   }
