@@ -6,6 +6,7 @@ import { formatTitle } from "../../../utils/helpers/text-helpers";
 import RightSideDrawer from "../../../components/UI/right-side-drawer/right-side-drawer";
 import { groupApi, type StudentGroupSummary } from "../../group/api/group.api";
 import OnboardingStudentIdentity from "./OnboardingStudentIdentity";
+import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 
 export function ExistingGroup({ group }: Readonly<{ group: StudentGroupSummary }>) {
   const [expanded, setExpanded] = useState(false);
@@ -23,7 +24,7 @@ export function ExistingGroup({ group }: Readonly<{ group: StudentGroupSummary }
   const renderDetails = () => {
     if (details.isPending) {
       return (
-        <output className="block text-sm">Chargement des apprenants…</output>
+        <LoadingSkeleton variant="rows" label="Chargement des apprenants" />
       );
     }
     if (details.isError) {

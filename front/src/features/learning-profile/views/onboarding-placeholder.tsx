@@ -2,6 +2,7 @@ import { useContext } from "react";
 import AndriaLogoLightMode from "../../../assets/andria-logo/logo-lightmode.svg";
 import AndriaLogoDarkMode from "../../../assets/andria-logo/logo-darkmode.svg";
 import { ThemeContext } from "../../../store/ThemeProvider";
+import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 
 export function LearningChoiceCardsPlaceholder() {
   const { theme } = useContext(ThemeContext);
@@ -21,9 +22,7 @@ export function LearningChoiceCardsPlaceholder() {
         Apprentissage Numérique &amp; Développement Renforcé par Intelligence
         Artificielle
       </span>
-      <output className="block mt-8 text-sm text-base-content/60">
-        Chargement de votre parcours…
-      </output>
+      <LoadingSkeleton variant="rows" className="mt-8 max-w-xs" label="Chargement de votre parcours" />
     </section>
   );
 }

@@ -34,7 +34,7 @@ describe("Ressources supplémentaires", () => {
   it("annonce le chargement sans afficher l'état vide", () => {
     const markup = render({ isLoading: true });
     expect(markup).toContain('aria-label="Chargement des ressources supplémentaires"');
-    expect(markup).not.toContain("skeleton");
+    expect(markup).toContain("skeleton");
     expect(markup).not.toContain("Aucune ressource disponible");
   });
 
@@ -46,7 +46,7 @@ describe("Ressources supplémentaires", () => {
 
   it("propose de réessayer après une erreur", () => {
     const markup = render({ isError: true });
-    expect(markup).toContain("Impossible de charger les ressources supplémentaires.");
+    expect(markup).toContain("Impossible de charger les ressources supplémentaires");
     expect(markup).toContain("Réessayer");
     expect(markup).not.toContain("Aucune ressource disponible");
   });

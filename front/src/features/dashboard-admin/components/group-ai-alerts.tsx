@@ -6,6 +6,7 @@ import BoxWrapper from "../../../components/wrappers/BoxWrapper";
 import CursorGlowCard from "../../../components/UI/cursor-glow-card";
 import { groupAnalysisNameLines } from "../../dashboard-ia/helpers/group-analysis-name";
 import { cn } from "../../../utils/cn";
+import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 
 export default function GroupAiAlerts() {
   const { data, isPending, isError } = useQuery({
@@ -30,7 +31,7 @@ export default function GroupAiAlerts() {
         Alertes
       </h2>
       {isPending ? (
-        <p className="text-sm">Chargement des alertes…</p>
+        <LoadingSkeleton variant="rows" label="Chargement des alertes" />
       ) : isError ? (
         <p role="alert" className="text-sm">Impossible de charger les alertes.</p>
       ) : alerts.length ? (

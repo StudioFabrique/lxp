@@ -4,6 +4,7 @@ import BoxWrapper from "../../../components/wrappers/BoxWrapper";
 import { type StudentGroupSummary } from "../../group/api/group.api";
 import CreateTeacherGroup from "./CreateTeacherGroup";
 import { ExistingGroup } from "./ExistingGroup";
+import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 
 export default function ExistingTeacherGroups({
   groups,
@@ -12,7 +13,7 @@ export default function ExistingTeacherGroups({
 }>) {
   const renderContent = () => {
     if (groups.isPending) {
-      return <output className="block text-sm">Chargement de vos groupes…</output>;
+      return <LoadingSkeleton variant="rows" label="Chargement de vos groupes" />;
     }
     if (groups.isError) {
       return (
