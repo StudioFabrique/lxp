@@ -14,7 +14,11 @@ INFISICAL_LOCAL_CONFIG="./infisical.local.env"
 INFISICAL_IMAGE="${INFISICAL_IMAGE:-infisical/cli:0.45.14}"
 INFISICAL_SESSION_VOLUME="lxp-infisical"
 
-infisical_enabled() { [[ -f "$INFISICAL_LOCAL_CONFIG" ]]; }
+# LXP_INFISICAL_SKIPPED : repli sur api/.env choisi pour la commande en cours,
+# hérité par les scripts qu'elle lance pour ne pas reposer la question.
+infisical_enabled() {
+  [[ "${LXP_INFISICAL_SKIPPED:-}" != "true" ]] && [[ -f "$INFISICAL_LOCAL_CONFIG" ]]
+}
 
 # Lit le fichier sans l'exécuter : seules les clés connues sont retenues.
 infisical_load_config() {
@@ -87,11 +91,18 @@ infisical_export_secrets() {
   infisical_load_config
   [[ -n "$INFISICAL_PROJECT_ID" ]] || { echo "INFISICAL_PROJECT_ID manquant dans $INFISICAL_LOCAL_CONFIG" >&2; return 1; }
 
+  # Rien n'est exporté tant que tous les dossiers n'ont pas été lus : un repli
+  # sur api/.env ne doit pas hériter d'une partie des secrets.
+  local all_exports=""
   for secret_path in $INFISICAL_SECRET_PATHS; do
     infisical_export_path "$secret_path" || return 1
+    all_exports+="$exports"$'\n'
   done
+
+  eval "$all_exports"
 }
 
+# Place dans `exports` les affectations d'un dossier, sans les exécuter.
 # JSON plutôt que dotenv : le guillemetage est refait ici.
 infisical_export_path() {
   local secrets_path="$1"
@@ -115,15 +126,58 @@ infisical_export_path() {
       }
     }
   ') || return 1
+}
 
-  eval "$exports"
+# Secrets illisibles (session expirée le plus souvent) : se reconnecter ou se
+# replier sur api/.env. Le repli est proposé sans api/.env pendant `npm run init`
+# seulement, qui sait le créer.
+infisical_recover() {
+  local choice local_label="" retry_status
+  if [[ -f ./api/.env ]]; then
+    local_label="Utiliser les variables locales de api/.env"
+  elif [[ -n "${ANDRIA_INIT:-}" ]]; then
+    local_label="Utiliser des variables locales (api/.env sera créé)"
+  fi
+
+  while true; do
+    echo
+    echo "Secrets Infisical indisponibles. Que voulez-vous faire ?"
+    echo "  1  Se reconnecter et continuer avec Infisical"
+    if [[ -n "$local_label" ]]; then
+      echo "  2  $local_label"
+    else
+      echo "  (api/.env absent : lancez npm run init pour travailler en local)"
+    fi
+    echo "  q  Abandonner"
+    read -r -p "Votre choix [1] : " choice || return 1
+
+    case "${choice:-1}" in
+      1)
+        infisical_login || continue
+        retry_status=0
+        infisical_export_secrets || retry_status=$?
+        [[ "$retry_status" -ne 0 ]] || return 0
+        ;;
+      2)
+        [[ -n "$local_label" ]] || continue
+        export LXP_INFISICAL_SKIPPED=true
+        echo "Variables locales utilisées pour cette commande. Infisical reste configuré."
+        return 0
+        ;;
+      q|Q) return 1 ;;
+      *) echo "Choix inconnu." >&2 ;;
+    esac
+  done
 }
 
 # Charge les secrets si le mode Infisical est actif ; sinon ne fait rien.
 load_secrets() {
   infisical_enabled || return 0
-  infisical_export_secrets || {
+  infisical_export_secrets && return 0
+
+  if [[ ! -t 0 ]]; then
     echo "Secrets Infisical indisponibles. Reconnectez-vous : npm run infisical:login" >&2
     return 1
-  }
+  fi
+  infisical_recover
 }
