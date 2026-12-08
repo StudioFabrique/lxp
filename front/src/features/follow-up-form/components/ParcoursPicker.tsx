@@ -9,11 +9,21 @@ import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 import { courseApi } from "../../course/api/course.api";
 import { followUpFormApi, followUpFormKeys } from "../api/follow-up-form.api";
 import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
+import NoPublishedParcours from "./NoPublishedParcours";
 
-type Item = { id: number; title: string; isPublished?: boolean };
+type Item = {
+  id: number;
+  title: string;
+  isPublished?: boolean;
+  canManage?: boolean;
+};
 
 /** Choix de la formation puis du parcours, présenté comme dans l'import de cours. */
-const ParcoursPicker = ({ onConfirm }: { onConfirm: (parcoursId: number) => void }) => {
+const ParcoursPicker = ({
+  onConfirm,
+}: {
+  onConfirm: (parcoursId: number) => void;
+}) => {
   const [formationId, setFormationId] = useState<number | null>(null);
   const [parcoursId, setParcoursId] = useState<number | null>(null);
 
@@ -26,15 +36,26 @@ const ParcoursPicker = ({ onConfirm }: { onConfirm: (parcoursId: number) => void
     queryFn: () => courseApi.queries.parcoursByFormationId(formationId!),
     enabled: formationId !== null,
   });
-  const forms = useQuery({ queryKey: followUpFormKeys.list(), queryFn: followUpFormApi.list });
+  const forms = useQuery({
+    queryKey: followUpFormKeys.list(),
+    queryFn: followUpFormApi.list,
+  });
 
   const formationsList = (formations.data ?? []) as Item[];
+  const formationParcours = (parcours.data?.data ?? []) as Item[];
   // Seuls les parcours publiés peuvent recevoir un formulaire.
-  const parcoursList = ((parcours.data?.data ?? []) as Item[]).filter((item) => item.isPublished);
-  const existingForm = forms.data?.find((form) => form.parcoursId === parcoursId);
+  const parcoursList = formationParcours.filter((item) => item.isPublished);
+  const drafts = formationParcours.filter(
+    (item) => !item.isPublished && item.canManage !== false,
+  );
+  const existingForm = forms.data?.find(
+    (form) => form.parcoursId === parcoursId,
+  );
 
   if (formations.isPending) {
-    return <LoadingSkeleton variant="cards" label="Chargement des formations" />;
+    return (
+      <LoadingSkeleton variant="cards" label="Chargement des formations" />
+    );
   }
   if (formations.isError || parcours.isError) {
     return (
@@ -77,8 +98,12 @@ const ParcoursPicker = ({ onConfirm }: { onConfirm: (parcoursId: number) => void
           <h3 className="text-lg font-bold">Choisir un parcours</h3>
           {parcours.isPending ? (
             <LoadingSkeleton variant="cards" label="Chargement des parcours" />
+          ) : formationParcours.length === 0 ? (
+            <p className="text-sm">
+              Aucun parcours encore créé pour cette formation.
+            </p>
           ) : parcoursList.length === 0 ? (
-            <p className="text-sm">Aucun parcours publié pour cette formation. Publiez un parcours pour créer son formulaire.</p>
+            <NoPublishedParcours drafts={drafts} />
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {parcoursList.map((item) => (
@@ -94,7 +119,8 @@ const ParcoursPicker = ({ onConfirm }: { onConfirm: (parcoursId: number) => void
           )}
           {existingForm && (
             <p role="status" className="alert alert-info text-sm">
-              Ce parcours a déjà un formulaire de suivi. Continuez pour le modifier.
+              Ce parcours a déjà un formulaire de suivi. Continuez pour le
+              modifier.
             </p>
           )}
         </section>
