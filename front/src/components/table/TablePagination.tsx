@@ -17,12 +17,13 @@ const scrollToListTop = () => {
 export type TablePaginationProps = {
   currentPage: number | null;
   maxPage: number | null;
-  itemsPerPage: number;
+  /** Sans `onSetItemsPerPage`, la taille de page est fixe et son sélecteur n'est pas affiché. */
+  itemsPerPage?: number;
   leftText?: string;
   /** Faux quand le tableau est un panneau parmi d'autres : la page garde sa position au changement de page. */
   scrollToTopOnChange?: boolean;
   onSetCurrentPage: (currentPage: number) => void;
-  onSetItemsPerPage: (itemsPerPage: number) => void;
+  onSetItemsPerPage?: (itemsPerPage: number) => void;
   onSetPreviousPage: () => void;
   onSetNextPage: () => void;
 };
@@ -35,6 +36,8 @@ const TablePagination = (props: TablePaginationProps) => {
   const isFirstPage = props.currentPage === 1;
   const isLastPage = props.currentPage === props.maxPage;
   const isSinglePage = props.maxPage === 1;
+
+  const { onSetItemsPerPage } = props;
 
   const changePage = (onChange: () => void) => {
     onChange();
@@ -83,19 +86,21 @@ const TablePagination = (props: TablePaginationProps) => {
             </div>
           )}
           {/* Sélecteur d'éléments par page */}
-          <div className="flex items-center justify-center gap-2">
-            <DropdownSelector
-              onSelect={(val) =>
-                changePage(() => props.onSetItemsPerPage(Number(val)))
-              }
-              valueList={[10, 25, 50]}
-            >
-              <div className="flex items-center gap-1">
-                {props.itemsPerPage}
-                <SolarAltArrowDownBold />
-              </div>
-            </DropdownSelector>
-          </div>
+          {onSetItemsPerPage && (
+            <div className="flex items-center justify-center gap-2">
+              <DropdownSelector
+                onSelect={(val) =>
+                  changePage(() => onSetItemsPerPage(Number(val)))
+                }
+                valueList={[10, 25, 50]}
+              >
+                <div className="flex items-center gap-1">
+                  {props.itemsPerPage}
+                  <SolarAltArrowDownBold />
+                </div>
+              </DropdownSelector>
+            </div>
+          )}
         </div>
       </div>
     </div>

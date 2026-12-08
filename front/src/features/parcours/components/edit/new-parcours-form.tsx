@@ -4,7 +4,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { newParcoursSchema } from "../../parcours.schema";
 import { showFormErrors } from "../../../../components/form/form-errors";
-import { Link } from "react-router";
 import FormationCardPicker, {
   type FormationChoice,
 } from "../create/FormationCardPicker";
@@ -13,7 +12,6 @@ import { cn } from "../../../../utils/cn";
 type Props = {
   formations: FormationChoice[];
   initialFormationId?: number;
-  onCreateFormation?: () => void;
   onSubmit: ({
     title,
     formationId,
@@ -26,7 +24,6 @@ type Props = {
 const NewParcoursForm: FC<Props> = ({
   formations,
   initialFormationId,
-  onCreateFormation,
   onSubmit,
 }) => {
   const form = useForm({
@@ -73,22 +70,11 @@ const NewParcoursForm: FC<Props> = ({
   return (
     <>
       <div className="font-bold">
-        <div className="flex flex-col gap-y-4">
-          <div className="flex flex-col gap-y-4">
-            <FormationCardPicker
-              formations={formations}
-              selectedId={formationId}
-              onSelect={handleFormation}
-            />
-            <Link
-              className="text-xs underline font-normal pl-2"
-              to="/admin/parcours?createFormation=true"
-              onClick={onCreateFormation}
-            >
-              Formation inexistante ? Créer une formation
-            </Link>
-          </div>
-        </div>
+        <FormationCardPicker
+          formations={formations}
+          selectedId={formationId}
+          onSelect={handleFormation}
+        />
       </div>
       {/* Le nom n'a de sens qu'une fois la formation choisie. */}
       {formationId ? (

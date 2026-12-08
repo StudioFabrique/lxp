@@ -16,9 +16,9 @@ import { formatTitle } from "../../../../utils/helpers/text-helpers";
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
-import { Copy, Layers3, Upload } from "lucide-react";
+import { Copy, Layers3, Plus, Upload } from "lucide-react";
 import { toast } from "react-hot-toast";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import Modal from "../../../../components/UI/modal/modal";
 import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
@@ -247,11 +247,22 @@ export default function ParcoursCreationModal({
             </p>
             <div>
               <BoxWrapper>
-                <h2 className="text-lg font-bold">Créer un nouveau parcours</h2>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-lg font-bold">Créer un nouveau parcours</h2>
+                  <PermissionGuard action="write" object="formation">
+                    <Link
+                      className="btn btn-sm btn-primary"
+                      to="/admin/parcours?createFormation=true"
+                      onClick={close}
+                    >
+                      <Plus className="size-4" aria-hidden="true" />
+                      Créer une formation
+                    </Link>
+                  </PermissionGuard>
+                </div>
                 <NewParcoursForm
                   formations={formationChoices}
                   initialFormationId={initialFormationId}
-                  onCreateFormation={close}
                   onSubmit={createParcours}
                 />
               </BoxWrapper>
