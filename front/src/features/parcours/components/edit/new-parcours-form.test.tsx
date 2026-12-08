@@ -79,8 +79,32 @@ describe("NewParcoursForm", () => {
     await cleanup();
   });
 
-  it("ouvre la page de la formation présélectionnée", async () => {
+  const buttonByText = (container: HTMLElement, text: string) =>
+    [...container.querySelectorAll("button")].find((button) => button.textContent === text);
+
+  it("réduit le choix à la formation sélectionnée, puis permet d'en changer", async () => {
+    const { container, cleanup } = await renderForm(undefined, manyFormations);
+    await act(async () => (choice(container, 2) as HTMLButtonElement).click());
+
+    // La sélection reste visible un instant avant le repli.
+    expect(choice(container, 2)?.getAttribute("aria-pressed")).toBe("true");
+    expect(buttonByText(container, "Changer de formation")).toBeUndefined();
+
+    await vi.waitFor(() => expect(choice(container, 1)).toBeNull(), { timeout: 2000 });
+    expect(container.querySelector("legend")?.textContent).toBe("Formation choisie");
+
+    await act(async () => buttonByText(container, "Changer de formation")?.click());
+    expect(container.querySelector("legend")?.textContent).toContain("À quelle formation");
+    expect(document.activeElement).toBe(choice(container, 2));
+
+    await act(async () => (choice(container, 2) as HTMLButtonElement).click());
+    expect(document.activeElement).toBe(container.querySelector("input[name=title]"));
+    await cleanup();
+  });
+
+  it("ouvre la page de la formation présélectionnée au changement", async () => {
     const { container, cleanup } = await renderForm(4, manyFormations);
+    await act(async () => buttonByText(container, "Changer de formation")?.click());
     expect(choice(container, 4)?.getAttribute("aria-pressed")).toBe("true");
     await cleanup();
   });
