@@ -2,18 +2,19 @@ import { FC, useEffect, useRef } from "react";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AnimatePresence, useReducedMotion } from "motion/react";
 import { newParcoursSchema } from "../../parcours.schema";
 import { showFormErrors } from "../../../../components/form/form-errors";
-import { Link } from "react-router";
 import FormationCardPicker, {
   type FormationChoice,
 } from "../create/FormationCardPicker";
+import CollapsiblePanel from "../create/CollapsiblePanel";
+import { SELECTION_DELAY_MS } from "../create/selection-delay";
 import { cn } from "../../../../utils/cn";
 
 type Props = {
   formations: FormationChoice[];
   initialFormationId?: number;
-  onCreateFormation?: () => void;
   onSubmit: ({
     title,
     formationId,
@@ -26,7 +27,6 @@ type Props = {
 const NewParcoursForm: FC<Props> = ({
   formations,
   initialFormationId,
-  onCreateFormation,
   onSubmit,
 }) => {
   const form = useForm({
@@ -36,9 +36,10 @@ const NewParcoursForm: FC<Props> = ({
   });
   const formationId = form.watch("formationId");
   const titleInputRef = useRef<HTMLInputElement>(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (formationId) titleInputRef.current?.focus();
+    if (formationId) titleInputRef.current?.focus({ preventScroll: true });
   }, [formationId]);
 
   /**
@@ -50,6 +51,8 @@ const NewParcoursForm: FC<Props> = ({
       shouldDirty: true,
       shouldValidate: true,
     });
+    // Rechoisir la même formation ne relance pas l'effet de focus.
+    titleInputRef.current?.focus({ preventScroll: true });
   };
 
   /**
@@ -73,57 +76,62 @@ const NewParcoursForm: FC<Props> = ({
   return (
     <>
       <div className="font-bold">
-        <div className="flex flex-col gap-y-4">
-          <div className="flex flex-col gap-y-4">
-            <FormationCardPicker
-              formations={formations}
-              selectedId={formationId}
-              onSelect={handleFormation}
-            />
-            <Link
-              className="text-xs underline font-normal pl-2"
-              to="/admin/parcours?createFormation=true"
-              onClick={onCreateFormation}
-            >
-              Formation inexistante ? Créer une formation
-            </Link>
-          </div>
-        </div>
+        <FormationCardPicker
+          formations={formations}
+          selectedId={formationId}
+          onSelect={handleFormation}
+        />
       </div>
       {/* Le nom n'a de sens qu'une fois la formation choisie. */}
-      {formationId ? (
-        <form
-          className="w-full flex flex-col gap-y-8 mt-8"
-          onSubmit={handleSubmit}
-        >
-          <div className="flex flex-col gap-y-4">
-            <label className="font-bold" htmlFor="title">
-              Donner un nom au parcours
-            </label>
-            <input
-              ref={(element) => {
-                form.register("title").ref(element);
-                titleInputRef.current = element;
-              }}
-              className={setInputStyle(Boolean(form.formState.errors.title))}
-              id="title"
-              onChange={form.register("title").onChange}
-              onBlur={form.register("title").onBlur}
-              name="title"
-              placeholder={`Exemple: CDA - Promotion ${new Date().getFullYear()}`}
-            />
-          </div>
-          <div className="w-full flex justify-end">
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={!form.formState.isValid}
+      {/* Une formation présélectionnée affiche le champ d'emblée. */}
+      <AnimatePresence initial={false}>
+        {formationId ? (
+          <CollapsiblePanel
+            // Se déplie en même temps que le choix de formation se replie.
+            delay={SELECTION_DELAY_MS / 1000}
+            onExpanded={() =>
+              titleInputRef.current?.form?.scrollIntoView?.({
+                block: "nearest",
+                behavior: reduceMotion ? "auto" : "smooth",
+              })
+            }
+          >
+            <form
+              className="w-full flex flex-col gap-y-8 pt-8"
+              onSubmit={handleSubmit}
             >
-              Créer
-            </button>
-          </div>
-        </form>
-      ) : null}
+              <div className="flex flex-col gap-y-4">
+                <label className="font-bold" htmlFor="title">
+                  Donner un nom au parcours
+                </label>
+                <input
+                  ref={(element) => {
+                    form.register("title").ref(element);
+                    titleInputRef.current = element;
+                  }}
+                  className={setInputStyle(
+                    Boolean(form.formState.errors.title),
+                  )}
+                  id="title"
+                  onChange={form.register("title").onChange}
+                  onBlur={form.register("title").onBlur}
+                  name="title"
+                  placeholder={`Exemple: CDA - Promotion ${new Date().getFullYear()}`}
+                />
+              </div>
+              <div className="w-full flex justify-end">
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={!form.formState.isValid}
+                >
+                  Créer
+                </button>
+              </div>
+            </form>
+          </CollapsiblePanel>
+        ) : null}
+      </AnimatePresence>
     </>
   );
 };

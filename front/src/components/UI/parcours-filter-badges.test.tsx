@@ -49,6 +49,19 @@ describe("ParcoursFilterBadges", () => {
     expect(markup).toContain('aria-expanded="false"');
   });
 
+  it("met une majuscule initiale aux libellés", () => {
+    const markup = renderToStaticMarkup(
+      <ParcoursFilterBadges
+        parcours={["test", "éveil"]}
+        selectedParcours={null}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    expect(markup).toContain(">Test</button>");
+    expect(markup).toContain(">Éveil</button>");
+  });
+
   it("garde visible un parcours sélectionné au-delà des cinq premiers", () => {
     const markup = renderToStaticMarkup(
       <ParcoursFilterBadges

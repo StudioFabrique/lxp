@@ -10,6 +10,7 @@ import FormNumberInput from "../../../../../components/form/FormNumberInput";
 import TrophyIcon from "../../../../../components/UI/svg/trophy-icon.component";
 import type Skill from "../../../../../utils/interfaces/skill";
 import type { ModuleCreateFormValues } from "../../../parcours.schema";
+import { cn } from "../../../../../utils/cn";
 
 type ModuleFormProps = {
   mode: "create" | "edit";
@@ -21,6 +22,7 @@ type ModuleFormProps = {
   onSetFile: (file: File | null) => void;
   onSubmit: (e: React.FormEvent) => void;
   onCancel: () => void;
+  footerClassName?: string;
 };
 
 /**
@@ -36,6 +38,7 @@ export default function ModuleForm({
   onSetFile,
   onSubmit,
   onCancel,
+  footerClassName,
 }: Readonly<ModuleFormProps>) {
   const [temporaryImage, setTemporaryImage] = useState<TemporaryImage>({
     file: null,
@@ -154,7 +157,12 @@ export default function ModuleForm({
           ) : null}
         </section>
       </form>
-      <footer className="relative z-10 -mx-5 mt-6 flex shrink-0 justify-end gap-3 border-t border-base-300 bg-base-100 px-5 pb-5 pt-4 sm:-mx-7 sm:px-7 sm:pb-7">
+      <footer
+        className={cn(
+          "relative z-10 -mx-5 mt-6 flex shrink-0 justify-end gap-3 border-t border-base-300 bg-base-100 px-5 pb-5 pt-4 sm:-mx-7 sm:px-7 sm:pb-7",
+          footerClassName,
+        )}
+      >
         <button
           type="button"
           className="btn btn-ghost"

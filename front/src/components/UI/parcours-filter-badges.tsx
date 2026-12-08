@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, type LucideIcon } from "lucide-react";
 import { cn } from "../../utils/cn";
 import { formatNumber } from "../../utils/helpers/format-number";
+import { formatTitle } from "../../utils/helpers/text-helpers";
 
 type ParcoursFilterBadgesProps = {
   parcours: string[];
@@ -81,7 +82,7 @@ const ParcoursFilterBadges = ({
               onClick={() => onSelect(isSelected && allowAll ? null : parcoursTitle)}
             >
               {Icon && <Icon className="size-4" aria-hidden="true" />}
-              {parcoursTitle}
+              {formatTitle(parcoursTitle)}
             </button>
           );
         })}

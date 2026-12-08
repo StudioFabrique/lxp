@@ -56,6 +56,10 @@ const ParcoursPreviewStudent = (props: ParcoursPreviewStudentProps) => {
             direction={direction}
             sortData={sortData}
           />
+        ) : props.students.length === 0 ? (
+          <p className="text-sm text-base-content/60">
+            Aucun apprenant rattaché à ce parcours.
+          </p>
         ) : null}
       </article>
     </BoxWrapper>
