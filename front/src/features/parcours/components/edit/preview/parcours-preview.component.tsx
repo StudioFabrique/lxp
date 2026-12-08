@@ -21,6 +21,10 @@ import { useParcoursSkills } from "../../../hooks/useParcoursSkills";
 import { useParcoursGroupsQuery } from "../../../hooks/useParcoursGroupsQuery";
 import { AuthContext } from "../../../../../store/AuthProvider";
 import { isTeacherUser } from "../../../../../utils/helpers/user-role";
+import type { StudentWithGroup } from "../../../hooks/useParcoursStudentsQuery";
+
+// Référence stable : la liste est observée par un effet du tableau.
+const NO_STUDENTS: StudentWithGroup[] = [];
 
 interface ParcoursPreviewProps {
   onEdit: (id: number) => void;
@@ -37,12 +41,16 @@ const ParcoursPreview = (props: ParcoursPreviewProps) => {
   const { validateParcours } = useValidateParcours();
   const { modules: parcoursModules } = useParcoursModules(parcoursId);
   const nav = useNavigate();
-  const { data: groups = [] } = useParcoursGroupsQuery(parcoursId);
+  const { data: groups = [], isSuccess: areGroupsLoaded } =
+    useParcoursGroupsQuery(parcoursId);
   const groupIds = useMemo(
     () => (groups?.map((group) => group._id).filter(Boolean) as string[]) ?? [],
     [groups],
   );
-  const { data: students } = useParcoursStudentsQuery(groupIds);
+  const { data: fetchedStudents } = useParcoursStudentsQuery(groupIds);
+  // Sans groupe, la requête des apprenants est désactivée : la section reste affichée, vide.
+  const students =
+    areGroupsLoaded && groupIds.length === 0 ? NO_STUDENTS : fetchedStudents;
 
   const [isPublishModalOpen, setPublishModalOpen] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);

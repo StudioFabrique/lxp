@@ -27,13 +27,19 @@ const PreviewObjectives = (props: ParcoursPreviewObjectivesProps) => {
             </span>
           </button>
         </span>
-        <ul className="flex flex-col gap-y-2">
-          {objectives.map((objective) => (
-            <li key={objective.id}>
-              <SubBoxWrapper>{objective.description}</SubBoxWrapper>
-            </li>
-          ))}
-        </ul>
+        {objectives.length === 0 ? (
+          <p className="text-sm text-base-content/60">
+            Aucun objectif renseigné pour ce parcours.
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-y-2">
+            {objectives.map((objective) => (
+              <li key={objective.id}>
+                <SubBoxWrapper>{objective.description}</SubBoxWrapper>
+              </li>
+            ))}
+          </ul>
+        )}
       </BoxWrapper>
     </article>
   );

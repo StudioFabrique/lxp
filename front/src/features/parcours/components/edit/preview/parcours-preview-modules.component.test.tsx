@@ -74,6 +74,20 @@ describe("ParcoursPreviewModules", () => {
     expect(markup).toContain("?step=4&amp;moduleId=7");
   });
 
+  it("signale l'absence de modules", () => {
+    vi.mocked(useParcoursModules).mockReturnValue({
+      modules: [] as Module[],
+    } as ReturnType<typeof useParcoursModules>);
+
+    const markup = renderToStaticMarkup(
+      <MemoryRouter>
+        <ParcoursPreviewModules onEdit={vi.fn()} />
+      </MemoryRouter>,
+    );
+
+    expect(markup).toContain("Aucun module ajouté à ce parcours.");
+  });
+
   it("identifie les modules incomplets dans la liste", () => {
     vi.mocked(useParcoursModules).mockReturnValue({
       modules: [
