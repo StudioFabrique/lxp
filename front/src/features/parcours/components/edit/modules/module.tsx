@@ -3,6 +3,7 @@ import DuplicateModuleModal from "./duplicate-module-modal";
 import ModuleHeader from "./ModuleHeader";
 import ModuleGrid from "./ModuleGrid";
 import ModuleForm from "./ModuleForm";
+import ModuleEditDrawer from "./ModuleEditDrawer";
 import ModuleDrawer from "./ModuleDrawer";
 import Modal from "../../../../../components/UI/modal/modal";
 import { createPortal } from "react-dom";
@@ -97,6 +98,18 @@ export default function ModuleComponent({
     handleSubmitDuplicateModule,
   ]);
 
+  // La création et l'ajout d'un module existant restent dans une modale.
+  const isEditingModule = showForm && mode === "edit" && !moduleToDuplicate;
+  const formProps = {
+    register,
+    errors,
+    isSubmitting: isSubmittingModule,
+    existingImage: existingModuleImage,
+    onSetFile: setModuleImageFile,
+    onSubmit: submitFunction,
+    onCancel: handleCancelForm,
+  };
+
   const moduleHeader = (
     <ModuleHeader
       showForm={showForm}
@@ -157,33 +170,32 @@ export default function ModuleComponent({
           onRemoveSkill={handleRemoveSkill}
         />}
 
-        {showForm && (
-          <Modal
-            title={
-              mode === "create"
-                ? "Créer un module"
-                : moduleToDuplicate
-                  ? "Ajouter un module existant"
-                  : "Modifier le module"
-            }
-            modalBoxStyle="flex max-h-[92dvh] w-11/12 max-w-6xl flex-col overflow-hidden px-5 pt-5 pb-0 sm:px-7 sm:pt-7"
-            dialogAdditionalClass="z-[70]"
-          >
-            <ModuleForm
-              mode={mode}
-              register={register}
-              errors={errors}
-              isSubmitting={isSubmittingModule}
-              duplicatedSkills={
-                moduleToDuplicate ? (currentSkills ?? []) : undefined
+        {/* Hors du fondu d'apparition de la page : il enfermerait la modale sous la barre latérale
+            quand elle s'ouvre dès l'arrivée (`?create=true`). */}
+        {showForm &&
+          !isEditingModule &&
+          createPortal(
+            <Modal
+              title={
+                mode === "create"
+                  ? "Créer un module"
+                  : "Ajouter un module existant"
               }
-              existingImage={existingModuleImage}
-              onSetFile={setModuleImageFile}
-              onSubmit={submitFunction}
-              onCancel={handleCancelForm}
-            />
-          </Modal>
-        )}
+              modalBoxStyle="flex max-h-[92dvh] w-11/12 max-w-6xl flex-col overflow-hidden px-5 pt-5 pb-0 sm:px-7 sm:pt-7"
+              dialogAdditionalClass="z-[70]"
+            >
+              <ModuleForm
+                {...formProps}
+                mode={mode}
+                duplicatedSkills={
+                  moduleToDuplicate ? (currentSkills ?? []) : undefined
+                }
+              />
+            </Modal>,
+            document.body,
+          )}
+
+        <ModuleEditDrawer {...formProps} isOpen={isEditingModule} />
       </div>
 
       {/* Deletion confirmation modal */}

@@ -14,7 +14,7 @@ export default function ModuleIncompleteBadge({
     <span className="group/badge relative inline-flex">
       {/* Infobulle sous le badge, alignée sur son bord gauche et déployée vers la droite. */}
       <span
-        className="pointer-events-none absolute top-full z-30 mt-2 w-max max-w-64 rounded-box bg-neutral px-3 py-2 text-left text-sm text-neutral-content opacity-0 shadow-lg transition-opacity duration-150 group-hover/badge:opacity-100 group-focus-within/badge:opacity-100"
+        className="pointer-events-none absolute top-full z-30 mt-2 w-max max-w-64 rounded-box bg-warning px-3 py-2 text-left text-sm text-warning-content opacity-0 shadow-lg transition-opacity duration-150 group-hover/badge:opacity-100 group-focus-within/badge:opacity-100"
         id={tooltipId}
         role="tooltip"
       >
