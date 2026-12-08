@@ -27,8 +27,6 @@ export type SidebarItemConfig = {
   label: string;
   icon: LucideIcon;
   teacherOnly?: boolean;
-  /** Réservée aux superadmins et administrateurs. */
-  adminOnly?: boolean;
 };
 
 export const sidebarItems: Record<SidebarLayout, SidebarItemConfig[]> = {
@@ -101,9 +99,8 @@ export const sidebarItems: Record<SidebarLayout, SidebarItemConfig[]> = {
       key: "notifications",
       subject: "parcours",
       path: "notifications",
-      label: "Gestion des notifications",
+      label: "Centre des notifications",
       icon: Bell,
-      adminOnly: true,
     },
 
     {
