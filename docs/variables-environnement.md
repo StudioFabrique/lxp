@@ -148,6 +148,11 @@ d'utiliser leur Machine Identity.
   `npm run services:up`, `npm run dump` et `npm run notify-triggers --prefix api`
   chargent les secrets à la volée. Ils restent en mémoire et ne sont écrits dans
   aucun fichier.
+- Si les secrets sont illisibles (session expirée, par exemple), ces commandes
+  et `npm run init` proposent dans un terminal interactif de se reconnecter ou
+  d'utiliser `api/.env`. Le repli vaut pour la commande en cours seulement ; si
+  `api/.env` n'existe pas, seul `npm run init` le propose et crée le fichier.
+  Sans terminal interactif, la commande échoue.
 - Les valeurs d'Infisical priment sur `api/.env`. Pour revenir au mode sans
   Infisical, supprimez `infisical.local.env` puis relancez `npm run init`.
 
