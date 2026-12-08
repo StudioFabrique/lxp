@@ -3,12 +3,13 @@ import Parcours from "../../../../utils/interfaces/parcours";
 import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
 import StudentCard from "./StudentCard";
 import StatsProgression from "./StatsProgression";
-import ElementNotFound from "../../../../components/UI/element-not-found";
 import TokensUsed from "./TokensUsed";
 import type {
   Indicator,
   IndicatorModuleProgress,
 } from "../../interfaces/indicators";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
+import { Blocks } from "lucide-react";
 
 export type TokenStat = {
   _id: string;
@@ -85,7 +86,7 @@ export default function UserConnection({
                       <StatsProgression modules={modules} />
                     </div>
                   ) : (
-                    <ElementNotFound message="Aucun module complété pour le moment" />
+                    <EmptyStatePlaceholder compact withBorder={false} icon={Blocks} title="Aucun module complété pour le moment" />
                   )}
                 </div>
               </div>

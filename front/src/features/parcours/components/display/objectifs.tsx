@@ -2,6 +2,7 @@ import { Target } from "lucide-react";
 import BoxWrapper from "../../../../../src/components/wrappers/BoxWrapper";
 import { useParams } from "react-router";
 import { useParcoursQuery } from "../../hooks/useParcoursQuery";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 
 const Objectifs = () => {
   const { id } = useParams();
@@ -19,7 +20,7 @@ const Objectifs = () => {
         </div>
       ))
     ) : (
-      <p>Aucun objectifs</p>
+      <EmptyStatePlaceholder compact withBorder={false} icon={Target} title="Aucun objectif" />
     );
 
   return (

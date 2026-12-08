@@ -1,6 +1,6 @@
 import { formatTitle } from "../../../utils/helpers/text-helpers";
 import { useQuery } from "@tanstack/react-query";
-import { ChartNoAxesCombined, LockKeyhole } from "lucide-react";
+import { ChartNoAxesCombined, LockKeyhole, Blocks, Rocket } from "lucide-react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { useState } from "react";
 import StudentProfile from "./StudentProfile";
@@ -18,6 +18,7 @@ import Awards from "../components/awards/awards";
 import ProgressSectionSkeleton from "../components/progress-section-skeleton";
 import { cn } from "../../../utils/cn";
 import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
+import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
 
 async function loadParcoursProgress(): Promise<Parcours[]> {
   const parcours = await parcoursApi.queries.getAll(true);
@@ -100,9 +101,7 @@ export default function MyProgress() {
             title="Impossible de charger les progressions"
           />
         ) : parcours.length === 0 ? (
-          <p className="rounded-lg bg-base-200 p-4">
-            Aucun parcours disponible.
-          </p>
+          <EmptyStatePlaceholder icon={Rocket} title="Aucun parcours disponible" />
         ) : (
           <div className="rounded-xl border border-base-300 bg-base-200 p-5">
             <h3 className="mb-4 font-semibold">{formatTitle(selectedParcours.title)}</h3>
@@ -146,9 +145,7 @@ export default function MyProgress() {
                 })}
               </ul>
             ) : (
-              <p className="text-sm text-base-content/60">
-                Aucun module disponible.
-              </p>
+              <EmptyStatePlaceholder compact withBorder={false} icon={Blocks} title="Aucun module disponible" />
             )}
           </div>
         )}

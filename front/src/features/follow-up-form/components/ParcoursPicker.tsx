@@ -9,6 +9,7 @@ import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 import { courseApi } from "../../course/api/course.api";
 import { followUpFormApi, followUpFormKeys } from "../api/follow-up-form.api";
 import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
+import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
 import NoPublishedParcours from "./NoPublishedParcours";
 
 type Item = {
@@ -69,28 +70,34 @@ const ParcoursPicker = ({
     );
   }
 
+  if (formationsList.length === 0) {
+    return (
+      <EmptyStatePlaceholder icon={GraduationCap} title="Aucune formation disponible">
+        <Link className="btn btn-outline btn-primary" to={followUpFormListPath}>
+          <Undo2 className="size-4" aria-hidden="true" /> Retour
+        </Link>
+      </EmptyStatePlaceholder>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-4 rounded-lg bg-base-200 p-4">
         <h3 className="text-lg font-bold">Choisir une formation</h3>
-        {formationsList.length === 0 ? (
-          <p className="text-sm">Aucune formation disponible.</p>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {formationsList.map((formation) => (
-              <SelectableSubCard
-                key={formation.id}
-                data={formation}
-                icon={<GraduationCap size={20} />}
-                isSelected={formation.id === formationId}
-                onSelect={() => {
-                  setFormationId(formation.id);
-                  setParcoursId(null);
-                }}
-              />
-            ))}
-          </div>
-        )}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {formationsList.map((formation) => (
+            <SelectableSubCard
+              key={formation.id}
+              data={formation}
+              icon={<GraduationCap size={20} />}
+              isSelected={formation.id === formationId}
+              onSelect={() => {
+                setFormationId(formation.id);
+                setParcoursId(null);
+              }}
+            />
+          ))}
+        </div>
       </section>
 
       {formationId !== null && (
@@ -99,9 +106,7 @@ const ParcoursPicker = ({
           {parcours.isPending ? (
             <LoadingSkeleton variant="cards" label="Chargement des parcours" />
           ) : formationParcours.length === 0 ? (
-            <p className="text-sm">
-              Aucun parcours encore créé pour cette formation.
-            </p>
+            <EmptyStatePlaceholder compact withBorder={false} icon={Rocket} title="Aucun parcours créé pour cette formation" />
           ) : parcoursList.length === 0 ? (
             <NoPublishedParcours drafts={drafts} />
           ) : (

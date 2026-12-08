@@ -15,6 +15,7 @@ import { MissingStudents } from "./missing-students";
 import { formatDate } from "./course-assignment.utils";
 import { AssignmentFileButton } from "./assignment-file-button";
 import { formatNumber } from "../../../../utils/helpers/format-number";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 
 export function StaffAssignment({
   course,
@@ -119,21 +120,23 @@ export function StaffAssignment({
 
   if (submitted.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-base-300 p-10 text-center">
-        <ClipboardCheck className="mx-auto h-10 w-10 text-base-content/30" />
-        <h3 className="mt-3 font-bold">Aucun devoir rendu</h3>
-        <p className="mt-1 text-sm text-base-content/60">
-          Les remises des apprenants apparaîtront ici pour être notées.
-        </p>
-        {(assignment.expectedStudents?.length ?? 0) > 0 && (
-          <p className="mt-3 text-sm text-base-content/60">
-            {formatNumber(assignment.expectedStudents?.length ?? 0)} travail
-            {(assignment.expectedStudents?.length ?? 0) > 1 ? "s" : ""} attendu
-            {(assignment.expectedStudents?.length ?? 0) > 1 ? "s" : ""}
-          </p>
-        )}
-        <MissingStudents students={missingStudents} />
-      </div>
+      <EmptyStatePlaceholder
+        compact
+        icon={ClipboardCheck}
+        title="Aucun devoir rendu"
+        description="Les remises des apprenants apparaîtront ici pour être notées."
+      >
+        <div className="flex w-full flex-col items-center">
+          {(assignment.expectedStudents?.length ?? 0) > 0 && (
+            <p className="mt-3 text-sm text-base-content/60">
+              {formatNumber(assignment.expectedStudents?.length ?? 0)} travail
+              {(assignment.expectedStudents?.length ?? 0) > 1 ? "s" : ""} attendu
+              {(assignment.expectedStudents?.length ?? 0) > 1 ? "s" : ""}
+            </p>
+          )}
+          <MissingStudents students={missingStudents} />
+        </div>
+      </EmptyStatePlaceholder>
     );
   }
 

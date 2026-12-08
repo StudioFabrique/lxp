@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { ReactNode, useEffect, useMemo, useState } from "react";
-import { ListChecks } from "lucide-react";
+import { ListChecks, type LucideIcon } from "lucide-react";
 
 import RightSideDrawer from "../../UI/right-side-drawer/right-side-drawer";
 import ButtonAdd from "../../UI/button-add/button-add";
 import SubBoxWrapper from "../../wrappers/SubBoxWrapper";
+import EmptyStatePlaceholder from "../../UI/empty-state-placeholder";
 import { cn } from "../../../utils/cn";
 import { formatTitle } from "../../../utils/helpers/text-helpers";
 
@@ -29,6 +30,8 @@ interface InheritedItemsProps {
   headerActions?: ReactNode;
   /** Texte de la liste vide ; « Aucun élément ajouté » par défaut. */
   emptyMessage?: string;
+  /** Avec une icône, la liste vide devient un état vide centré dans l'espace restant. */
+  emptyIcon?: LucideIcon;
 }
 
 const InheritedItems = (props: InheritedItemsProps) => {
@@ -111,8 +114,11 @@ const InheritedItems = (props: InheritedItemsProps) => {
     setCurrentItems(props.selectedItems ?? []);
   }, [props.selectedItems]);
 
+  const emptyMessage = props.emptyMessage ?? "Aucun élément ajouté";
+  const showPlaceholder = Boolean(props.emptyIcon) && visibleList && currentItems.length === 0;
+
   return (
-    <section className="w-full flex flex-col">
+    <section className={cn("w-full flex flex-col", showPlaceholder && "flex-1")}>
       <div className="flex flex-wrap items-center justify-between gap-y-2">
         {props.title ? (
           <h2
@@ -134,9 +140,12 @@ const InheritedItems = (props: InheritedItemsProps) => {
         </div>
       </div>
       <div
-        className={cn("w-full flex flex-col gap-y-4 mt-4", {
-          capitalize: Boolean(props.capitalize),
-        })}
+        className={cn(
+          "w-full flex flex-col gap-y-4 mt-4",
+          showPlaceholder && "flex-1 justify-center",
+          // La majuscule à chaque mot vise les noms, pas la phrase de l'état vide.
+          props.capitalize && !showPlaceholder && "capitalize",
+        )}
       >
         {currentItems.length > 0 && (
           <>
@@ -152,11 +161,21 @@ const InheritedItems = (props: InheritedItemsProps) => {
             )}
           </>
         )}
-        {currentItems.length === 0 && visibleList && (
+        {showPlaceholder ? (
+          // L'enveloppe garde la hauteur du contenu : sans elle, le bloc s'étire et reste en haut.
+          <div>
+            <EmptyStatePlaceholder
+              compact
+              withBorder={false}
+              icon={props.emptyIcon}
+              title={emptyMessage}
+            />
+          </div>
+        ) : currentItems.length === 0 && visibleList ? (
           <SubBoxWrapper>
-            <p className="text-xs">{props.emptyMessage ?? "Aucun élément ajouté"}</p>
+            <p className="text-xs">{emptyMessage}</p>
           </SubBoxWrapper>
-        )}
+        ) : null}
       </div>
       <RightSideDrawer
         title={props.drawerTitle}

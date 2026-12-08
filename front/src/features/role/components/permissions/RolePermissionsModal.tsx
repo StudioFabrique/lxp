@@ -1,4 +1,4 @@
-import { LoaderCircle, LockKeyhole, Plus, X } from "lucide-react";
+import { LoaderCircle, LockKeyhole, Plus, X, ShieldOff } from "lucide-react";
 import PermissionGuard from "../../../../components/guards/PermissionGuard";
 import Modal from "../../../../components/UI/modal/modal";
 import type { PermissionItem, PermissionTypes, RoleCounts } from "../../api/role.api";
@@ -6,6 +6,7 @@ import useRoleEdit from "../../hooks/useRoleEdit";
 import LoadingSkeleton from "../../../../components/loaders/LoadingSkeleton";
 import { PermissionIcon } from "./PermissionIcon";
 import ErrorStatePlaceholder from "../../../../components/UI/error-state-placeholder";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 
 type RolePermissionsModalProps = {
   role: RoleCounts;
@@ -152,9 +153,7 @@ export default function RolePermissionsModal({
                   ))}
                 </div>
               ) : (
-                <p className="rounded-box border border-dashed border-base-300 p-4 text-sm text-base-content/60">
-                  Aucune permission attribuée.
-                </p>
+                <EmptyStatePlaceholder compact withBorder={false} icon={ShieldOff} title="Aucune permission attribuée" />
               )}
             </section>
 

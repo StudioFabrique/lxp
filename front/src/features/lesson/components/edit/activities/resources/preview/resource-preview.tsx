@@ -1,4 +1,4 @@
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Paperclip } from "lucide-react";
 import type { Activity } from "../../../../../../../../src/utils/interfaces/activity";
 import { DndWrapper } from "../../../../../../../../src/components/UI/DndWrapper";
 import ResourceItem from "./resource-item";
@@ -6,7 +6,7 @@ import Modal from "../../../../../../../components/UI/modal/modal";
 import useUpdateResources from "./use-update-resources";
 import ResourceUpdate from "./resource-update";
 import CreateResource from "../CreateResource";
-import ElementNotFound from "../../../../../../../components/UI/element-not-found";
+import EmptyStatePlaceholder from "../../../../../../../components/UI/empty-state-placeholder";
 
 type Props = {
   activity: Activity;
@@ -105,7 +105,7 @@ function ResourcePreview({
             )}
           />
         ) : (
-          <ElementNotFound message="Aucune ressource." />
+          <EmptyStatePlaceholder compact withBorder={false} icon={Paperclip} title="Aucune ressource" />
         )}
       </ul>
 

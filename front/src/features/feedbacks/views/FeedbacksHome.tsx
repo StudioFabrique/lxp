@@ -2,8 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { feedbacksApi } from "../api/feedbacks.api";
 import FeedbacksList from "../components/FeedbacksList";
 import PendingFeedbacks from "../components/PendingFeedbacks";
-import BoxWrapper from "../../../../src/components/wrappers/BoxWrapper";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
+import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
+import { MessageSquare } from "lucide-react";
 
 const FeedbacksHome = () => {
   const { data: feedbacks = [], isPending, isError } = useQuery({
@@ -24,13 +25,7 @@ const FeedbacksHome = () => {
         ) : feedbacks.length > 0 ? (
           <FeedbacksList feedbacks={feedbacks} />
         ) : (
-          <div className="w-full mt-2">
-            <BoxWrapper>
-              <p>
-                Aucun feedback traité pour le moment.
-              </p>
-            </BoxWrapper>
-          </div>
+          <EmptyStatePlaceholder compact icon={MessageSquare} title="Aucun feedback traité pour le moment" />
         )}
       </section>
     </div>

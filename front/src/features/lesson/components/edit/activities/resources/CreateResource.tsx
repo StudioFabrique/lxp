@@ -3,6 +3,8 @@ import ResourcesAction from "./resource-actions";
 import ResourceForm from "./resource-form";
 import ResourcesList from "./resources-list";
 import { Resource } from "./useUploadResources";
+import EmptyStatePlaceholder from "../../../../../../components/UI/empty-state-placeholder";
+import { Upload } from "lucide-react";
 
 type Props = {
   resourceName: string;
@@ -61,7 +63,7 @@ function CreateResource({
         />
       ) : (
         <span className="flex justify-center items-center">
-          <p>Aucune ressource en attente de téléversement</p>
+          <EmptyStatePlaceholder compact withBorder={false} icon={Upload} title="Aucune ressource en attente de téléversement" />
         </span>
       )}
     </div>

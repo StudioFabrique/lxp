@@ -5,6 +5,7 @@ import {
   Rocket,
   Component,
   Undo2,
+  Blocks,
 } from "lucide-react";
 import Parcours from "../../../../utils/interfaces/parcours";
 import Formation from "../../../../utils/interfaces/formation";
@@ -17,6 +18,7 @@ import FloatingBottomNavigation from "../../../../components/buttons/FloatingBot
 import { AuthContext } from "../../../../store/AuthProvider";
 import { isTeacherUser } from "../../../../utils/helpers/user-role";
 import ErrorStatePlaceholder from "../../../../components/UI/error-state-placeholder";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 
 type Props = {
   formationsList: Formation[];
@@ -119,11 +121,15 @@ const ParcoursSelection = ({
           {!isFormationsLoading &&
             !formationsError &&
             formationsList.length === 0 && (
-            <div className="flex px-5 text-sm text-base-content">
-              <span>Aucune formation existante</span>
+            <EmptyStatePlaceholder
+              compact
+              withBorder={false}
+              icon={GraduationCap}
+              title="Aucune formation existante"
+            >
               {!isTeacher && (
                 <Link
-                  className="btn btn-primary btn-sm ml-auto normal-case"
+                  className="btn btn-primary btn-sm normal-case"
                   to="/admin/parcours?createFormation=true"
                   target="_blank"
                   rel="noreferrer"
@@ -131,7 +137,7 @@ const ParcoursSelection = ({
                   Créer une formation
                 </Link>
               )}
-            </div>
+            </EmptyStatePlaceholder>
           )}
           {!isFormationsLoading &&
             !formationsError &&
@@ -167,11 +173,15 @@ const ParcoursSelection = ({
             </h3>
 
             {parcoursList.length === 0 ? (
-              <div className="flex items-center px-5 text-sm">
-                <span>Aucun parcours disponible pour cette formation.</span>
+              <EmptyStatePlaceholder
+                compact
+                withBorder={false}
+                icon={Rocket}
+                title="Aucun parcours disponible pour cette formation"
+              >
                 {!isTeacher && (
                   <Link
-                    className="btn btn-primary btn-sm ml-auto normal-case"
+                    className="btn btn-primary btn-sm normal-case"
                     to={`/admin/dashboard?createParcours=true&formationId=${selectedFormation.id}`}
                     target="_blank"
                     rel="noreferrer"
@@ -179,7 +189,7 @@ const ParcoursSelection = ({
                     Créer un parcours
                   </Link>
                 )}
-              </div>
+              </EmptyStatePlaceholder>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {parcoursList.map((parcours) => {
@@ -220,11 +230,16 @@ const ParcoursSelection = ({
             </h3>
 
             {modulesList?.length === 0 ? (
-              <div className="px-5 text-sm">
-                {isTeacher
-                  ? "Aucun de mes modules n'est disponible pour ce parcours."
-                  : "Aucun module disponible pour ce parcours."}
-              </div>
+              <EmptyStatePlaceholder
+                compact
+                withBorder={false}
+                icon={Blocks}
+                title={
+                  isTeacher
+                    ? "Aucun de mes modules n'est disponible pour ce parcours"
+                    : "Aucun module disponible pour ce parcours"
+                }
+              />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {modulesList?.map((module) => {

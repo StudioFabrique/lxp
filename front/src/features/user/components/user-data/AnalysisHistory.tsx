@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { LoaderCircle, Eye, MessageSquareText } from "lucide-react";
+import { LoaderCircle, Eye, MessageSquareText, History } from "lucide-react";
 import { indicatorsApi } from "../../api/indicators.api";
 import AnalysisFeedbackForm from "./AnalysisFeedbackForm";
 import { formatOutcome } from "../../helpers/format-prediction";
@@ -8,6 +8,7 @@ import AnalysisTimelineChart from "./AnalysisTimelineChart";
 import { type HistoricalAnalysis } from "./AnalysisHistory.types";
 import { AnalysisDetailsModal } from "./AnalysisDetailsModal";
 import { formatNumber } from "../../../../utils/helpers/format-number";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 
 export default function AnalysisHistory({
   studentId,
@@ -54,7 +55,7 @@ export default function AnalysisHistory({
         </p>
       ) : null}
       {history.data?.pages[0]?.items.length === 0 ? (
-        <p>Aucune analyse enregistrée.</p>
+        <EmptyStatePlaceholder compact withBorder={false} icon={History} title="Aucune analyse enregistrée" />
       ) : null}
       {analyses.length ? <AnalysisTimelineChart analyses={analyses} /> : null}
       {analyses.length ? (

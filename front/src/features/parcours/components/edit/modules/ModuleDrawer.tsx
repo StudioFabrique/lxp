@@ -7,6 +7,8 @@ import EmptyModulePlaceholder from "./EmptyModulePlaceholder";
 import { SourceModule } from "../../../interfaces/new-module";
 import { AuthContext } from "../../../../../store/AuthProvider";
 import { getModulesLabel } from "../../../../../utils/helpers/user-role";
+import EmptyStatePlaceholder from "../../../../../components/UI/empty-state-placeholder";
+import { Blocks } from "lucide-react";
 
 type ModuleDrawerProps = {
   sourceModules: SourceModule[] | null;
@@ -69,9 +71,7 @@ export default function ModuleDrawer({
               ))}
             </ul>
           ) : (
-            <p className="py-8 text-center text-base-content/70">
-              Aucun module disponible pour ce parcours.
-            </p>
+            <EmptyStatePlaceholder compact withBorder={false} icon={Blocks} title="Aucun module disponible pour ce parcours" />
           )}
         </>
       ) : (

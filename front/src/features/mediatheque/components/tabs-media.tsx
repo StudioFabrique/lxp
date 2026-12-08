@@ -1,11 +1,11 @@
-import { FileIcon, ImageIcon, MusicIcon, VideoIcon } from "lucide-react";
+import { FileIcon, ImageIcon, MusicIcon, VideoIcon, FileQuestion } from "lucide-react";
 import ListImages from "./list-images";
 import Media from "../interfaces/media";
 import { ReactNode } from "react";
 import ListVideos from "./list-videos";
 import ListResources from "./list-resources";
-import ElementNotFound from "../../../components/UI/element-not-found";
 import { cn } from "../../../utils/cn";
+import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
 
 // Props du composant TabsMedia
 type Props = {
@@ -29,7 +29,7 @@ const extendedOptions = [
 
 function TabsMedia({ children, list, type, setType, setSort }: Readonly<Props>) {
   // Message affiché quand aucun fichier n'est trouvé
-  const empty = <ElementNotFound message="Aucun fichier trouvé" />;
+  const empty = <EmptyStatePlaceholder compact withBorder={false} icon={FileQuestion} title="Aucun fichier trouvé" />;
 
   // Configuration des différents types de médias avec leurs propriétés
   const medias = [

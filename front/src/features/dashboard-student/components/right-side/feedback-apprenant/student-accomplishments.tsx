@@ -6,6 +6,8 @@ import Loader from "../../../../../components/loaders/Loader";
 import BoxWrapper from "../../../../../components/wrappers/BoxWrapper";
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import EmptyStatePlaceholder from "../../../../../components/UI/empty-state-placeholder";
+import { MessageSquare } from "lucide-react";
 
 const StudentAccomplishments = () => {
   const [removedIds, setRemovedIds] = useState<number[]>([]);
@@ -53,14 +55,14 @@ const StudentAccomplishments = () => {
                 </motion.div>
               ))
             ) : (
-              <motion.p
+              <motion.div
                 key="empty"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: reduceMotion ? 0.01 : 0.25 }}
               >
-                Aucun feedback
-              </motion.p>
+                <EmptyStatePlaceholder compact withBorder={false} icon={MessageSquare} title="Aucun feedback" />
+              </motion.div>
             )}
           </AnimatePresence>
         )}

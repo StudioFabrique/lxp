@@ -11,6 +11,7 @@ import {
   Import,
   Plus,
   UploadCloud,
+  BookOpen,
 } from "lucide-react";
 import { cn } from "../../../../../../utils/cn";
 import toast from "react-hot-toast";
@@ -19,6 +20,7 @@ import { parcoursApi } from "../../../../api/parcours.api";
 import LoadingSkeleton from "../../../../../../components/loaders/LoadingSkeleton";
 import CardProgress from "../card-progress";
 import { formatNumber } from "../../../../../../utils/helpers/format-number";
+import EmptyStatePlaceholder from "../../../../../../components/UI/empty-state-placeholder";
 
 const ContenuDetail: FC<{
   canEdit?: boolean;
@@ -152,7 +154,7 @@ const ContenuDetail: FC<{
     ) : isError ? (
       <p role="alert">Impossible de charger les cours du module.</p>
     ) : (
-      <p className="ml-4 opacity-70">Aucun cours disponible</p>
+      <EmptyStatePlaceholder compact withBorder={false} icon={BookOpen} title="Aucun cours disponible" />
     );
 
   return (

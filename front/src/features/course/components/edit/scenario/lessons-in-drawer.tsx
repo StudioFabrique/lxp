@@ -12,6 +12,8 @@ import LessonsTable from "./lessons-table";
 import { courseApi } from "../../../api/course.api";
 import TagItem from "../../../../../components/UI/tag-item/tag-item";
 import LoadingSkeleton from "../../../../../components/loaders/LoadingSkeleton";
+import EmptyStatePlaceholder from "../../../../../components/UI/empty-state-placeholder";
+import { FileQuestion } from "lucide-react";
 
 interface LessonsInDrawerProps {
   onAddNewLessons: (lessonsIds: number[]) => void;
@@ -87,7 +89,7 @@ const LessonsInDrawer = (props: LessonsInDrawerProps) => {
     if (lessonsList.length > 0) {
       return <LessonsTable list={lessonsList} onAddItems={handleAddLessons} />;
     }
-    return tag ? <p>Aucun contenu trouvé</p> : null;
+    return tag ? <EmptyStatePlaceholder compact withBorder={false} icon={FileQuestion} title="Aucun contenu trouvé" /> : null;
   };
 
   return (

@@ -3,6 +3,7 @@ import BoxWrapper from "../../../../../src/components/wrappers/BoxWrapper";
 import SkillBadge from "../../../../components/skills/skill-badge";
 import { useParams } from "react-router";
 import { useParcoursSkills } from "../../hooks/useParcoursSkills";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 
 const Competences = () => {
   const { id } = useParams();
@@ -18,7 +19,7 @@ const Competences = () => {
         ))}
       </ul>
     ) : (
-      <p>Aucune compétence</p>
+      <EmptyStatePlaceholder compact withBorder={false} icon={Award} title="Aucune compétence" />
     );
 
   return (

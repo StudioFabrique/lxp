@@ -1,6 +1,8 @@
 import { FC } from "react";
 import SkillBadge from "../../../../components/skills/skill-badge";
 import type Skill from "../../../../utils/interfaces/skill";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
+import { Award } from "lucide-react";
 
 const Skills: FC<{ skillData: Skill[] }> = ({ skillData }) => {
   const skillList =
@@ -16,9 +18,7 @@ const Skills: FC<{ skillData: Skill[] }> = ({ skillData }) => {
         ))}
       </ul>
     ) : (
-      <p className="rounded-lg bg-base-200 p-4 text-base-content/70">
-        Aucun badge de compétence pour le moment.
-      </p>
+      <EmptyStatePlaceholder compact withBorder={false} icon={Award} title="Aucun badge de compétence pour le moment" />
     );
 
   return (

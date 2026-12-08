@@ -16,7 +16,7 @@ import { formatTitle } from "../../../../utils/helpers/text-helpers";
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
-import { Copy, Layers3, Plus, Upload } from "lucide-react";
+import { Copy, Layers3, Plus, Upload, Rocket } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { Link, useNavigate } from "react-router";
 
@@ -40,6 +40,7 @@ import {
 } from "../../helpers/read-parcours-archive-formation";
 import { cn } from "../../../../utils/cn";
 import { formatNumber } from "../../../../utils/helpers/format-number";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 
 type Item = { id: number; title: string };
 type Mode = "create" | "template" | "import";
@@ -339,9 +340,7 @@ export default function ParcoursCreationModal({
                   label="Chargement des parcours disponibles"
                 />
               ) : parcoursList.length === 0 ? (
-                <p className="rounded-xl p-6 text-center text-sm text-base-content/60">
-                  Aucun parcours ne peut être utilisé comme modèle.
-                </p>
+                <EmptyStatePlaceholder compact withBorder={false} icon={Rocket} title="Aucun parcours utilisable comme modèle" />
               ) : (
                 <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
                   {parcoursList.map((item: Item) => (
