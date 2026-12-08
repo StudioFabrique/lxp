@@ -1,0 +1,437 @@
+[
+  {
+    "id": "table.NotificationDelivery",
+    "label": "Create table \"NotificationDelivery\"",
+    "summary": "Creates table \"NotificationDelivery\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "NotificationDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"NotificationDelivery\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationDelivery\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"NotificationDelivery\"",
+        "sql": "CREATE TABLE \"public\".\"NotificationDelivery\" (\n  \"attemptCount\" int4 DEFAULT 0 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"lastError\" text,\n  \"messageId\" int4 NOT NULL,\n  \"nextAttemptAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"sentAt\" timestamptz,\n  \"status\" text DEFAULT 'pending' NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"NotificationDelivery\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationDelivery\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.NotificationMessage",
+    "label": "Create table \"NotificationMessage\"",
+    "summary": "Creates table \"NotificationMessage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "NotificationMessage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"NotificationMessage\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationMessage\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"NotificationMessage\"",
+        "sql": "CREATE TABLE \"public\".\"NotificationMessage\" (\n  \"audience\" text NOT NULL,\n  \"body\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"formationTitle\" text,\n  \"groupIdMdb\" text,\n  \"groupName\" text,\n  \"id\" SERIAL NOT NULL,\n  \"parcoursId\" int4,\n  \"parcoursTitle\" text,\n  \"senderId\" text NOT NULL,\n  \"senderName\" text NOT NULL,\n  \"subject\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"NotificationMessage\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationMessage\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.NotificationTemplate",
+    "label": "Create table \"NotificationTemplate\"",
+    "summary": "Creates table \"NotificationTemplate\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "NotificationTemplate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"NotificationTemplate\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationTemplate\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"NotificationTemplate\"",
+        "sql": "CREATE TABLE \"public\".\"NotificationTemplate\" (\n  \"authorId\" text NOT NULL,\n  \"body\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"isShared\" bool DEFAULT false NOT NULL,\n  \"name\" text NOT NULL,\n  \"subject\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"NotificationTemplate\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationTemplate\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.NotificationDelivery.NotificationDelivery_messageId_userId_key",
+    "label": "Add unique constraint on \"NotificationDelivery\" (messageId, userId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "NotificationDelivery_messageId_userId_key",
+        "table": "NotificationDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"NotificationDelivery_messageId_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NotificationDelivery_messageId_userId_key",
+          "public",
+          "\"public\".\"NotificationDelivery\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"NotificationDelivery_messageId_userId_key\"",
+        "sql": "ALTER TABLE \"public\".\"NotificationDelivery\" ADD CONSTRAINT \"NotificationDelivery_messageId_userId_key\" UNIQUE (\"messageId\", \"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"NotificationDelivery_messageId_userId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NotificationDelivery_messageId_userId_key",
+          "public",
+          "\"public\".\"NotificationDelivery\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NotificationDelivery.NotificationDelivery_due",
+    "label": "Create index \"NotificationDelivery_due\" on \"NotificationDelivery\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NotificationDelivery_due",
+        "table": "NotificationDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NotificationDelivery_due\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationDelivery_due\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NotificationDelivery_due\"",
+        "sql": "CREATE INDEX \"NotificationDelivery_due\" ON \"public\".\"NotificationDelivery\" (\"status\", \"nextAttemptAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NotificationDelivery_due\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationDelivery_due\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NotificationDelivery.NotificationDelivery_messageId_idx_3cdded8d",
+    "label": "Create index \"NotificationDelivery_messageId_idx_3cdded8d\" on \"NotificationDelivery\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NotificationDelivery_messageId_idx_3cdded8d",
+        "table": "NotificationDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NotificationDelivery_messageId_idx_3cdded8d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationDelivery_messageId_idx_3cdded8d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NotificationDelivery_messageId_idx_3cdded8d\"",
+        "sql": "CREATE INDEX \"NotificationDelivery_messageId_idx_3cdded8d\" ON \"public\".\"NotificationDelivery\" (\"messageId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NotificationDelivery_messageId_idx_3cdded8d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationDelivery_messageId_idx_3cdded8d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NotificationDelivery.NotificationDelivery_userId_idx_a489d58a",
+    "label": "Create index \"NotificationDelivery_userId_idx_a489d58a\" on \"NotificationDelivery\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NotificationDelivery_userId_idx_a489d58a",
+        "table": "NotificationDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NotificationDelivery_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationDelivery_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NotificationDelivery_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"NotificationDelivery_userId_idx_a489d58a\" ON \"public\".\"NotificationDelivery\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NotificationDelivery_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationDelivery_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NotificationMessage.NotificationMessage_parcoursId_idx_86f41ed4",
+    "label": "Create index \"NotificationMessage_parcoursId_idx_86f41ed4\" on \"NotificationMessage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NotificationMessage_parcoursId_idx_86f41ed4",
+        "table": "NotificationMessage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NotificationMessage_parcoursId_idx_86f41ed4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationMessage_parcoursId_idx_86f41ed4\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NotificationMessage_parcoursId_idx_86f41ed4\"",
+        "sql": "CREATE INDEX \"NotificationMessage_parcoursId_idx_86f41ed4\" ON \"public\".\"NotificationMessage\" (\"parcoursId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NotificationMessage_parcoursId_idx_86f41ed4\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationMessage_parcoursId_idx_86f41ed4\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NotificationMessage.NotificationMessage_senderId_idx_4689c490",
+    "label": "Create index \"NotificationMessage_senderId_idx_4689c490\" on \"NotificationMessage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NotificationMessage_senderId_idx_4689c490",
+        "table": "NotificationMessage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NotificationMessage_senderId_idx_4689c490\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationMessage_senderId_idx_4689c490\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NotificationMessage_senderId_idx_4689c490\"",
+        "sql": "CREATE INDEX \"NotificationMessage_senderId_idx_4689c490\" ON \"public\".\"NotificationMessage\" (\"senderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NotificationMessage_senderId_idx_4689c490\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationMessage_senderId_idx_4689c490\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NotificationTemplate.NotificationTemplate_authorId_idx_e47547ed",
+    "label": "Create index \"NotificationTemplate_authorId_idx_e47547ed\" on \"NotificationTemplate\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NotificationTemplate_authorId_idx_e47547ed",
+        "table": "NotificationTemplate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NotificationTemplate_authorId_idx_e47547ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationTemplate_authorId_idx_e47547ed\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NotificationTemplate_authorId_idx_e47547ed\"",
+        "sql": "CREATE INDEX \"NotificationTemplate_authorId_idx_e47547ed\" ON \"public\".\"NotificationTemplate\" (\"authorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NotificationTemplate_authorId_idx_e47547ed\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NotificationTemplate_authorId_idx_e47547ed\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.NotificationDelivery.NotificationDelivery_messageId_fkey",
+    "label": "Add foreign key \"NotificationDelivery_messageId_fkey\" on \"NotificationDelivery\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "NotificationDelivery_messageId_fkey",
+        "table": "NotificationDelivery"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"NotificationDelivery_messageId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NotificationDelivery_messageId_fkey",
+          "public",
+          "\"public\".\"NotificationDelivery\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"NotificationDelivery_messageId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"NotificationDelivery\"\nADD CONSTRAINT \"NotificationDelivery_messageId_fkey\"\nFOREIGN KEY (\"messageId\")\nREFERENCES \"public\".\"NotificationMessage\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"NotificationDelivery_messageId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NotificationDelivery_messageId_fkey",
+          "public",
+          "\"public\".\"NotificationDelivery\""
+        ]
+      }
+    ]
+  }
+]

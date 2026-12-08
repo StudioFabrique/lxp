@@ -15,6 +15,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { updatedUser, type UpdatedUserChange } from "../helpers/mail-template/updated-user.ts";
 import { passwordChanged } from "../helpers/mail-template/password-changed.ts";
+import { notificationMessageHtml } from "../helpers/mail-template/notification-message.ts";
+import { renderNotificationText, type NotificationValues } from "../helpers/notification-variables.ts";
 import { DROPOUT_SUMMARY_SUBJECT, dropoutSummaryHtml } from "../helpers/mail-template/dropout-summary.ts";
 import {
   ANDRIA_FOOTER_LOGO_DARK_CID,
@@ -511,6 +513,45 @@ export async function sendFollowUpFormEmail(input: {
     subject: `Votre avis sur le parcours ${parcours}`,
     messageId: input.messageId,
     html,
+    attachments: [
+      ...(await instanceLogoAttachment()),
+      ...andriaFooterLogoAttachment(),
+    ],
+  });
+}
+
+/**
+ * Envoie un message spontané à un destinataire, variables remplacées.
+ * @param messageId - Identifiant stable : une reprise ne crée pas de doublon chez le fournisseur
+ */
+export async function sendNotificationEmail({
+  email,
+  subject,
+  body,
+  values,
+  messageId,
+}: {
+  email: string;
+  subject: string;
+  body: string;
+  values: NotificationValues;
+  messageId: string;
+}) {
+  if (mailerDisabled) return;
+  if (!regexMail.test(email)) throw { statusCode: 400, message: badQuery };
+  if (env.ENVIRONMENT === "development" && !env.MAILER_DEV_RECIPIENT) {
+    throw new Error("MAILER_DEV_RECIPIENT n'est pas définie.");
+  }
+
+  const context = await mailContext();
+  const allValues = { ...values, organisation: organizationName(context) };
+
+  return transporter.sendMail({
+    from: env.MAILER_FROM,
+    to: env.ENVIRONMENT === "development" ? env.MAILER_DEV_RECIPIENT : email,
+    messageId,
+    subject: renderNotificationText(subject, allValues).replace(/[\r\n]+/g, " "),
+    html: notificationMessageHtml(renderNotificationText(body, allValues), context),
     attachments: [
       ...(await instanceLogoAttachment()),
       ...andriaFooterLogoAttachment(),
