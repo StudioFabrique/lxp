@@ -131,7 +131,8 @@ const FloatingBottomNavigation = ({
             : "bg-base-200/90 backdrop-blur border-base-300 shadow-xl", className)}
       >
         <div className={cn("flex items-center gap-2 md:gap-4", startActionsClassName)}>{startActions}</div>
-        <div className="flex items-center gap-2 md:gap-4">{endActions}</div>
+        {/* Sans actions de fin, aucun conteneur vide : il ajouterait un espace à droite. */}
+        {endActions ? <div className="flex items-center gap-2 md:gap-4">{endActions}</div> : null}
       </div>
 
       <div ref={sentinelRef} className="h-px w-full" />
