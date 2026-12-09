@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { useContext, useEffect, useState } from "react";
-import { Settings, Sparkles } from "lucide-react";
+import { Settings, Sparkles, Activity, Users, ChartColumn } from "lucide-react";
 import { AuthContext } from "../../../store/AuthProvider";
 import { isTeacherUser } from "../../../utils/helpers/user-role";
 import DropoutPreferencesForm from "../components/DropoutPreferencesForm";
@@ -17,6 +17,7 @@ import PageWrapper from "../../../components/wrappers/PageWrapper";
 import BoxWrapper from "../../../components/wrappers/BoxWrapper";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 import { useRoleLabels } from "../../role/hooks/useRoleLabels";
+import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
 
 const DashboardIAHome = () => {
   const { labels } = useRoleLabels();
@@ -97,7 +98,7 @@ const DashboardIAHome = () => {
         {summariesPending ? <LoadingSkeleton variant="rows" label="Chargement des analyses" />
           : summariesError ? <p role="alert">Impossible de charger les analyses.</p>
           : dropoutSummaries?.length ? <DropoutSummariesTable summaries={dropoutSummaries} />
-          : <p className="text-base-content/70">Aucun traitement terminé pour le moment.</p>}
+          : <EmptyStatePlaceholder compact withBorder={false} icon={Activity} title="Aucun traitement terminé pour le moment" />}
       </BoxWrapper>
 
       <div className="mb-4 grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
@@ -117,7 +118,7 @@ const DashboardIAHome = () => {
               </p>
             </>
           ) : (
-            <p className="text-base-content/70">Aucune promotion active trouvée.</p>
+            <EmptyStatePlaceholder compact withBorder={false} icon={Users} title="Aucune promotion active" />
           )}
         </BoxWrapper>
         <BoxWrapper>
@@ -129,7 +130,7 @@ const DashboardIAHome = () => {
           ) : top5Users.length > 0 ? (
             <TopFiveUsers topUsers={top5Users} userLabel={labels[3]} />
           ) : (
-            <p className="text-base-content/70">Aucune donnée de disponible.</p>
+            <EmptyStatePlaceholder compact withBorder={false} icon={ChartColumn} title="Aucune donnée disponible" />
           )}
         </BoxWrapper>
       </div>

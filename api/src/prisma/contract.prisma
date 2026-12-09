@@ -917,3 +917,60 @@ model QuizAnswer {
 
   @@map("QuizAnswer")
 }
+
+/// Message spontané envoyé par e-mail. Le contexte (expéditeur, groupe, parcours) est figé à l'envoi :
+/// l'historique et les variables ne dépendent plus des évolutions ultérieures.
+model NotificationMessage {
+  id             Int                    @id @default(autoincrement())
+  senderId       String // identifiant Mongo de l'expéditeur
+  senderName     String
+  audience       String // "students", "teachers", "group"
+  subject        String
+  body           String
+  bodyAlign      String                 @default("left") // "left", "center", "right"
+  groupIdMdb     String?
+  groupName      String?
+  parcoursId     Int? // sans clé étrangère : l'historique survit au parcours
+  parcoursTitle  String?
+  formationTitle String?
+  createdAt      TimestamptzString      @default(now())
+  deliveries     NotificationDelivery[]
+
+  @@index([senderId])
+  @@index([parcoursId])
+  @@map("NotificationMessage")
+}
+
+/// File d'envoi : une ligne par destinataire d'un message.
+model NotificationDelivery {
+  id            Int                      @id @default(autoincrement())
+  messageId     Int
+  userId        String // identifiant Mongo du destinataire
+  status        String                   @default("pending") // "pending", "sent", "failed"
+  attemptCount  Int                      @default(0)
+  nextAttemptAt TimestamptzString        @default(now())
+  sentAt        TimestamptzString?
+  lastError     String?
+  updatedAt     temporal.updatedAtString()
+  message       NotificationMessage      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@index([status, nextAttemptAt], map: "NotificationDelivery_due")
+  @@index([userId])
+  @@map("NotificationDelivery")
+}
+
+/// Contenu réutilisable (objet et message, variables comprises). Partagé lorsqu'un administrateur l'a créé.
+model NotificationTemplate {
+  id        Int                        @id @default(autoincrement())
+  authorId  String
+  isShared  Boolean                    @default(false)
+  name      String
+  subject   String
+  body      String
+  createdAt TimestamptzString          @default(now())
+  updatedAt temporal.updatedAtString()
+
+  @@index([authorId])
+  @@map("NotificationTemplate")
+}

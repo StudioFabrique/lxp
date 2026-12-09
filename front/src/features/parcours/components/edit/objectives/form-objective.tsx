@@ -48,8 +48,8 @@ const FormObjective: FC<Props> = ({ objective, onCloseDrawer, onSubmit }) => {
   const textareaStyle = cn(style, error && "textarea-error");
 
   return (
-    <div className="flex flex-col gap-y-4">
-      <form className="flex flex-col px-4 gap-y-4" onSubmit={handleSubmit}>
+    <div className="flex min-h-full flex-col gap-y-4">
+      <form className="flex flex-1 flex-col gap-y-4 px-4" onSubmit={handleSubmit}>
         <BoxWrapper>
           <div className="flex flex-col gap-y-2">
             <label htmlFor="description">Objectif de parcours *</label>

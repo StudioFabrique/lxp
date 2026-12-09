@@ -7,7 +7,7 @@ import CreateNewTag from "./create-new-tags";
 import { useParcoursTagsQuery } from "../../../hooks/useParcoursTagsQuery";
 import { useParams } from "react-router";
 import { useParcoursQuery } from "../../../hooks/useParcoursQuery";
-import { Plus } from "lucide-react";
+import { Plus, Tag as TagIcon } from "lucide-react";
 import { splitAvailableTags } from "./tags-selector.helpers";
 import { useRoleLabels } from "../../../../role/hooks/useRoleLabels";
 
@@ -57,11 +57,13 @@ const TagsWithDrawer = (props: TagsWithDrawerProps) => {
     <div
       className="flex flex-col justify-between gap-y-4 h-full"
     >
-      <span className="h-full flex-1">
+      <span className="flex h-full flex-1 flex-col">
         <InheritedItems
           drawerId="add-tags"
           drawerTitle="Ajouter des tags"
           title="Tags"
+          emptyMessage="Aucun tag ajouté"
+          emptyIcon={TagIcon}
           loading={props.loading}
           initialList={availableTags ?? []}
           selectedItems={currentTags}

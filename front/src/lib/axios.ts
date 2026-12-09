@@ -54,7 +54,7 @@ const DEMO_ALLOWED_WRITES = [
  * L'ouverture du suivi de consultation et ses battements partent d'eux-mêmes :
  * le premier à l'affichage d'une leçon, les suivants toutes les trente
  * secondes tant qu'elle reste ouverte. Prévenir l'apprenant qu'il vient d'être
- * bloqué n'a aucun sens, il n'a rien demandé — et la notification
+ * bloqué n'a aucun sens, il n'a rien demandé : et la notification
  * réapparaîtrait à chaque battement. La requête est arrêtée comme les autres,
  * mais en silence : les appelants absorbent déjà l'échec, le suivi n'étant pas
  * une fonctionnalité dont dépend la lecture.

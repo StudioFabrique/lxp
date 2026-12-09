@@ -15,6 +15,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { updatedUser, type UpdatedUserChange } from "../helpers/mail-template/updated-user.ts";
 import { passwordChanged } from "../helpers/mail-template/password-changed.ts";
+import { notificationMessageHtml } from "../helpers/mail-template/notification-message.ts";
+import type { NotificationAlignment } from "../config/notification.ts";
+import { renderNotificationText, type NotificationValues } from "../helpers/notification-variables.ts";
 import { DROPOUT_SUMMARY_SUBJECT, dropoutSummaryHtml } from "../helpers/mail-template/dropout-summary.ts";
 import {
   ANDRIA_FOOTER_LOGO_DARK_CID,
@@ -133,7 +136,7 @@ const andriaFooterLogoAttachment = (_themeMode?: "light" | "dark") => {
  * Transporteur SMTP.
  *
  * `verify()` n'est pas appelé avant chaque envoi : il ouvrirait une connexion
- * complète — connexion, EHLO, authentification — que `sendMail` referait
+ * complète, connexion, EHLO, authentification, que `sendMail` referait
  * intégralement juste après. L'envoi SMTP reste obligatoire et toute erreur de
  * connexion ou de remise immédiate est propagée par `sendMail`.
  */
@@ -516,4 +519,85 @@ export async function sendFollowUpFormEmail(input: {
       ...andriaFooterLogoAttachment(),
     ],
   });
+}
+
+/**
+ * Envoie un message spontané à un destinataire, variables remplacées.
+ * @param messageId - Identifiant stable : une reprise ne crée pas de doublon chez le fournisseur
+ */
+export async function sendNotificationEmail({
+  email,
+  subject,
+  body,
+  values,
+  align,
+  messageId,
+}: {
+  email: string;
+  subject: string;
+  body: string;
+  values: NotificationValues;
+  align?: NotificationAlignment;
+  messageId: string;
+}) {
+  if (mailerDisabled) return;
+  if (!regexMail.test(email)) throw { statusCode: 400, message: badQuery };
+  if (env.ENVIRONMENT === "development" && !env.MAILER_DEV_RECIPIENT) {
+    throw new Error("MAILER_DEV_RECIPIENT n'est pas définie.");
+  }
+
+  const message = await renderNotificationEmail({ subject, body, values, align });
+
+  return transporter.sendMail({
+    from: env.MAILER_FROM,
+    to: env.ENVIRONMENT === "development" ? env.MAILER_DEV_RECIPIENT : email,
+    messageId,
+    ...message,
+  });
+}
+
+/** Objet, HTML et images jointes d'un message spontané : l'envoi et l'aperçu partagent ce rendu. */
+async function renderNotificationEmail({
+  subject,
+  body,
+  values,
+  align,
+}: {
+  subject: string;
+  body: string;
+  values: NotificationValues;
+  align?: NotificationAlignment;
+}) {
+  const context = await mailContext();
+  const allValues = { ...values, organisation: organizationName(context) };
+  return {
+    subject: renderNotificationText(subject, allValues).replace(/[\r\n]+/g, " "),
+    html: notificationMessageHtml(renderNotificationText(body, allValues), context, align),
+    attachments: [
+      ...(await instanceLogoAttachment()),
+      ...andriaFooterLogoAttachment(),
+    ],
+  };
+}
+
+/**
+ * Le vrai e-mail sans l'envoyer. Les images jointes (`cid:`) ne sont pas lisibles hors d'un client
+ * de messagerie : elles sont intégrées en `data:` pour que l'aperçu s'affiche seul.
+ */
+export async function previewNotificationEmail(input: {
+  subject: string;
+  body: string;
+  values: NotificationValues;
+  align?: NotificationAlignment;
+}) {
+  const { subject, html, attachments } = await renderNotificationEmail(input);
+  let inlined = html;
+  for (const { cid, path: file, contentType } of attachments) {
+    const image = await fs.promises.readFile(file).catch(() => null);
+    if (!image) continue;
+    inlined = inlined
+      .split(`cid:${cid}`)
+      .join(`data:${contentType};base64,${image.toString("base64")}`);
+  }
+  return { subject, html: inlined };
 }

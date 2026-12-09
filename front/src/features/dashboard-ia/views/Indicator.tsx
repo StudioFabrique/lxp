@@ -47,7 +47,7 @@ export function Indicator({
         aria-valuemax={100}
       >
         <span className="text-xs font-semibold">
-          {percent === null ? "—" : `${percent}%`}
+          {percent === null ? "N/D" : `${percent}%`}
         </span>
       </div>
       <div className="flex min-h-10 flex-col items-center justify-start">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { File, Image, Music, Video } from "lucide-react";
+import { File, Image, Music, Video, FileQuestion } from "lucide-react";
 
 import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
 import { HierarchicalListRow } from "../../../components/UI/hierarchical-list-card/HierarchicalListRow";
@@ -245,9 +245,7 @@ function MediathequeHomePage() {
               ))}
             </ul>
           ) : (
-            <p className="py-10 text-center text-sm opacity-60">
-              Aucune activité associée à ce média.
-            </p>
+            <EmptyStatePlaceholder compact withBorder={false} icon={FileQuestion} title="Aucune activité associée à ce média" />
           )}
         </Modal>
       ) : null}

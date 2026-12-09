@@ -108,7 +108,7 @@ it("masque les préférences et niveaux quand aucun contenu n'est rattaché", ()
     </MemoryRouter>,
   ));
 
-  expect(container.textContent).toContain("Aucun parcours disponible.");
+  expect(container.textContent).toContain("Aucun parcours disponible");
   expect(container.textContent).not.toContain("Mes préférences et niveaux");
 });
 

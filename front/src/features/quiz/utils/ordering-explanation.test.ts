@@ -14,7 +14,7 @@ const ordering = (falseExplanation: string): Quiz =>
 
 describe("getQuizExplanation", () => {
   it("garde la règle et retire la liste numérotée", () => {
-    const text = "- (1) A — x.\n- (2) B — y. Règle : on ne peut pas B avant A.";
+    const text = "- (1) A, x.\n- (2) B, y. Règle : on ne peut pas B avant A.";
     expect(getQuizExplanation(ordering(text), false)).toBe("Règle : on ne peut pas B avant A.");
   });
   it("retire les lignes de liste sans règle", () => {

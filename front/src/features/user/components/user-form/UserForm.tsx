@@ -30,7 +30,7 @@ type Props = {
    * Adresse refusée par le serveur et motif du refus. Le toast disparaît, le
    * formulaire reste : sans repère sur le champ, rien n'indique quoi corriger.
    * L'adresse est conservée pour ne plus afficher le message dès que la saisie
-   * change — le refus ne porterait alors plus sur rien.
+   * change, le refus ne porterait alors plus sur rien.
    */
   emailConflict?: { email: string; message: string };
   isLoading?: boolean;

@@ -6,7 +6,7 @@ import { prisma } from "../../utils/db.ts";
  *
  * Les compteurs sont recalculés depuis `QuizAnswer` plutôt que repris du
  * client : c'est la seule façon qu'ils restent cohérents avec le détail.
- * Idempotent — une tentative déjà close conserve son `finishedAt`.
+ * Idempotent : une tentative déjà close conserve son `finishedAt`.
  */
 export default async function putFinishQuizAttempt(
   attemptId: number,

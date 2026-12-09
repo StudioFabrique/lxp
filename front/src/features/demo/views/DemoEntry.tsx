@@ -1,11 +1,12 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { Link, useNavigate } from "react-router";
-import { LoaderCircle, GraduationCap, Users } from "lucide-react";
+import { LoaderCircle, GraduationCap, ShieldAlert, Users } from "lucide-react";
 
 import { AuthContext } from "../../../store/AuthProvider";
 import { ThemeContext } from "../../../store/ThemeProvider";
 import { useDemoMode } from "../../../store/DemoContext";
+import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
 import Loader from "../../../components/loaders/Loader";
 import ThemeToggle from "../../../components/buttons/ThemeToggle";
 import AuthLayout from "../../auth/components/AuthLayout";
@@ -193,8 +194,14 @@ const DemoEntry = () => {
         />
 
         {error && (
-          <div className="alert alert-error" role="alert">
-            <span className="text-sm">{error}</span>
+          <div role="alert">
+            <EmptyStatePlaceholder
+              icon={ShieldAlert}
+              title="Démonstration indisponible"
+              description={error}
+              withBorder={false}
+              compact
+            />
           </div>
         )}
 

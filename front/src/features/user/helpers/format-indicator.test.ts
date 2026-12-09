@@ -52,7 +52,7 @@ describe("formatDays", () => {
 
 describe("formatIndicatorValue", () => {
   it("rend un tiret quand la valeur est absente", () => {
-    expect(formatIndicatorValue(null, "count")).toBe("—");
+    expect(formatIndicatorValue(null, "count")).toBe("N/D");
   });
 
   it("suffixe les pourcentages", () => {

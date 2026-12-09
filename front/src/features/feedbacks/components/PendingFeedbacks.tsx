@@ -7,6 +7,8 @@ import BoxWrapper from "../../../components/wrappers/BoxWrapper";
 import AvatarCard from "../../../components/UI/avatar-card";
 import Modal from "../../../components/UI/modal/modal";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
+import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
+import { MessageSquare } from "lucide-react";
 
 export default function PendingFeedbacks() {
   const { socket } = useContext(AuthContext);
@@ -63,11 +65,7 @@ export default function PendingFeedbacks() {
           ))}
         </ul>
       ) : (
-        <div className="mt-2">
-          <BoxWrapper>
-            <p>Aucun feedback à traiter.</p>
-          </BoxWrapper>
-        </div>
+        <EmptyStatePlaceholder compact icon={MessageSquare} title="Aucun feedback à traiter" />
       )}
       {feedbackToReview && (
         <Modal

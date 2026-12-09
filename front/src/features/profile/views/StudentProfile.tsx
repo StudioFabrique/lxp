@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { X } from "lucide-react";
+import { X, Blocks } from "lucide-react";
 import toast from "react-hot-toast";
 import {
   levelOptions,
@@ -22,6 +22,7 @@ import type {
 } from "../../learning-profile/types";
 import { cn } from "../../../utils/cn";
 import { formatTitle } from "../../../utils/helpers/text-helpers";
+import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
 
 type Props = { onClose?: () => void };
 
@@ -230,9 +231,7 @@ export default function StudentProfile({ onClose }: Readonly<Props>) {
               )}
             </>
           ) : (
-            <p className="text-sm text-base-content/65">
-              Aucun module disponible.
-            </p>
+            <EmptyStatePlaceholder compact withBorder={false} icon={Blocks} title="Aucun module disponible" />
           )}
         </div>
       )}

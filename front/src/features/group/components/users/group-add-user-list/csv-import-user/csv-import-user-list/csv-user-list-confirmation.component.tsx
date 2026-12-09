@@ -1,4 +1,6 @@
 import type { CsvUserRow as User } from "../../../../../../user/csv-user.schema";
+import EmptyStatePlaceholder from "../../../../../../../components/UI/empty-state-placeholder";
+import { Users } from "lucide-react";
 
 type Props = {
   usersFromCsv: User[];
@@ -31,9 +33,7 @@ const CsvUserListConfirmation = ({
 
   if (usersFromCsv.length === 0) {
     return (
-      <p className="text-center text-sm text-base-content/70">
-        Aucun utilisateur disponible. Vérifiez le fichier d'importation.
-      </p>
+      <EmptyStatePlaceholder compact withBorder={false} icon={Users} title="Aucun utilisateur disponible" description="Vérifiez le fichier d'importation." />
     );
   }
 

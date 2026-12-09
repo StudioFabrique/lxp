@@ -57,7 +57,7 @@ describe("Badges de compétences du profil apprenant", () => {
     });
 
     expect(container.textContent).toContain(
-      "Aucun badge de compétence pour le moment.",
+      "Aucun badge de compétence pour le moment",
     );
   });
 });

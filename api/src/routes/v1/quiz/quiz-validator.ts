@@ -21,7 +21,7 @@ export const endingCourseQuizStreamValidator = [
  *
  * Note : stringValidateGeneric n'est pas utilisé ici car le contenu pédagogique
  * est du texte libre Unicode envoyé directement à l'API IA (pas de stockage SQL
- * ni rendu HTML — un whitelist de caractères serait trop restrictif).
+ * ni rendu HTML, un whitelist de caractères serait trop restrictif).
  */
 export const randomQuizValidator = [
   body("content")
@@ -42,7 +42,7 @@ export const randomQuizValidator = [
  * - n (query, optionnel) : nombre de questions souhaité, entier entre 1 et 20
  * - moduleId : identifiant stable du module
  *
- * Note : même raison que ci-dessus — ces champs sont du texte pédagogique libre
+ * Note : même raison que ci-dessus : ces champs sont du texte pédagogique libre
  * (accents, ponctuation variée, etc.) destiné uniquement à l'API IA.
  */
 export const preliminaryQuizStreamValidator = [

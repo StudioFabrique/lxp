@@ -3,7 +3,8 @@ import useUploadResources from "./useUploadResources";
 import ResourceForm from "./resource-form";
 import ResourcesAction from "./resource-actions";
 import ResourcesList from "./resources-list";
-import ElementNotFound from "../../../../../../components/UI/element-not-found";
+import EmptyStatePlaceholder from "../../../../../../components/UI/empty-state-placeholder";
+import { Upload } from "lucide-react";
 
 type Props = {
   onCancel: (value: boolean) => void;
@@ -80,9 +81,7 @@ export default function ResourceUpload({
             uploadProgress={uploadProgress}
           />
         ) : (
-          <div className="flex justify-center items-center h-full">
-            <ElementNotFound message="Aucune ressource en attente de téléversement." />
-          </div>
+          <EmptyStatePlaceholder compact withBorder={false} icon={Upload} title="Aucune ressource en attente de téléversement" />
         )}
       </article>
     </section>

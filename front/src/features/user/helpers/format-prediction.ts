@@ -65,7 +65,7 @@ export function riskLevel(prediction: IndicatorsPrediction): number {
 
 /**
  * `true` quand le niveau retenu vient des règles d'alerte et non de l'issue
- * estimée : sans le dire, la synthèse se contredirait à l'écran — « devrait
+ * estimée : sans le dire, la synthèse se contredirait à l'écran, « devrait
  * aller au bout de son parcours » sous un badge « point de vigilance ».
  */
 export function isAlertDriven(prediction: IndicatorsPrediction): boolean {
@@ -248,7 +248,7 @@ export function formatModelIndicatorValue(
   key: string,
   value: number | null,
 ): string {
-  if (value === null) return "—";
+  if (value === null) return "N/D";
 
   switch (key) {
     case "session_time":

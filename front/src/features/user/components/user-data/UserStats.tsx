@@ -1,5 +1,5 @@
 import type UsersStats from "../../interfaces/users-stats";
-import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
+import StatBlock from "../../../../components/UI/stat-block";
 
 const UserStats = ({ stats }: { stats: UsersStats[] | null }) => {
   if (!stats) return null;
@@ -7,12 +7,7 @@ const UserStats = ({ stats }: { stats: UsersStats[] | null }) => {
     <ul className="mb-4 grid w-full grid-cols-1 gap-4 md:grid-cols-3">
       {stats.map((item) => (
         <li key={item.stat}>
-          <BoxWrapper
-            className="h-28 flex-row items-center justify-between gap-4 p-4 font-bold text-primary"
-          >
-            <p className="text-base">{item.stat}</p>
-            <p className="shrink-0 text-5xl lg:text-6xl">{item.value}</p>
-          </BoxWrapper>
+          <StatBlock label={item.stat} value={item.value} />
         </li>
       ))}
     </ul>

@@ -11,7 +11,7 @@ import { Link, useLocation, useParams } from "react-router";
 import Header from "../../../components/headers/Header";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
-import BoxWrapper from "../../../components/wrappers/BoxWrapper";
+import StatBlock from "../../../components/UI/stat-block";
 import PageWrapper from "../../../components/wrappers/PageWrapper";
 import { dashboardIAApi } from "../api/dashboardIA.api";
 import { groupAnalysisNameLines } from "../helpers/group-analysis-name";
@@ -132,35 +132,22 @@ export default function GroupDropoutAnalysis() {
         ) : summary ? (
           <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <BoxWrapper className="h-auto">
-                <div className="flex items-center gap-2">
-                  <Users className="size-6 text-primary" aria-hidden="true" />
-                  <p className="text-sm">Apprenants analysés</p>
-                </div>
-                <strong className="text-3xl">{summary.analyzed}</strong>
-              </BoxWrapper>
-              <BoxWrapper className="h-auto">
-                <div className="flex items-center gap-2">
-                  <TriangleAlert
-                    className="size-6 text-error"
-                    aria-hidden="true"
-                  />
-                  <p className="text-sm">Cas critiques</p>
-                </div>
-                <strong className="text-3xl">{summary.critical}</strong>
-              </BoxWrapper>
-              <BoxWrapper className="h-auto">
-                <div className="flex items-center gap-2">
-                  <CalendarDays
-                    className="size-6 text-primary"
-                    aria-hidden="true"
-                  />
-                  <p className="text-sm">Date de la dernière analyse</p>
-                </div>
-                <strong className="text-xl">
-                  {new Date(summary.completedAt).toLocaleString("fr-FR")}
-                </strong>
-              </BoxWrapper>
+              <StatBlock
+                icon={<Users className="size-6 text-primary" aria-hidden="true" />}
+                label="Apprenants analysés"
+                value={summary.analyzed}
+              />
+              <StatBlock
+                icon={<TriangleAlert className="size-6 text-error" aria-hidden="true" />}
+                label="Cas critiques"
+                value={summary.critical}
+              />
+              <StatBlock
+                icon={<CalendarDays className="size-6 text-primary" aria-hidden="true" />}
+                label="Date de la dernière analyse"
+                value={new Date(summary.completedAt).toLocaleString("fr-FR")}
+                valueClassName="text-base lg:text-lg"
+              />
             </div>
             <div className="flex flex-col gap-4">
               <h2 className="text-xl font-semibold">Apprenants concernés</h2>

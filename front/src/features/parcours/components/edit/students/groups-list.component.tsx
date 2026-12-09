@@ -58,7 +58,7 @@ const GroupsList = (props: GroupsListProps) => {
   };
 
   return (
-    <article className="flex flex-col gap-y-4">
+    <article className="flex min-h-full flex-col gap-y-4">
       {/* Affichage conditionnel de la liste des groupes */}
       {list ? (
         <StudentGroupList
@@ -96,7 +96,7 @@ const GroupsList = (props: GroupsListProps) => {
       {/* Séparateur visuel */}
       <div className="divider" />
       {/* Boutons d'action pour annuler ou valider la sélection */}
-      <div className="w-full flex justify-between">
+      <div className="mt-auto flex w-full justify-between">
         <button
           className="btn btn-primary btn-outline"
           onClick={() => props.onCancel("add-group")}

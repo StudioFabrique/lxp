@@ -157,7 +157,7 @@ async function ensureTeaching(userId: string) {
  * L'inscription est à cheval sur les deux bases : l'appartenance au groupe vit
  * dans Mongo, le rattachement du groupe au parcours dans PostgreSQL, et les deux
  * se rejoignent par `idMdb`. Sans ce montage, `check-content-access` répond 404
- * sur tout le contenu — et la démonstration apprenant serait vide.
+ * sur tout le contenu, et la démonstration apprenant serait vide.
  *
  * Un groupe ne peut être rattaché qu'à un seul parcours (`groupId` est unique
  * dans `GroupsOnParcours`) : on ajoute donc l'apprenant aux groupes que le jeu

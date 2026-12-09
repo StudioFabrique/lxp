@@ -1,0 +1,50 @@
+import { useQuery } from "@tanstack/react-query";
+import { Eye, Send } from "lucide-react";
+import { Link } from "react-router";
+import Header from "../../../components/headers/Header";
+import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
+import PageWrapper from "../../../components/wrappers/PageWrapper";
+import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
+import { notificationApi, notificationKeys } from "../api/notification.api";
+import MessageForm from "../components/MessageForm";
+import { messageFormId } from "../message-form";
+import { messageListPath } from "../notification.paths";
+
+export default function MessageCreate() {
+  const groups = useQuery({
+    queryKey: notificationKeys.groups(),
+    queryFn: notificationApi.groups,
+  });
+
+  return (
+    <PageWrapper as="main">
+      <Header
+        title="Nouvelle notification"
+        description="Le message est envoyé par e-mail à chaque destinataire"
+        icon={Send}
+        keepActionsInPage
+      >
+        <div className="flex gap-2">
+          <Link className="btn btn-outline" to={messageListPath}>
+            Annuler
+          </Link>
+          {/* Rattaché au formulaire par `form` : le bouton est hors de la balise, Entrée reste valide. */}
+          <button type="submit" form={messageFormId} className="btn btn-primary" disabled={!groups.data}>
+            <Eye className="size-5" aria-hidden="true" />
+            Afficher l'aperçu et envoyer
+          </button>
+        </div>
+      </Header>
+      {groups.isPending && <LoadingSkeleton variant="detail" label="Chargement du formulaire" />}
+      {groups.isError && (
+        <ErrorStatePlaceholder
+          title="Le formulaire d'envoi n'a pas pu être chargé"
+          description={getApiErrorMessage(groups.error, "Réessayez dans un instant.")}
+          onRetry={() => void groups.refetch()}
+        />
+      )}
+      {groups.data && <MessageForm groups={groups.data} />}
+    </PageWrapper>
+  );
+}

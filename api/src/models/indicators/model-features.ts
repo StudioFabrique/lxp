@@ -10,7 +10,7 @@ import type { IndicatorsPayload } from "./types.ts";
  *
  * Une variable sans source est envoyée à `null`, jamais à zéro : le modèle
  * traite l'absence comme une donnée manquante, là où un zéro serait lu comme
- * une mesure réelle — un apprenant sans quiz passé paraîtrait en échec.
+ * une mesure réelle : un apprenant sans quiz passé paraîtrait en échec.
  */
 
 const MS_PER_MINUTE = 60_000;

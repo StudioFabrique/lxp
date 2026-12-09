@@ -8,7 +8,7 @@ import {
  * `QuizQuestion.data` : la charge utile du service IA moins les champs communs.
  */
 
-describe("gradeAnswer — mcq", () => {
+describe("gradeAnswer : mcq", () => {
   const data = { choices: ["Paris", "Lyon", "Nice"], answer_key: 1 };
 
   it("valide l'index attendu", () => {
@@ -36,7 +36,7 @@ describe("gradeAnswer — mcq", () => {
   });
 });
 
-describe("gradeAnswer — true_false", () => {
+describe("gradeAnswer : true_false", () => {
   const data = { choices: null, answer_key: false };
 
   it("valide le booléen attendu", () => {
@@ -58,7 +58,7 @@ describe("gradeAnswer — true_false", () => {
   });
 });
 
-describe("gradeAnswer — matching", () => {
+describe("gradeAnswer : matching", () => {
   const data = {
     pairs: [
       { left: "France", right: "Paris" },
@@ -95,7 +95,7 @@ describe("gradeAnswer — matching", () => {
   });
 });
 
-describe("gradeAnswer — ordering", () => {
+describe("gradeAnswer : ordering", () => {
   const data = {
     ordering_items: ["Naissance", "École", "Travail"],
     ordering_answer: [0, 1, 2],
@@ -137,7 +137,7 @@ describe("gradeAnswer — ordering", () => {
   });
 });
 
-describe("gradeAnswer — robustesse", () => {
+describe("gradeAnswer : robustesse", () => {
   it("refuse un type de réponse incompatible avec la question", () => {
     expect(() =>
       gradeAnswer(

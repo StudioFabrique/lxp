@@ -6,6 +6,8 @@ import Media from "../interfaces/media";
 import Pagination from "../../../components/pagination";
 import { cn } from "../../../utils/cn";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
+import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
+import { Images } from "lucide-react";
 
 type Props = {
   onClose: () => void;
@@ -118,9 +120,7 @@ function DialogImages({ onClose }: Readonly<Props>) {
           ) : (
             // Message affiché si aucune image n'est disponible
             <>
-              <span className="flex justify-center items-center h-full min-h-[10rem] w-full">
-                <p>Aucune image n'a été trouvé dans la médiathèque.</p>
-              </span>
+              <EmptyStatePlaceholder compact withBorder={false} icon={Images} title="Aucune image dans la médiathèque" />
               <span className="flex justify-center items-center">
                 <button className="btn btn-primary" onClick={onClose}>
                   Fermer

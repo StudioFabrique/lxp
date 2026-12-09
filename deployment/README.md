@@ -73,6 +73,9 @@ Hors démonstration, `follow-up-mail-worker` envoie aux apprenants le formulaire
 parcours, une fois celui-ci terminé et le délai choisi écoulé. Il passe toutes les cinq minutes,
 reprend les envois en échec et exige les mêmes variables `MAILER_*` que l'application.
 
+Le même service envoie les messages saisis dans le centre des notifications. Il consulte leur file
+toutes les quinze secondes et reprend aussi les envois en échec.
+
 ## Mots de passe des bases
 
 PostgreSQL et MongoDB n'appliquent leurs mots de passe qu'à la création du

@@ -100,7 +100,7 @@ export type IndicatorPrediction = {
  * Interroge le modèle d'indicateurs du service IA pour un apprenant.
  *
  * Les indicateurs de la plateforme sont calculés puis traduits vers le contrat
- * du modèle, qui renvoie une issue probable — `graduate`, `fail` ou `dropout` —
+ * du modèle, qui renvoie une issue probable, `graduate`, `fail` ou `dropout`,
  * et le résultat de ses règles d'alerte. Le détail de ce qui a été envoyé est
  * conservé dans la réponse : une prédiction fondée sur quatre variables sur
  * onze doit pouvoir être relativisée par celui qui la lit.

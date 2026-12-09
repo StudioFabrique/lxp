@@ -11,7 +11,7 @@ import { AnalysedData } from "./AnalysedData";
  *
  * Trois choses seulement : où en est l'apprenant, ce qui a été repéré, et sur
  * quoi cela repose. Le modèle employé, ses métriques et le nom de ses variables
- * n'apparaissent nulle part — ils ne changent rien à l'accompagnement.
+ * n'apparaissent nulle part, ils ne changent rien à l'accompagnement.
  */
 export default function PredictionPanel({ prediction }: Readonly<PredictionPanelProps>) {
   const [showData, setShowData] = useState(false);

@@ -124,6 +124,8 @@ export function DataTable<TData extends RowData>({
                     className={cn(
                       "text-base-content pl-3 @3xl:pl-6",
                       isActionsColumn && "w-[1%] whitespace-nowrap pr-3 text-center @3xl:pr-6",
+                      // Colonne de sélection : à la largeur de la case et de l'avatar, pas d'une part égale du tableau.
+                      header.column.id === "select" && "w-[1%] whitespace-nowrap",
                       columnBreakpoints[header.column.id] && SHOW_FROM_CLASSNAMES[columnBreakpoints[header.column.id]],
                     )}
                   >
@@ -180,7 +182,7 @@ export function DataTable<TData extends RowData>({
                 {row.getVisibleCells().map((cell, cellIndex, cells) => (
                   <td
                     key={cell.id}
-                    className={cn("@max-3xl:border-0 @max-3xl:first:border-l-0 @max-3xl:last:border-r-0 @max-3xl:rounded-none @max-3xl:first:rounded-none @max-3xl:last:rounded-none @max-3xl:bg-transparent @max-3xl:group-hover:bg-transparent @max-3xl:p-0 @max-3xl:pl-0 border-y border-base-300/50 pl-3 @3xl:pl-6 bg-base-100 text-base-content first:rounded-l-xl first:border-l last:rounded-r-xl last:border-r group-hover:bg-base-100/60 transition-colors", cell.column.id === "actions" && "data-table-actions w-[1%] whitespace-nowrap pr-3 text-center @3xl:pr-6 @max-3xl:ml-auto @max-3xl:w-auto @max-3xl:pr-0", columnBreakpoints[cell.column.id] && SHOW_FROM_CLASSNAMES[columnBreakpoints[cell.column.id]])}
+                    className={cn("@max-3xl:border-0 @max-3xl:first:border-l-0 @max-3xl:last:border-r-0 @max-3xl:rounded-none @max-3xl:first:rounded-none @max-3xl:last:rounded-none @max-3xl:bg-transparent @max-3xl:group-hover:bg-transparent @max-3xl:p-0 @max-3xl:pl-0 border-y border-base-300/50 pl-3 @3xl:pl-6 bg-base-100 text-base-content first:rounded-l-xl first:border-l last:rounded-r-xl last:border-r group-hover:bg-base-100/60 transition-colors", cell.column.id === "select" && "w-[1%] whitespace-nowrap", cell.column.id === "actions" && "data-table-actions w-[1%] whitespace-nowrap pr-3 text-center @3xl:pr-6 @max-3xl:ml-auto @max-3xl:w-auto @max-3xl:pr-0", columnBreakpoints[cell.column.id] && SHOW_FROM_CLASSNAMES[columnBreakpoints[cell.column.id]])}
                     // Sélection et actions sont des commandes propres à la
                     // cellule : leur clic ne doit pas déclencher la navigation
                     // portée par la ligne.

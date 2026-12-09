@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRightIcon } from "lucide-react";
+import { ArrowUpRightIcon, BookOpen } from "lucide-react";
 import { Link } from "react-router";
 import { dashboardStudentApi } from "../../api/dashboard-student.api";
 import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
 import CursorGlowCard from "../../../../components/UI/cursor-glow-card";
 import { formatTitle } from "../../../../utils/helpers/text-helpers";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 
 const MostReadCourses = () => {
   const { data: courses, isLoading, isError, refetch } = useQuery({
@@ -56,7 +57,7 @@ const MostReadCourses = () => {
           ))}
         </div>
       ) : (
-        <p>Aucun cours disponible</p>
+        <EmptyStatePlaceholder compact withBorder={false} icon={BookOpen} title="Aucun cours disponible" />
       )}
     </BoxWrapper>
   );

@@ -7,8 +7,8 @@ import { useDemoMode } from "../../store/DemoContext";
  * Sur l'instance de démonstration, le visiteur n'a pas de compte : `/login` lui
  * présente un formulaire qu'il ne peut pas remplir. Son entrée est `/demo`.
  *
- * Le choix ne peut pas être fait à la construction du bundle — l'image est la
- * même sur toutes les instances — et il attend `isConfigLoaded` : sans cela le
+ * Le choix ne peut pas être fait à la construction du bundle, l'image est la
+ * même sur toutes les instances, et il attend `isConfigLoaded` : sans cela le
  * premier rendu partirait sur la valeur par défaut, `demoMode: false`, et la
  * redirection vers `/login` serait déjà consommée.
  */

@@ -10,7 +10,7 @@ interface Props {
 /**
  * Rendu markdown léger pour les explications de quiz.
  * Conçu pour fonctionner sur n'importe quel fond (alert success/error, fond neutre…)
- * sans imposer de couleur de texte — hérite toujours de la couleur du parent.
+ * sans imposer de couleur de texte, hérite toujours de la couleur du parent.
  */
 const QuizMarkdown = ({ children, explanation = false }: Props) => (
   <div className={cn(explanation ? "space-y-2 leading-relaxed" : undefined)}>

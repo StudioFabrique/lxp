@@ -9,11 +9,12 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { LoaderCircle, MailCheck } from "lucide-react";
+import { Link2Off, LoaderCircle, MailCheck } from "lucide-react";
 import { accountApi } from "../api/account.api";
 import PasswordForm from "../components/PasswordForm";
 import AuthChatbotConfetti from "../components/AuthChatbotConfetti";
 import AuthPageWrapper from "../components/AuthPageWrapper";
+import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
 import OnboardingProgressPanel from "../../../components/UI/OnboardingProgressPanel";
 
 type RegisterValues = {
@@ -215,8 +216,14 @@ export default function RegisterHome() {
           </output>
         )}
         {!isCheckingLink && showError && (
-          <div role="alert" className="alert alert-error alert-soft">
-            <span>{error}</span>
+          <div role="alert" className="flex flex-1 flex-col justify-center">
+            <EmptyStatePlaceholder
+              icon={Link2Off}
+              title="Activation impossible"
+              description={error}
+              withBorder={false}
+              compact
+            />
           </div>
         )}
         {success && (

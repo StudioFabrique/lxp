@@ -7,6 +7,8 @@ import RightSideDrawer from "../../../../../components/UI/right-side-drawer/righ
 import FormObjective from "./form-objective";
 import toast from "react-hot-toast";
 import EmptyStatePlaceholder from "../../../../../components/UI/empty-state-placeholder";
+import ErrorStatePlaceholder from "../../../../../components/UI/error-state-placeholder";
+import { getApiErrorMessage } from "../../../../../utils/helpers/api-error-message";
 import ButtonAdd from "../../../../../components/UI/button-add/button-add";
 import { useParcoursQuery } from "../../../hooks/useParcoursQuery";
 import { useUpdateParcours } from "../../../hooks/useUpdateParcours";
@@ -21,7 +23,7 @@ type ObjectivesListProps = {
 const ObjectivesList = ({ readOnly = false, header }: ObjectivesListProps) => {
   const { id } = useParams();
   const parcoursId = Number(id);
-  const { data: parcours, isPending, isError } = useParcoursQuery(parcoursId);
+  const { data: parcours, isPending, isError, error, refetch } = useParcoursQuery(parcoursId);
   const objectivesList = parcours?.objectives ?? [];
   const updateParcours = useUpdateParcours(parcoursId);
   const [itemToUpdate, setItemToUpdate] = useState<Objective | null>(null);
@@ -128,7 +130,13 @@ const ObjectivesList = ({ readOnly = false, header }: ObjectivesListProps) => {
         ) : isPending ? (
           <LoadingSkeleton variant="rows" label="Chargement des objectifs" />
         ) : isError ? (
-          <p role="alert">Impossible de charger les objectifs.</p>
+          <ErrorStatePlaceholder
+            title="Les objectifs n'ont pas pu être chargés"
+            description={getApiErrorMessage(error, "Réessayez dans un instant.")}
+            onRetry={() => void refetch()}
+            withBorder={false}
+            compact
+          />
         ) : (
           <EmptyStatePlaceholder
             title="Aucun objectif renseigné"

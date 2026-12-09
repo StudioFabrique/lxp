@@ -12,6 +12,10 @@ import LessonsTable from "./lessons-table";
 import { courseApi } from "../../../api/course.api";
 import TagItem from "../../../../../components/UI/tag-item/tag-item";
 import LoadingSkeleton from "../../../../../components/loaders/LoadingSkeleton";
+import EmptyStatePlaceholder from "../../../../../components/UI/empty-state-placeholder";
+import ErrorStatePlaceholder from "../../../../../components/UI/error-state-placeholder";
+import { getApiErrorMessage } from "../../../../../utils/helpers/api-error-message";
+import { FileQuestion } from "lucide-react";
 
 interface LessonsInDrawerProps {
   onAddNewLessons: (lessonsIds: number[]) => void;
@@ -24,7 +28,7 @@ const LessonsInDrawer = (props: LessonsInDrawerProps) => {
   const [filteredTags, setFilteredTags] = useState<Tag[]>([]);
   const [tag, setTag] = useState<Tag | null>(null);
 
-  const { data: lessonsData, error, isPending } = useQuery({
+  const { data: lessonsData, error, isPending, refetch } = useQuery({
     ...courseApi.queries.lessonsByTag(tag?.id ?? 0),
     enabled: !!tag,
   });
@@ -82,12 +86,19 @@ const LessonsInDrawer = (props: LessonsInDrawerProps) => {
       return <LoadingSkeleton variant="rows" label="Chargement des contenus" />;
     }
     if (tag && error) {
-      return <p role="alert">Impossible de charger les contenus.</p>;
+      return (
+        <ErrorStatePlaceholder
+          title="Les contenus n'ont pas pu être chargés"
+          description={getApiErrorMessage(error, "Réessayez dans un instant.")}
+          onRetry={() => void refetch()}
+          compact
+        />
+      );
     }
     if (lessonsList.length > 0) {
       return <LessonsTable list={lessonsList} onAddItems={handleAddLessons} />;
     }
-    return tag ? <p>Aucun contenu trouvé</p> : null;
+    return tag ? <EmptyStatePlaceholder compact withBorder={false} icon={FileQuestion} title="Aucun contenu trouvé" /> : null;
   };
 
   return (

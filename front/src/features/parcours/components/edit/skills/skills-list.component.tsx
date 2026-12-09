@@ -8,6 +8,8 @@ import Skill from "../../../../../../src/utils/interfaces/skill";
 import FadeWrapper from "../../../../../../src/components/wrappers/FadeWrapper";
 import RightSideDrawer from "../../../../../components/UI/right-side-drawer/right-side-drawer";
 import EmptyStatePlaceholder from "../../../../../components/UI/empty-state-placeholder";
+import ErrorStatePlaceholder from "../../../../../components/UI/error-state-placeholder";
+import { getApiErrorMessage } from "../../../../../utils/helpers/api-error-message";
 import ButtonAdd from "../../../../../components/UI/button-add/button-add";
 import { useParcoursSkills } from "../../../hooks/useParcoursSkills";
 import { useParcoursSkillMutations } from "../../../hooks/useParcoursSkillMutations";
@@ -21,7 +23,7 @@ type SkillsListProps = {
 const SkillsList = ({ header }: SkillsListProps) => {
   const { id } = useParams();
   const parcoursId = Number(id);
-  const { skills: skillList, isPending, isError } = useParcoursSkills(parcoursId);
+  const { skills: skillList, isPending, isError, error, refetch } = useParcoursSkills(parcoursId);
   const { createSkill, updateSkill, deleteSkill } =
     useParcoursSkillMutations(parcoursId);
   const [itemToUpdate, setItemToUpdate] = useState<Skill | null>(null);
@@ -116,7 +118,13 @@ const SkillsList = ({ header }: SkillsListProps) => {
       ) : isPending ? (
         <LoadingSkeleton variant="rows" label="Chargement des compétences" />
       ) : isError ? (
-        <p role="alert">Impossible de charger les compétences.</p>
+        <ErrorStatePlaceholder
+          title="Les compétences n'ont pas pu être chargées"
+          description={getApiErrorMessage(error, "Réessayez dans un instant.")}
+          onRetry={() => void refetch()}
+          withBorder={false}
+          compact
+        />
       ) : (
         <EmptyStatePlaceholder
           title="Aucune compétence renseignée"

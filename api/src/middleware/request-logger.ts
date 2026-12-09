@@ -9,8 +9,8 @@ import { clientIp } from "./rate-limiter.ts";
  *
  * La trace applicative était jusqu'ici posée par `response-handler`, donc
  * uniquement pour les contrôleurs passant par `next({ statusCode })` : trente
- * sur deux cent quatorze. Tout le reste du trafic — dont l'authentification et
- * la quasi-totalité des lectures — ne laissait aucune trace exploitable.
+ * sur deux cent quatorze. Tout le reste du trafic, dont l'authentification et
+ * la quasi-totalité des lectures, ne laissait aucune trace exploitable.
  *
  * S'accrocher à la fin de la réponse plutôt qu'à un style d'écriture rend la
  * journalisation indépendante des contrôleurs, et donc impossible à oublier.

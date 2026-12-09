@@ -14,6 +14,8 @@ type EmptyStatePlaceholderProps = PropsWithChildren<{
   /** Illustration liée au contenu de la page ; `Inbox` par défaut. */
   icon?: LucideIcon;
   withBorder?: boolean;
+  /** Dans les modales et panneaux, où la pleine hauteur serait disproportionnée. */
+  compact?: boolean;
 }>;
 
 const EmptyStatePlaceholder = ({
@@ -22,6 +24,7 @@ const EmptyStatePlaceholder = ({
   icon: PlaceholderIcon = Inbox,
   children,
   withBorder = true,
+  compact = false,
 }: EmptyStatePlaceholderProps) => {
   const contentRef = useRef<HTMLDivElement>(null);
   // Bordure + padding du BoxWrapper (p-5) sous le contenu quand l'encadré est visible.
@@ -35,13 +38,20 @@ const EmptyStatePlaceholder = ({
       className={cn(withBorder ? "rounded-xl border border-base-300 bg-transparent" : "")}
     >
       <FadeWrapper>
-        <div ref={contentRef} className="flex min-h-[50vh] flex-col items-center justify-center gap-6 text-center sm:gap-8">
+        <div
+          // Sans référence, la hauteur n'est pas étirée jusqu'en bas de la page.
+          ref={compact ? undefined : contentRef}
+          className={cn(
+            "flex flex-col items-center justify-center text-center",
+            compact ? "gap-3 py-6" : "min-h-[50vh] gap-6 sm:gap-8",
+          )}
+        >
           <PlaceholderIcon
             aria-hidden="true"
-            className="size-20 text-primary sm:size-28"
+            className={cn("text-primary", compact ? "size-12" : "size-20 sm:size-28")}
           />
           <div className="flex w-full max-w-xl flex-col items-center gap-3">
-            <p className="text-balance text-2xl font-bold text-primary">{title}</p>
+            <p className={cn("text-balance font-bold text-primary", compact ? "text-lg" : "text-2xl")}>{title}</p>
             {description ? (
               <p className="text-balance text-base text-base-content/80">
                 {description}

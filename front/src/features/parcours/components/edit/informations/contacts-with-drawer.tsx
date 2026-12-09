@@ -7,7 +7,7 @@ import { autoSubmitTimer } from "../../../../../config/auto-submit-timer";
 import { useParcoursContactsQuery } from "../../../hooks/useParcoursContactsQuery";
 import { useParams } from "react-router";
 import { useParcoursQuery } from "../../../hooks/useParcoursQuery";
-import { ListPlus } from "lucide-react";
+import { ListPlus, Users } from "lucide-react";
 import { useRoleLabels } from "../../../../role/hooks/useRoleLabels";
 
 interface ContactsWithDrawerProps {
@@ -53,7 +53,8 @@ const ContactsWithDrawer = (props: ContactsWithDrawerProps) => {
           drawerId="add-contacts"
           drawerTitle="Ajouter des Contacts"
           title={teamLabel}
-          emptyMessage="Aucun formateur ajouté"
+          emptyMessage="Aucun membre ajouté"
+          emptyIcon={Users}
           loading={isSaving}
           initialList={availableContacts}
           selectedItems={currentContacts}

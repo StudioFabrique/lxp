@@ -52,7 +52,7 @@
             },
             {
               "selector": "aside a[href=\"/admin/notifications\"]",
-              "message": "Gestion des notifications. Retrouvez les formulaires de suivi de parcours et les notifications périodiques."
+              "message": "Centre des notifications. Envoyez des messages aux étudiants, formateurs et groupes, et consultez leur historique."
             },
             {
               "selector": "aside a[href=\"/admin/tags\"]",

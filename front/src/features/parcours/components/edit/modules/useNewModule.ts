@@ -532,6 +532,7 @@ const useNewModule = () => {
     handleCopyModule,
     handleCloseDuplicateModal,
     error,
+    reloadModules: getParcoursModules,
     handleUpdateModule,
     handleSubmitUpdateModule,
     handleSubmitDuplicateModule,
