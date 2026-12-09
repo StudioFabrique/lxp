@@ -522,6 +522,18 @@ export async function sendFollowUpFormEmail(input: {
 }
 
 /**
+ * Expéditeur d'un message spontané : le prénom et le nom du formateur comme nom affiché,
+ * l'adresse restant celle du serveur d'envoi (le domaine n'autorise pas l'envoi au nom d'un tiers).
+ */
+export function notificationSender(senderName?: string): string | { name: string; address: string } {
+  const configured = env.MAILER_FROM ?? "";
+  const name = senderName?.replace(/[\r\n"<>]+/g, " ").trim();
+  if (!name) return configured;
+  const address = /<([^>]+)>/.exec(configured)?.[1] ?? configured.trim();
+  return address ? { name, address } : configured;
+}
+
+/**
  * Envoie un message spontané à un destinataire, variables remplacées.
  * @param messageId - Identifiant stable : une reprise ne crée pas de doublon chez le fournisseur
  */
@@ -549,7 +561,7 @@ export async function sendNotificationEmail({
   const message = await renderNotificationEmail({ subject, body, values, align });
 
   return transporter.sendMail({
-    from: env.MAILER_FROM,
+    from: notificationSender(values.expediteur),
     to: env.ENVIRONMENT === "development" ? env.MAILER_DEV_RECIPIENT : email,
     messageId,
     ...message,
@@ -572,7 +584,7 @@ async function renderNotificationEmail({
   const allValues = { ...values, organisation: organizationName(context) };
   return {
     subject: renderNotificationText(subject, allValues).replace(/[\r\n]+/g, " "),
-    html: notificationMessageHtml(renderNotificationText(body, allValues), context, align),
+    html: notificationMessageHtml(renderNotificationText(body, allValues), context, align, values.expediteur),
     attachments: [
       ...(await instanceLogoAttachment()),
       ...andriaFooterLogoAttachment(),

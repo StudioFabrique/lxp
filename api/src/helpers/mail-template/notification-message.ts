@@ -12,6 +12,7 @@ export function notificationMessageHtml(
   body: string,
   context: MailContext,
   align: NotificationAlignment = "left",
+  senderName?: string,
 ) {
   const paragraphs = body
     .split(/\r?\n\s*\r?\n/)
@@ -20,6 +21,10 @@ export function notificationMessageHtml(
         `<p style="margin:0 0 16px;text-align:${align}">${escapeHtml(paragraph).replace(/\r?\n/g, "<br>")}</p>`,
     )
     .join("");
-  // Rien n'est ajouté au texte saisi : l'e-mail contient exactement ce que l'aperçu a montré.
-  return layout(paragraphs, organizationName(context), instanceBrand(context));
+  // L'expéditeur est toujours nommé, que le texte saisi utilise ou non la variable {{expediteur}}.
+  // L'aperçu et l'envoi passent par ce même gabarit : l'e-mail contient exactement ce que l'aperçu a montré.
+  const signature = senderName?.trim()
+    ? `<p style="margin:24px 0 0;padding-top:12px;border-top:1px solid rgba(100,116,139,.35);font-size:14px;text-align:${align}">Message envoyé par <strong>${escapeHtml(senderName.trim())}</strong></p>`
+    : "";
+  return layout(paragraphs + signature, organizationName(context), instanceBrand(context));
 }
