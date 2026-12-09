@@ -14,6 +14,7 @@ import type {
   CourseImport,
   ImportProgressItem,
 } from "../../hooks/useImportCourses";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 import Header from "../../../../components/headers/Header";
 import { Link } from "react-router";
 import { cn } from "../../../../utils/cn";
@@ -147,12 +148,14 @@ const ImportResult = ({
         )}
 
         {criticalError && (
-          <div className="alert alert-error alert-soft">
-            <AlertCircle className="h-5 w-5" />
-            <div>
-              <p className="font-semibold">Erreur critique</p>
-              <p className="text-sm">{criticalError}</p>
-            </div>
+          <div role="alert">
+            <EmptyStatePlaceholder
+              icon={AlertCircle}
+              title="Erreur critique"
+              description={criticalError}
+              withBorder={false}
+              compact
+            />
           </div>
         )}
 
