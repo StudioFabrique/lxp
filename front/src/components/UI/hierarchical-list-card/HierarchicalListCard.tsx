@@ -29,6 +29,8 @@ type HierarchicalListCardProps = {
   maxItemsShown?: number;
   showMore?: boolean;
   emptyMessage?: string;
+  /** Remplace `emptyMessage` par un contenu riche (illustration, action) quand la liste est vide. */
+  emptyState?: ReactNode;
   moreItemsLabel?: (remainingItemsCount: number) => string;
   overflowTitle?: string;
   footer?: ReactNode;
@@ -61,6 +63,7 @@ const HierarchicalListCard = ({
   maxItemsShown = 4,
   showMore = true,
   emptyMessage = "Aucun élément associé",
+  emptyState,
   moreItemsLabel = (remainingItemsCount) =>
     `Afficher plus (${formatNumber(remainingItemsCount)})`,
   overflowTitle = title ? `Autres éléments de ${formatTitle(title)}` : "Autres éléments",
@@ -177,7 +180,7 @@ const HierarchicalListCard = ({
 
               {items.length === 0 && !children ? (
                 <li className="flex flex-1 items-center justify-center px-5 py-8 text-sm text-base-content/80 select-none">
-                  {emptyMessage}
+                  {emptyState ?? emptyMessage}
                 </li>
               ) : null}
 
