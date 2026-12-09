@@ -161,7 +161,7 @@ describe("formatModelIndicatorValue", () => {
   });
 
   it("distingue une variable absente d'une valeur nulle", () => {
-    expect(formatModelIndicatorValue("quiz_interaction_count", null)).toBe("—");
+    expect(formatModelIndicatorValue("quiz_interaction_count", null)).toBe("N/D");
     expect(formatModelIndicatorValue("quiz_interaction_count", 0)).toBe("0");
   });
 });

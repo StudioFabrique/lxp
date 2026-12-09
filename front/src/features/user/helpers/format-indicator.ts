@@ -65,7 +65,7 @@ export function formatIndicatorValue(
   value: number | null,
   unit: IndicatorUnit | undefined,
 ): string {
-  if (value === null) return "—";
+  if (value === null) return "N/D";
 
   switch (unit) {
     case "ms":

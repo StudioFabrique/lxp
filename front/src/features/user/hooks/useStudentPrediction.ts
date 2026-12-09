@@ -6,8 +6,8 @@ import { indicatorsApi } from "../api/indicators.api";
 const DEFAULT_ERROR = "Le modèle de prédiction n'a pas pu être interrogé.";
 
 /**
- * L'API renvoie une raison précise — service IA injoignable, modèle jamais
- * entraîné, droits insuffisants — qui doit remonter telle quelle : « erreur
+ * L'API renvoie une raison précise, service IA injoignable, modèle jamais
+ * entraîné, droits insuffisants, qui doit remonter telle quelle : « erreur
  * inconnue » n'aiderait personne à savoir quoi faire.
  */
 function predictionErrorMessage(error: unknown): string {

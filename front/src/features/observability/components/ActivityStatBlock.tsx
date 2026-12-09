@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import BoxWrapper from "../../../components/wrappers/BoxWrapper";
+import StatBlock from "../../../components/UI/stat-block";
 import { cn } from "../../../utils/cn";
 import { formatNumber } from "../../../utils/helpers/format-number";
 
@@ -14,7 +14,7 @@ type Props = {
   controls: string;
   /** Reçoit le bouton cliqué pour que la page puisse y revenir à la fermeture du détail. */
   onSelect: (button: HTMLButtonElement) => void;
-  /** Classe de couleur sémantique du chiffre ; `text-primary` par défaut. */
+  /** Classe de couleur sémantique du chiffre ; celle du bloc par défaut. */
   valueClassName?: string;
 };
 
@@ -31,14 +31,20 @@ export default function ActivityStatBlock({
   selected,
   controls,
   onSelect,
-  valueClassName = "text-primary",
+  valueClassName,
 }: Readonly<Props>) {
   const formatted = `${formatNumber(value)}${unit ? ` ${unit}` : ""}`;
 
   return (
-    <BoxWrapper
+    <StatBlock
+      label={label}
+      hint={hint}
+      value={value}
+      unit={unit}
+      valueClassName={valueClassName}
+      hideContentFromAssistiveTech
       className={cn(
-        "min-h-32 justify-between gap-2 p-4 font-bold text-primary transition-shadow hover:bg-base-100 hover:shadow-md",
+        "transition-shadow hover:bg-base-100 hover:shadow-md",
         selected && "bg-base-100 ring-2 ring-primary",
       )}
     >
@@ -50,22 +56,12 @@ export default function ActivityStatBlock({
         aria-label={`${label} : ${formatted}. ${selected ? "Masquer" : "Afficher"} le détail`}
         className="absolute inset-0 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       />
-      <div aria-hidden="true" className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-base">{label}</p>
-          {hint && <p className="text-xs font-normal text-base-content/70">{hint}</p>}
-        </div>
-        <p className={cn("shrink-0 text-4xl lg:text-5xl", valueClassName)}>
-          {formatNumber(value)}
-          {unit && <span className="ml-1 text-lg">{unit}</span>}
-        </p>
-      </div>
       <p aria-hidden="true" className="flex items-center gap-1 text-xs font-semibold">
         {selected ? "Masquer le détail" : "Voir le détail"}
         <ChevronDown
           className={cn("size-4 transition-transform", selected && "rotate-180")}
         />
       </p>
-    </BoxWrapper>
+    </StatBlock>
   );
 }
