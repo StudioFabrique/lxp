@@ -180,7 +180,7 @@ const SidebarCoursesList = ({
           <div className="mt-3">{children[0]}</div>
         ) : (
           <FloatingBottomNavigation
-            className="mt-3 md:p-3"
+            className="mt-3 md:py-3"
             stuckWidthClassName="md:w-full"
             stuckBottomClassName="bottom-0"
             startActionsClassName="min-w-0 flex-1"
