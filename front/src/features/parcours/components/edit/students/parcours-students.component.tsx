@@ -11,6 +11,8 @@ import StudentsList from "./students-list";
 import { autoSubmitTimer } from "../../../../../config/auto-submit-timer";
 import toast from "react-hot-toast";
 import EmptyStatePlaceholder from "../../../../../components/UI/empty-state-placeholder";
+import ErrorStatePlaceholder from "../../../../../components/UI/error-state-placeholder";
+import { getApiErrorMessage } from "../../../../../utils/helpers/api-error-message";
 import ButtonAdd from "../../../../../components/UI/button-add/button-add";
 import { useParcoursGroupsQuery } from "../../../hooks/useParcoursGroupsQuery";
 import { useStudentGroupsQuery } from "../../../hooks/useStudentGroupsQuery";
@@ -42,10 +44,13 @@ const ParcoursStudents = () => {
     isPending: areGroupsPending,
     isFetching: areGroupsFetching,
     isError: areGroupsError,
+    error: groupsError,
+    refetch: refetchGroups,
   } = useParcoursGroupsQuery(parcoursId);
   const {
     data: fetchedGroups = [],
     refetch: fetchGroups,
+    error: availableGroupsError,
     isPending: areAvailableGroupsPending,
     isError: areAvailableGroupsError,
   } = useStudentGroupsQuery();
@@ -68,6 +73,8 @@ const ParcoursStudents = () => {
     isPending: areStudentsPending,
     isFetching: areStudentsFetching,
     isError: areStudentsError,
+    error: studentsError,
+    refetch: refetchStudents,
   } = useParcoursStudentsQuery(groupIds);
   // Pendant le rechargement, la liste précédente reste affichée : on en retire aussitôt les apprenants des groupes détachés.
   const students = useMemo(
@@ -130,7 +137,12 @@ const ParcoursStudents = () => {
         >
           <div className="flex flex-col gap-y-12">
             {areAvailableGroupsError ? (
-              <p role="alert">Impossible de charger les groupes disponibles.</p>
+              <ErrorStatePlaceholder
+                title="Les groupes disponibles n'ont pas pu être chargés"
+                description={getApiErrorMessage(availableGroupsError, "Réessayez dans un instant.")}
+                onRetry={() => void fetchGroups()}
+                compact
+              />
             ) : areAvailableGroupsPending ? (
               <LoadingSkeleton
                 variant="rows"
@@ -180,7 +192,13 @@ const ParcoursStudents = () => {
             />
           </div>
           {areGroupsError ? (
-            <p role="alert">Impossible de charger les groupes du parcours.</p>
+            <ErrorStatePlaceholder
+              title="Les groupes du parcours n'ont pas pu être chargés"
+              description={getApiErrorMessage(groupsError, "Réessayez dans un instant.")}
+              onRetry={() => void refetchGroups()}
+              withBorder={false}
+              compact
+            />
           ) : areGroupsPending ||
             (refreshGroupsOnReturn && areGroupsFetching) ? (
             <LoadingSkeleton
@@ -194,7 +212,13 @@ const ParcoursStudents = () => {
               withBorder={false}
             />
           ) : groupIds.length > 0 && areStudentsError ? (
-            <p role="alert">Impossible de charger les apprenants.</p>
+            <ErrorStatePlaceholder
+              title="Les apprenants n'ont pas pu être chargés"
+              description={getApiErrorMessage(studentsError, "Réessayez dans un instant.")}
+              onRetry={() => void refetchStudents()}
+              withBorder={false}
+              compact
+            />
           ) : groupIds.length > 0 && areStudentsPending ? (
             <LoadingSkeleton variant="rows" label="Chargement des apprenants" />
           ) : (

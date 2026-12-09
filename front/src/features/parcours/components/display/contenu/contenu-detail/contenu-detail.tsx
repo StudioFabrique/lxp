@@ -1,6 +1,6 @@
 import { formatTitle } from "../../../../../../utils/helpers/text-helpers";
 import BookIcon from "../../../../../../../src/components/UI/svg/book-icon";
-import { FC, useEffect, useState } from "react";
+import { FC, useCallback, useEffect, useState } from "react";
 import Course from "../../../../../../../src/utils/interfaces/course";
 import { Link, useLocation, useNavigate } from "react-router";
 import {
@@ -20,6 +20,7 @@ import { parcoursApi } from "../../../../api/parcours.api";
 import LoadingSkeleton from "../../../../../../components/loaders/LoadingSkeleton";
 import CardProgress from "../card-progress";
 import { formatNumber } from "../../../../../../utils/helpers/format-number";
+import ErrorStatePlaceholder from "../../../../../../components/UI/error-state-placeholder";
 import EmptyStatePlaceholder from "../../../../../../components/UI/empty-state-placeholder";
 
 const ContenuDetail: FC<{
@@ -59,8 +60,9 @@ const ContenuDetail: FC<{
     }
   };
 
-  useEffect(() => {
+  const loadCourses = useCallback(() => {
     setIsLoading(true);
+    setIsError(false);
     parcoursApi.queries
       .getCoursesByModule(moduleId)
       .then((data) => {
@@ -72,6 +74,12 @@ const ContenuDetail: FC<{
       })
       .finally(() => setIsLoading(false));
   }, [moduleId]);
+
+  useEffect(() => {
+    // Le chargement est relancé lorsque le module change.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadCourses();
+  }, [loadCourses]);
 
   const contentsList =
     !isLoading && courses.length > 0 ? (
@@ -152,7 +160,12 @@ const ContenuDetail: FC<{
     ) : isLoading ? (
       <LoadingSkeleton variant="rows" label="Chargement des cours du module" />
     ) : isError ? (
-      <p role="alert">Impossible de charger les cours du module.</p>
+      <ErrorStatePlaceholder
+        title="Les cours du module n'ont pas pu être chargés"
+        onRetry={loadCourses}
+        withBorder={false}
+        compact
+      />
     ) : (
       <EmptyStatePlaceholder compact withBorder={false} icon={BookOpen} title="Aucun cours disponible" />
     );

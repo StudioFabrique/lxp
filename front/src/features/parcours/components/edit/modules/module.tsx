@@ -14,6 +14,7 @@ import {
   useEffect,
   useMemo,
 } from "react";
+import ErrorStatePlaceholder from "../../../../../components/UI/error-state-placeholder";
 import { AuthContext } from "../../../../../store/AuthProvider";
 import { isTeacherUser } from "../../../../../utils/helpers/user-role";
 
@@ -60,6 +61,7 @@ export default function ModuleComponent({
     id,
     isLoading,
     error,
+    reloadModules,
     isSubmittingModule,
     isAssigningContacts,
     isAssigningSkills,
@@ -146,7 +148,11 @@ export default function ModuleComponent({
 
         {/* Module grid display */}
         {error && !parcours && !isLoading ? (
-          <p role="alert">Impossible de charger les modules associés.</p>
+          <ErrorStatePlaceholder
+            title="Les modules associés n'ont pas pu être chargés"
+            description={error}
+            onRetry={() => void reloadModules()}
+          />
         ) : <ModuleGrid
           modules={modules}
           isLoading={isLoading}
