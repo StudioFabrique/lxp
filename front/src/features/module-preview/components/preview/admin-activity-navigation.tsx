@@ -36,7 +36,7 @@ const AdminActivityNavigation = ({
       )}
     </div>
 
-    <div className="mr-5 flex flex-1 justify-end">
+    <div className="flex flex-1 justify-end">
       {isLastActivitySelected ? (
         hasNextLesson && (
           <button

@@ -208,7 +208,7 @@ const LessonItem = ({
           }
         }}
         className={cn(
-          "flex items-center justify-between gap-1 rounded-xl px-4 h-10 w-full cursor-pointer group",
+          "flex items-center justify-between gap-1 rounded-xl px-4 py-2.5 min-h-11 w-full cursor-pointer group",
           disabled && "pointer-events-none opacity-50",
           isLessonSelected
             ? "bg-secondary text-secondary-content"
@@ -226,7 +226,7 @@ const LessonItem = ({
               <EyeOff className="size-3.5" />
             </span>
           ) : null}
-          <p className="min-w-0 flex-1 line-clamp-2 break-words text-sm" title={formatTitle(lesson.title)}>{formatTitle(lesson.title)}</p>
+          <p className="min-w-0 flex-1 line-clamp-2 break-words text-sm leading-snug" title={formatTitle(lesson.title)}>{formatTitle(lesson.title)}</p>
           {isReordering && <GripVertical aria-hidden="true" className="size-4 shrink-0" />}
           {!isReordering && selectedLesson?.id === lesson.id && (
             <div className="flex items-center gap-1">
@@ -236,7 +236,7 @@ const LessonItem = ({
                     ref={buttonRef}
                     tabIndex={0}
                     type="button"
-                    className="btn btn-sm px-2 btn-ghost text-secondary-content w-fit hover:text-secondary"
+                    className="btn btn-sm -my-1 px-2 btn-ghost text-secondary-content w-fit hover:text-secondary"
                     onClick={handleDropdownToggle}
                     aria-label={`Actions pour ${formatTitle(lesson.title)}`}
                   >

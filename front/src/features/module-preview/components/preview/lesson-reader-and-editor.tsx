@@ -1,3 +1,4 @@
+import { SIDEBAR_LIMIT_ATTRIBUTE } from "../../hooks/use-sidebar-bottom-limit";
 import {
   Activity,
   ActivityType,
@@ -140,7 +141,8 @@ const LessonReaderAndEditor = ({
         </Modal>
       )}
 
-      <div className="flex flex-col gap-5">
+      {/* Carte de contenu et boutons de navigation : la colonne de gauche descend jusqu'au bas de cet ensemble. */}
+      <div {...{ [SIDEBAR_LIMIT_ATTRIBUTE]: "" }} className="flex flex-col gap-5">
         {isLessonCompleted && lessonRating && onRateActivity && (
           <div className="w-full flex justify-end items-center">
             <RatingPanelButton
