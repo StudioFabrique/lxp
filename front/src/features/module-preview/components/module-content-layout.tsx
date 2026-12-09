@@ -1,7 +1,8 @@
 import type React from "react";
-import type { RefObject } from "react";
+import { useRef, type RefObject } from "react";
 import { motion } from "motion/react";
 import { cn } from "../../../utils/cn";
+import { useSidebarBottomLimit } from "../hooks/use-sidebar-bottom-limit";
 
 type ModuleContentLayoutProps = {
   header: React.ReactNode;
@@ -32,6 +33,10 @@ const ModuleContentLayout = ({
   showSidebarOnMobile = false,
   startRef,
 }: ModuleContentLayoutProps) => {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const sidebarRef = useRef<HTMLDivElement>(null);
+  // La colonne de gauche s'arrête au bas de la carte de contenu de droite (hors boutons de navigation).
+  useSidebarBottomLimit(gridRef, sidebarRef, !isSidebarCollapsed);
   return (
     <div className="w-full overflow-x-clip">
       {header}
@@ -41,6 +46,7 @@ const ModuleContentLayout = ({
       </div>
 
       <div
+        ref={gridRef}
         className={cn(
           "mt-5 grid w-full gap-2 sm:gap-3 lg:grid-cols-3 lg:gap-5",
           showSidebarOnMobile
@@ -50,7 +56,10 @@ const ModuleContentLayout = ({
       >
         {!isSidebarCollapsed && (
           <motion.div
-            className={cn("min-w-0", !showSidebarOnMobile && "hidden md:block")}
+            ref={sidebarRef}
+            // Sans carte de contenu à suivre, la cellule déborde de la marge basse de la page (`mb-[4vh]` d'`AppWrapper`) : la carte collée peut ainsi
+            // aller jusqu'au bas de l'écran en fin de page, au lieu d'être arrêtée 4 vh plus haut par la fin de sa cellule.
+            className={cn("min-w-0 md:-mb-[4vh]", !showSidebarOnMobile && "hidden md:block")}
             initial={{ width: 0, opacity: 0 }}
             animate={{ width: "auto", opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}

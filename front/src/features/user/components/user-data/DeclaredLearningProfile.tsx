@@ -1,4 +1,4 @@
-import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
+import UserDataCollapse from "./UserDataCollapse";
 import type { LearningContext } from "../../../learning-profile/types";
 import { formatTitle } from "../../../../utils/helpers/text-helpers";
 import {
@@ -19,16 +19,11 @@ const labelFor = <T extends string>(
 
 export default function DeclaredLearningProfile({ data }: Readonly<{ data: DeclaredProfile }>) {
   return (
-    <BoxWrapper>
-      <section className="space-y-5" aria-labelledby="declared-profile-title">
-        <div>
-          <h2 id="declared-profile-title" className="text-xl font-bold">
-            Profil d’apprentissage déclaré
-          </h2>
-          <p className="text-sm text-base-content/60">
-            Informations déclarées par l’apprenant, distinctes des indicateurs mesurés.
-          </p>
-        </div>
+    <UserDataCollapse
+      title="Profil d’apprentissage déclaré"
+      description="Informations déclarées par l’apprenant, distinctes des indicateurs mesurés."
+    >
+      <section className="space-y-5">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-base-300 p-4">
             <h3 className="text-sm font-bold">Rythme préféré</h3>
@@ -65,6 +60,6 @@ export default function DeclaredLearningProfile({ data }: Readonly<{ data: Decla
           )) : <p>Non renseigné</p>}
         </div>
       </section>
-    </BoxWrapper>
+    </UserDataCollapse>
   );
 }

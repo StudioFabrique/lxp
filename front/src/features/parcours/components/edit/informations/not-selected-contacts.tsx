@@ -147,7 +147,7 @@ const NotSelectedContacts = (props: NotSelectedContactsProps) => {
           {table}
           <div className="w-full flex flex-wrap justify-between gap-2 mt-4">
             {canCreateTeacher ? (
-              <Link className="btn btn-accent" to={createContactUrl!}>
+              <Link className="btn btn-outline btn-primary" to={createContactUrl!}>
                 Créer un contact
               </Link>
             ) : (

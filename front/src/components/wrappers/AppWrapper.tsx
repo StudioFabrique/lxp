@@ -57,21 +57,33 @@ const AppWrapper = ({ children, sidebar }: PropsWithChildren<Props>) => {
           {sidebar}
         </aside>
 
-        <main
-          ref={mainRef}
-          id="main-scroll-container"
-          className="min-h-0 min-w-0 overflow-y-auto w-full h-full relative"
-        >
-          {/* Children */}
+        {/* Le contenu défile sous les bords de la zone : deux fondus de quelques pixels, légers (hors de la zone qui défile,
+            donc sans toucher aux éléments flottants ; le haut reste plus court que le padding des en-têtes collés) évitent qu'il soit coupé net, alors que la barre latérale est arrondie. */}
+        <div className="relative h-full min-h-0 w-full min-w-0">
+          <main
+            ref={mainRef}
+            id="main-scroll-container"
+            className="min-h-0 min-w-0 overflow-y-auto w-full h-full relative"
+          >
+            {/* Children */}
 
-          <StickyBarStackProvider>
-            <div className="flex min-w-0 justify-center">
-              <div data-page-content className="min-w-0 mt-4 md:mt-[8vh] mb-[4vh] max-md:mb-24 xl:w-[80%] w-[90%]">
-                {children}
+            <StickyBarStackProvider>
+              <div className="flex min-w-0 justify-center">
+                <div data-page-content className="min-w-0 mt-4 md:mt-[8vh] mb-[4vh] max-md:mb-24 xl:w-[80%] w-[90%]">
+                  {children}
+                </div>
               </div>
-            </div>
-          </StickyBarStackProvider>
-        </main>
+            </StickyBarStackProvider>
+          </main>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-1.5 bg-gradient-to-b from-base-100/60 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-2 bg-gradient-to-t from-base-100/70 to-transparent"
+          />
+        </div>
       </div>
     </div>
     </MobileHeaderActionsProvider>

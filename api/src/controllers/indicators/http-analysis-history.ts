@@ -1,6 +1,7 @@
 import type { NextFunction, Response } from "express";
 import type CustomRequest from "../../utils/interfaces/express/custom-request.ts";
 import { getAnalysisHistory, saveAnalysisFeedback } from "../../models/indicators/analysis-history.ts";
+import { getStudentParcoursPeriod } from "../../models/indicators/get-student-parcours-period.ts";
 import { logger } from "../../utils/logs/logger.ts";
 
 export function requireAnalysisStaff(req: CustomRequest, res: Response, next: NextFunction) {
@@ -13,7 +14,11 @@ export function requireAnalysisStaff(req: CustomRequest, res: Response, next: Ne
 
 export async function httpAnalysisHistory(req: CustomRequest, res: Response) {
   try {
-    return res.json(await getAnalysisHistory(req.params.userId!, req.auth!.userId, req.query.before as string | undefined));
+    const [history, period] = await Promise.all([
+      getAnalysisHistory(req.params.userId!, req.auth!.userId, req.query.before as string | undefined),
+      getStudentParcoursPeriod(req.params.userId!),
+    ]);
+    return res.json({ ...history, period });
   } catch (error) {
     logger.error("Lecture de l'historique des analyses", error);
     return res.status(500).json({ message: "Impossible de charger l'historique des analyses." });

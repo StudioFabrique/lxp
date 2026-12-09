@@ -52,7 +52,7 @@ const StudentActivityNavigation = ({
         {children}
       </div>
 
-      <div className="mr-5 flex flex-1 justify-end max-md:hidden">
+      <div className="flex flex-1 justify-end max-md:hidden">
         {isLastActivitySelected ? (
           (!isLastLessonSelected || !isLessonCompleted) && (
             <div

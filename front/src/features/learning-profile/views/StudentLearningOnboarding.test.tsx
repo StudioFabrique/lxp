@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { learningProfileApi } from "../learning-profile.api";
 import type { LearningContext } from "../types";
 import StudentLearningOnboarding from "./StudentLearningOnboarding";
+import { AuthIntroContext } from "../../auth/components/AuthIntroContext";
 
 vi.mock("../learning-profile.api", () => ({
   learningProfileKey: ["learning-profile"],
@@ -66,20 +67,22 @@ describe("StudentLearningOnboarding", () => {
     container.remove();
   });
 
-  async function render(context: LearningContext) {
+  async function render(context: LearningContext, setIntroActive: (active: boolean) => void = () => undefined) {
     vi.mocked(learningProfileApi.get).mockResolvedValue(context);
     vi.mocked(learningProfileApi.update).mockResolvedValue(context);
     vi.mocked(learningProfileApi.updateModule).mockResolvedValue(context);
     await act(async () => {
       root.render(
-        <QueryClientProvider client={queryClient}>
-          <MemoryRouter initialEntries={["/student/onboarding"]}>
-            <Routes>
-              <Route path="/student/onboarding" element={<StudentLearningOnboarding />} />
-              <Route path="/student/dashboard" element={<p>Tableau de bord</p>} />
-            </Routes>
-          </MemoryRouter>
-        </QueryClientProvider>,
+        <AuthIntroContext value={setIntroActive}>
+          <QueryClientProvider client={queryClient}>
+            <MemoryRouter initialEntries={["/student/onboarding"]}>
+              <Routes>
+                <Route path="/student/onboarding" element={<StudentLearningOnboarding />} />
+                <Route path="/student/dashboard" element={<p>Tableau de bord</p>} />
+              </Routes>
+            </MemoryRouter>
+          </QueryClientProvider>
+        </AuthIntroContext>,
       );
     });
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
@@ -92,6 +95,13 @@ describe("StudentLearningOnboarding", () => {
         .find((button) => button.textContent?.includes("Découvrir"))!.click();
     });
   }
+
+  it("ferme l'intro plein écran de la mise en page pour l'accueil d'un nouveau parcours", async () => {
+    const setIntroActive = vi.fn();
+    await render(makeContext("additional"), setIntroActive);
+    expect(setIntroActive).toHaveBeenCalledWith(false);
+    expect(setIntroActive).not.toHaveBeenCalledWith(true);
+  });
 
   it("présente le nouveau parcours avant de démarrer le questionnaire", async () => {
     const context = makeContext("additional");

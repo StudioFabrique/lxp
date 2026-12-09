@@ -97,6 +97,25 @@ export default async function getUserData(userId: string) {
     connectionInfos: tmp,
   };
 
+  // Tous les parcours rattachés à l'apprenant par ses groupes (dédoublonnés), pour la fiche qui les liste.
+  const groupIds = (user.group ?? []).map((group) => group._id.toString());
+  const parcoursList: { id: number; title: string }[] = [];
+  if (groupIds.length > 0) {
+    const groupsWithParcours = await prisma.orm.public.Group.where((row) =>
+      row.idMdb.in(groupIds),
+    )
+      .include("parcours", (links) =>
+        links.include("parcours", (related) => related.select("id", "title")),
+      )
+      .all();
+    for (const link of groupsWithParcours.flatMap((group) => group.parcours)) {
+      const item = link.parcours;
+      if (item && !parcoursList.some((known) => known.id === item.id)) {
+        parcoursList.push({ id: item.id, title: item.title });
+      }
+    }
+  }
+
   // Initialize parcours data and completion tracking
   let parcours: any = {};
   let parcoursCompletion = 0;
@@ -171,6 +190,7 @@ export default async function getUserData(userId: string) {
   return {
     user,
     parcours: parcours ?? null,
+    parcoursList,
     learningProfile: learningContext
       ? {
           profile: learningContext.profile,

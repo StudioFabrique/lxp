@@ -12,7 +12,7 @@ type Props = {
 
 const SHOWN_PARCOURS = 2;
 
-/** Carte compacte : toute la carte choisit la formation. */
+/** Carte compacte, de la hauteur de son contenu : toute la carte choisit la formation. */
 const FormationChoiceCard = ({ formation, isSelected, onSelect }: Props) => {
   const parcours = formation.parcours ?? [];
   const remaining = parcours.length - SHOWN_PARCOURS;
@@ -20,7 +20,7 @@ const FormationChoiceCard = ({ formation, isSelected, onSelect }: Props) => {
   return (
     <div
       className={cn(
-        "h-28 min-w-0 rounded-box border bg-base-100",
+        "min-w-0 self-start rounded-box border bg-base-100",
         isSelected
           ? "border-primary bg-primary/10 ring-1 ring-primary"
           : "border-base-300 hover:border-primary/50",
@@ -28,13 +28,13 @@ const FormationChoiceCard = ({ formation, isSelected, onSelect }: Props) => {
     >
       <button
         type="button"
-        className="flex size-full cursor-pointer flex-col justify-start gap-1 rounded-box p-3 text-left"
+        className="flex w-full cursor-pointer flex-col justify-start gap-0.5 rounded-box px-3 py-2.5 text-left"
         aria-pressed={isSelected}
         aria-label={`Choisir la formation ${formatTitle(formation.title)}`}
         onClick={() => onSelect(formation.id)}
       >
         <span className="flex w-full items-center gap-2">
-          <span className="min-w-0 truncate text-sm font-bold">{formatTitle(formation.title)}</span>
+          <span className="min-w-0 truncate text-sm font-bold" title={formatTitle(formation.title)}>{formatTitle(formation.title)}</span>
           {isSelected && (
             <CheckCircle2 className="ml-auto size-4 shrink-0 text-primary" aria-hidden="true" />
           )}

@@ -1,6 +1,6 @@
 import { cn } from "../../utils/cn";
 import type { IntroLevel } from "./intro-levels";
-import { INTRO_PLATE_CLASS } from "./intro-plate-style";
+import { INTRO_GLASS_CLEAR_CLASS, INTRO_PLATE_CLASS } from "./intro-plate-style";
 
 type Props = {
   level: IntroLevel;
@@ -37,6 +37,7 @@ const IntroLevelPlate = ({ level, index, isActive, isVisible, onSelect }: Props)
       className={cn(
         "intro-plate cursor-pointer focus-visible:outline-2 focus-visible:outline-primary",
         INTRO_PLATE_CLASS,
+        INTRO_GLASS_CLEAR_CLASS,
         isActive
           ? "border-primary bg-primary/10"
           : "border-(--intro-plate-text)/35 hover:border-primary",

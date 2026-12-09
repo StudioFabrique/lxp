@@ -2,12 +2,12 @@ import {
   type CSSProperties,
   type PropsWithChildren,
   useEffect,
-  useRef,
   useState,
 } from "react";
 import type Course from "../../../../../src/utils/interfaces/course";
 import CourseItem from "./course-item";
 import type Lesson from "../../../../../src/utils/interfaces/lesson";
+import FloatingBottomNavigation from "../../../../components/buttons/FloatingBottomNavigation";
 import PermissionGuard from "../../../../components/guards/PermissionGuard";
 import RoleRankGuard from "../../../../components/guards/RoleRankGuard";
 import FadeWrapper from "../../../../../src/components/wrappers/FadeWrapper";
@@ -54,6 +54,8 @@ type SidebarCoursesListProps = {
   isReorderingActivities?: boolean;
   editCourseId?: number;
   editLessonId?: number;
+  /** Cours dont la fenêtre de création de leçon s'ouvre au chargement. */
+  createLessonCourseId?: number;
   openedCourseId?: number;
   lessonIdToScroll?: number;
   onLessonScrolled?: (lessonId: number) => void;
@@ -96,6 +98,7 @@ const SidebarCoursesList = ({
   isReorderingActivities = false,
   editCourseId,
   editLessonId,
+  createLessonCourseId,
   openedCourseId,
   lessonIdToScroll,
   onLessonScrolled,
@@ -107,7 +110,6 @@ const SidebarCoursesList = ({
   disableCourseCreationFloating = false,
   children,
 }: PropsWithChildren<SidebarCoursesListProps>) => {
-  const [isAtNaturalPosition, setIsAtNaturalPosition] = useState(false);
   const [openCourseId, setOpenCourseId] = useState<number | undefined>(() => {
     if (calendarMode) return undefined;
     const courseContainingSelectedLesson = courses.find((course) =>
@@ -124,7 +126,6 @@ const SidebarCoursesList = ({
     );
   });
   const [reorderingLessonCourseId, setReorderingLessonCourseId] = useState<number | undefined>();
-  const actionsSentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!isReorderingCourses || !onCourseReorder) return;
@@ -163,21 +164,6 @@ const SidebarCoursesList = ({
     selectedLesson,
   ]);
 
-  useEffect(() => {
-    const scrollContainer = document.getElementById("main-scroll-container");
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsAtNaturalPosition(entry.isIntersecting),
-      {
-        root: scrollContainer,
-        threshold: 0.1,
-      },
-    );
-
-    const sentinel = actionsSentinelRef.current;
-    if (sentinel) observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, []);
-
   // Style du cercle de progression, en pourcentage.
   const radialStyle = (percentage: number) => {
     return {
@@ -185,8 +171,30 @@ const SidebarCoursesList = ({
     } as CSSProperties;
   };
 
+  // Barre « Ajouter un cours » : la même que celle du bas de « Modifier le parcours », qui flotte au bas de l'écran
+  // tant que le bas de la carte le dépasse. Pendant la saisie d'une activité texte, elle reste en fin de liste.
+  const actionsBar =
+    !calendarMode && !isReorderingCourses && reorderingLessonCourseId === undefined ? (
+      <PermissionGuard action="update" object="course" demoLock={false}>
+        {disableCourseCreationFloating ? (
+          <div className="mt-3">{children[0]}</div>
+        ) : (
+          <FloatingBottomNavigation
+            className="mt-3 md:py-3"
+            stuckWidthClassName="md:w-full"
+            stuckBottomClassName="bottom-0"
+            startActionsClassName="min-w-0 flex-1"
+            startActions={children[0]}
+          />
+        )}
+      </PermissionGuard>
+    ) : null;
+
   return (
-    <div data-chatbot-target="module-sidebar" className="border border-base-300 bg-base-200 rounded-lg p-2 sm:p-3 lg:p-5 select-none shadow-sm sticky top-0 md:max-h-[calc(100dvh-1rem)] md:overflow-y-auto">
+    <div data-chatbot-target="module-sidebar" className="flex flex-col border border-base-300 bg-base-200 rounded-lg p-2 sm:p-3 lg:p-5 select-none shadow-sm sticky top-0 md:h-full md:max-h-[calc(100dvh-1rem)]">
+      {/* La liste défile seule ; la barre d'actions est hors de la zone qui défile, donc collée à l'écran. Les marges de 0,75 rem (compensées) laissent
+          dépasser les pastilles des cours (« Brouillon ») que la zone de défilement couperait sinon. */}
+      <div className="min-h-0 flex-1 md:-mx-3 md:-mt-3 md:overflow-y-auto md:overscroll-contain md:px-3 md:pt-3 md:[scrollbar-width:thin] md:[scrollbar-color:transparent_transparent] md:hover:[scrollbar-color:color-mix(in_srgb,var(--color-base-content)_35%,transparent)_transparent]">
       {/* En-tête avec le titre et l'indicateur de progression */}
       <RoleRankGuard ranks={[3]}>
         {courses.length > 0 ? (
@@ -253,6 +261,7 @@ const SidebarCoursesList = ({
               parcoursTags={parcoursTags}
               openEditOnMount={!calendarMode && course.id === editCourseId}
               editLessonId={calendarMode ? undefined : editLessonId}
+              openCreateLessonOnMount={!calendarMode && course.id === createLessonCourseId}
               isOpen={!calendarAdding && !isReorderingCourses && course.id === openCourseId}
               isReorderingLessons={reorderingLessonCourseId === course.id}
               onToggleLessonReordering={() => setReorderingLessonCourseId((current) => current === course.id ? undefined : course.id)}
@@ -291,30 +300,10 @@ const SidebarCoursesList = ({
           </RoleRankGuard>
         )}
       </div>
-      {!calendarMode && !isReorderingCourses && reorderingLessonCourseId === undefined && (
-        <PermissionGuard action="update" object="course" demoLock={false}>
-          <div
-            className={cn(
-              // Même géométrie collée ou non (pied de carte pleine largeur : il annule le padding de la carte) :
-              // seuls le fond, le filet et l'ombre changent, en fondu, pour que la barre ne saute pas en changeant d'état.
-              "z-30 -mb-3 -mx-2 w-[calc(100%+1rem)] border-t border-transparent px-2 py-3 transition-[background-color,border-color,box-shadow] duration-300 sm:-mx-3 sm:w-[calc(100%+1.5rem)] sm:px-3 lg:-mx-5 lg:w-[calc(100%+2.5rem)] lg:px-5",
-              {
-                // Le `bottom` négatif compense le padding de la carte, que `sticky` respecte : la barre se pose tout en bas.
-                "sticky -bottom-2 sm:-bottom-3 lg:-bottom-5": !disableCourseCreationFloating,
-                "bg-transparent shadow-none":
-                  disableCourseCreationFloating || isAtNaturalPosition,
-                // Collée : fond quasi opaque et ombre vers le haut, pour ne pas laisser voir la liste qui passe dessous.
-                "border-base-300 bg-base-200/95 shadow-[0_-12px_16px_-12px_rgb(0_0_0/0.4)] backdrop-blur-md":
-                  !disableCourseCreationFloating && !isAtNaturalPosition,
-                "mt-2": courses.length > 0,
-              },
-            )}
-          >
-            {children[0]}
-          </div>
-        </PermissionGuard>
-      )}
-      <div ref={actionsSentinelRef} className="h-px w-full" />
+        {/* Pendant la saisie d'une activité texte, la barre suit la liste au lieu de rester épinglée. */}
+        {disableCourseCreationFloating ? actionsBar : null}
+      </div>
+      {disableCourseCreationFloating ? null : actionsBar}
     </div>
   );
 };

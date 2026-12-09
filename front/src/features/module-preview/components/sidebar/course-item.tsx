@@ -63,6 +63,8 @@ type CourseItemProps = {
   /** Tags du module, pour rechercher le contenu à importer. */
   parcoursTags?: Tag[];
   openEditOnMount?: boolean;
+  /** Ouvre la fenêtre de création de leçon au chargement (lien « Ajouter une leçon »). */
+  openCreateLessonOnMount?: boolean;
   editLessonId?: number;
   isOpen: boolean;
   isReorderingLessons?: boolean;
@@ -111,6 +113,7 @@ const CourseItem = ({
   onAddCourseContent,
   parcoursTags = [],
   openEditOnMount = false,
+  openCreateLessonOnMount = false,
   editLessonId,
   isOpen: isCourseOpen,
   isReorderingLessons = false,
@@ -142,7 +145,7 @@ const CourseItem = ({
   >(undefined);
   const [isModalLoading, setIsModalLoading] = useState(false);
   const [isDescriptionExpanded, setDescriptionExpanded] = useState(false);
-  const [isCreatingLesson, setIsCreatingLesson] = useState(false);
+  const [isCreatingLesson, setIsCreatingLesson] = useState(openCreateLessonOnMount && !hideCreateLessonButton);
   const [isSavingLesson, setIsSavingLesson] = useState(false);
   const [isEditingCourse, setIsEditingCourse] = useState(openEditOnMount);
   const [isSavingCourse, setIsSavingCourse] = useState(false);
@@ -453,16 +456,16 @@ const CourseItem = ({
         </div>
         <motion.div
           className={cn(
-            "bg-primary/20 rounded-b-xl overflow-y-auto",
+            // Pas de défilement propre : la colonne entière défile, deux barres imbriquées seraient laides.
+            "bg-primary/20 rounded-b-xl overflow-hidden",
             !isStaff && "-mt-2 pt-2",
           )}
-          initial={{ maxHeight: 0 }}
+          initial={{ height: 0 }}
           style={{
-            height: isCourseOpen ? "auto" : 0,
             visibility: isCourseOpen ? "visible" : "hidden",
           }}
           animate={{
-            maxHeight: isCourseOpen ? 500 : 0,
+            height: isCourseOpen ? "auto" : 0,
           }}
         >
           <div className="p-4 flex flex-col gap-4">

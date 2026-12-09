@@ -20,9 +20,10 @@ import { ScrollTrigger, gsap, prefersReducedMotion } from "./intro-motion";
 import type { IntroFormationOption } from "./intro-example-formations";
 import IntroFormationSelector from "./IntroFormationSelector";
 import {
-  FINAL_STACK_ROTATION_X,
   FINAL_STACK_ROTATION,
   getIntroStackScale,
+  getIntroStackTilt,
+  getIntroTextBoost,
 } from "./intro-stack-layout";
 import IntroChatbot from "./IntroChatbot";
 import IntroActivityPreviewModal from "./IntroActivityPreviewModal";
@@ -378,7 +379,8 @@ const IntroOverviewScene = ({
       const hint = stage.querySelector<HTMLElement>(".intro-scroll-hint");
 
       // Pile vue du dessus, presque en 2D, plaques posées en profondeur.
-      gsap.set(stack, { rotationX: 6, rotation: 0 });
+      // Légère inclinaison : à plat, les libellés des couches se chevaucheraient ; la profondeur les décale.
+      gsap.set(stack, { rotationX: 20, rotation: 0 });
       plates.forEach((plate, index) =>
         gsap.set(plate, { z: index * PLATE_DEPTH }),
       );
@@ -590,21 +592,34 @@ const IntroOverviewScene = ({
             ),
           )
         : 1;
+      const stackX = -shift + getIntroInitialShift() / unit;
       timeline.to(
         stack,
         {
           y: -70,
           // Le décalage initial de la scène est repris ici : la position finale ne change pas.
-          x: -shift + getIntroInitialShift() / unit,
+          x: stackX,
           scale: stackScale,
           duration: 1,
         },
         0,
       );
+      // Le point de fuite suit la pile horizontalement : décentrée, elle serait vue de biais et ses bords
+      // pencheraient. Centre de la scène : 350 px.
+      timeline.to(
+        stage.querySelector(".intro-plate-scope"),
+        { perspectiveOrigin: `${350 + stackX}px 50%`, duration: 1 },
+        0,
+      );
+      const pixelRatio = window.devicePixelRatio || 1;
+      const visualScale = unit * stackScale;
+      stage
+        .querySelector<HTMLElement>(".intro-plate-scope")
+        ?.style.setProperty("--intro-text-boost", String(getIntroTextBoost(visualScale, pixelRatio)));
       timeline.to(
         stack,
         {
-          rotationX: FINAL_STACK_ROTATION_X,
+          rotationX: getIntroStackTilt(visualScale, pixelRatio),
           rotation: FINAL_STACK_ROTATION,
           duration: LAST_STEP - 1,
         },
@@ -783,7 +798,13 @@ const IntroOverviewScene = ({
               </div>
               {isDetailShown && settledCard ? (
                 <>
-                  <div className="intro-detail-wrap mt-4 w-full lg:absolute lg:right-0 lg:top-32 lg:z-10 lg:mt-0 lg:w-[min(46%,32rem)]">
+                  <div
+                    className={cn(
+                      "intro-detail-wrap mt-4 w-full lg:absolute lg:right-0 lg:top-32 lg:z-10 lg:mt-0 lg:w-[min(46%,32rem)]",
+                      // Fenêtre basse : le détail défile plutôt que de passer sous l'indication de défilement et le compteur.
+                      "lg:max-h-[calc(100%-14rem)] lg:overflow-y-auto lg:overscroll-contain lg:pb-3 lg:pr-1 lg:[scrollbar-width:thin]",
+                    )}
+                  >
                     <IntroLevelDetail
                       ref={detailRef}
                       card={settledCard}

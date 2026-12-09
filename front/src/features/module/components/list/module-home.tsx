@@ -1,10 +1,12 @@
 import { useContext, useMemo, useState } from "react";
 import {
   BookMarked,
+  BookOpen,
   Eye,
   EyeOff,
   GraduationCap,
   Pencil,
+  Plus,
   SquareArrowRightEnter,
   Trash2,
   UploadCloud,
@@ -228,7 +230,16 @@ const ModuleHomeList = ({
                 ),
               }))}
               maxItemsShown={3}
-              emptyMessage="Aucun cours associé"
+              emptyState={
+                <EmptyStatePlaceholder compact withBorder={false} icon={BookOpen} title="Aucun cours associé">
+                  <PermissionGuard action="write" object="course">
+                    <Link className="btn btn-primary btn-sm" to={`/admin/parcours/module/${module.id}?createCourse=true`}>
+                      <Plus className="size-4" aria-hidden="true" />
+                      Ajouter un cours
+                    </Link>
+                  </PermissionGuard>
+                </EmptyStatePlaceholder>
+              }
               moreItemsLabel={(count) => `Afficher plus de cours (${formatNumber(count)})`}
               overflowTitle={`Autres cours de ${module.title}`}
             />

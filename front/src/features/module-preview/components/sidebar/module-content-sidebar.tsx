@@ -39,8 +39,11 @@ const ModuleContentSidebar = ({
   } = state;
   const { acknowledgeLessonScroll } = store;
   const location = useLocation();
-  const requestedCourseId = (location.state as { courseId?: number } | null)?.courseId;
   const [searchParams] = useSearchParams();
+  // Lien « Ajouter une leçon » d'une liste de cours : ouvre le cours et la fenêtre de création.
+  const createLessonCourseId = Number(searchParams.get("createLessonCourseId")) || undefined;
+  const requestedCourseId =
+    (location.state as { courseId?: number } | null)?.courseId ?? createLessonCourseId;
   const editCourseId = Number(searchParams.get("editCourseId")) || undefined;
   const editLessonId = Number(searchParams.get("editLessonId")) || undefined;
   const createCourse = searchParams.get("createCourse") === "true";
@@ -82,6 +85,7 @@ const ModuleContentSidebar = ({
           isReorderingActivities={isReorderingActivities}
           editCourseId={editCourseId}
           editLessonId={editLessonId}
+          createLessonCourseId={createLessonCourseId}
           openedCourseId={openedCourseId}
           lessonIdToScroll={lessonIdToScroll}
           onLessonScrolled={acknowledgeLessonScroll}

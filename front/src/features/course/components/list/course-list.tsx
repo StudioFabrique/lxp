@@ -7,6 +7,7 @@ import {
   EyeOff,
   LoaderCircle,
   Pencil,
+  Plus,
   SquareArrowRightEnter,
   Trash2,
   UploadCloud,
@@ -384,7 +385,19 @@ export default function CourseList({
                 ),
               }))}
               maxItemsShown={3}
-              emptyMessage="Aucune leçon associée"
+              emptyState={
+                <EmptyStatePlaceholder compact withBorder={false} icon={BookOpen} title="Aucune leçon associée">
+                  <PermissionGuard action="write" object="lesson">
+                    <Link
+                      className="btn btn-primary btn-sm"
+                      to={`/admin/parcours/module/${course.moduleId}?createLessonCourseId=${course.id}`}
+                    >
+                      <Plus className="size-4" aria-hidden="true" />
+                      Ajouter une leçon
+                    </Link>
+                  </PermissionGuard>
+                </EmptyStatePlaceholder>
+              }
               moreItemsLabel={(count) => `Afficher plus de leçons (${formatNumber(count)})`}
               overflowTitle={`Autres leçons de ${course.title}`}
             />

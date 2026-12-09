@@ -15,18 +15,44 @@ const LAYER_WIDTH = 700;
 const LAYER_HEIGHT = 500;
 const WIDTH_STEP = 80;
 const HEIGHT_STEP = 62;
-export const STACK_DEPTH = 60;
-export const FINAL_STACK_ROTATION_X = 46;
-export const FINAL_STACK_ROTATION = -4;
 
-/** Rabat (en degrés) de la pile au dernier niveau : elle se redresse pour faire davantage face au lecteur. */
-export const LEAF_STACK_PITCH = -14;
+export const STACK_DEPTH = 60;
+
+export const FINAL_STACK_ROTATION_X = 46;
+/** Pas de roulis : une ligne de base inclinée dans le plan produit le plus d'effet d'escalier. */
+export const FINAL_STACK_ROTATION = 0;
+
+/** Inclinaison X minimale sur un écran peu dense : le texte y est moins écrasé verticalement. */
+const MIN_STACK_ROTATION_X = 30;
+/** Échelle en pixels physiques à partir de laquelle le texte de la pile est net sans correction. */
+const SHARP_PIXEL_SCALE = 0.9;
+const MAX_TEXT_BOOST = 1.6;
+
+/** Pixels physiques par unité de la scène : l'échelle de la scène multipliée par la densité de l'écran (2 au plus). */
+const physicalScale = (scale: number, pixelRatio: number): number =>
+  scale * Math.min(Math.max(pixelRatio, 1), 2);
+
+/** Inclinaison X de la pile : plus douce quand la scène est petite sur un écran peu dense, pour limiter le crénelage du texte. */
+export const getIntroStackTilt = (scale: number, pixelRatio: number): number => {
+  const blur = Math.min(Math.max((SHARP_PIXEL_SCALE - physicalScale(scale, pixelRatio)) / 0.5, 0), 1);
+  return FINAL_STACK_ROTATION_X - (FINAL_STACK_ROTATION_X - MIN_STACK_ROTATION_X) * blur;
+};
+
+/** Agrandissement du texte des plaques pour qu'il reste lisible quand la scène est très réduite (1 = aucun). */
+export const getIntroTextBoost = (scale: number, pixelRatio: number): number =>
+  Math.min(Math.max(SHARP_PIXEL_SCALE / physicalScale(scale, pixelRatio), 1), MAX_TEXT_BOOST);
+
+/**
+ * Rabat (en degrés) de la pile au dernier niveau, relatif à son inclinaison : faible, pour que la caméra
+ * ne bascule pas brusquement et que les proportions des plaques restent proches de celles des niveaux précédents.
+ */
+export const LEAF_STACK_PITCH = 10;
 
 /** Rotation (en degrés) autour de l'axe vertical : la pile se tourne légèrement vers la droite de l'écran. */
-export const LEAF_STACK_YAW = 3.5;
+export const LEAF_STACK_YAW = 0;
 
 /** Décalage (unités de la scène) de la pyramide vers la droite au dernier niveau. */
-export const LEAF_STACK_SHIFT_X = 70;
+export const LEAF_STACK_SHIFT_X = 0;
 
 /** Hauteur (unités de la scène) dont les cartes d'activité sont relevées au-dessus de la pile. */
 export const LEAF_CARD_LIFT = 110;
