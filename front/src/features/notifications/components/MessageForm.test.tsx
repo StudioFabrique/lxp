@@ -58,7 +58,10 @@ describe("MessageForm", () => {
     await settle();
     const button = (label: string) =>
       [...container.querySelectorAll("button")].find((item) => item.textContent?.trim() === label)!;
-    const submit = () => container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    // Le bouton d'envoi est dans l'en-tête de la page : on soumet le formulaire directement.
+    const submit = () => ({
+      click: () => container.querySelector<HTMLFormElement>("form")!.requestSubmit(),
+    });
 
     // Consulter et appliquer un modèle ne soumet pas le formulaire.
     act(() => button("Choisir le modèle").click());

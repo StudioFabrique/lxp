@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Send } from "lucide-react";
+import { Eye, Send } from "lucide-react";
 import { Link } from "react-router";
 import Header from "../../../components/headers/Header";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
@@ -8,6 +8,7 @@ import PageWrapper from "../../../components/wrappers/PageWrapper";
 import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 import { notificationApi, notificationKeys } from "../api/notification.api";
 import MessageForm from "../components/MessageForm";
+import { messageFormId } from "../message-form";
 import { messageListPath } from "../notification.paths";
 
 export default function MessageCreate() {
@@ -24,9 +25,16 @@ export default function MessageCreate() {
         icon={Send}
         keepActionsInPage
       >
-        <Link className="btn btn-ghost" to={messageListPath}>
-          Annuler
-        </Link>
+        <div className="flex gap-2">
+          <Link className="btn btn-outline" to={messageListPath}>
+            Annuler
+          </Link>
+          {/* Rattaché au formulaire par `form` : le bouton est hors de la balise, Entrée reste valide. */}
+          <button type="submit" form={messageFormId} className="btn btn-primary" disabled={!groups.data}>
+            <Eye className="size-5" aria-hidden="true" />
+            Afficher l'aperçu et envoyer
+          </button>
+        </div>
       </Header>
       {groups.isPending && <LoadingSkeleton variant="detail" label="Chargement du formulaire" />}
       {groups.isError && (

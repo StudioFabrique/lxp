@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 import { useContext, useMemo, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -14,6 +14,7 @@ import { toTitleCase } from "../../../utils/helpers/text-helpers";
 import { profileApi } from "../../profile/api/profile.api";
 import { profileKeys } from "../../profile/api/profile.keys";
 import { notificationApi, notificationKeys } from "../api/notification.api";
+import { messageFormId } from "../message-form";
 import { messagePath } from "../notification.paths";
 import {
   availableVariables,
@@ -80,6 +81,7 @@ const MessageForm = ({ groups }: { groups: TargetGroup[] }) => {
   return (
     <FormProvider {...form}>
       <form
+        id={messageFormId}
         className="card bg-base-100 shadow-sm"
         onSubmit={(event) => void form.handleSubmit(setPending, showFormErrors)(event)}
         noValidate
@@ -102,12 +104,6 @@ const MessageForm = ({ groups }: { groups: TargetGroup[] }) => {
               </>
             }
           />
-          <div className="card-actions justify-end">
-            <button type="submit" className="btn btn-primary" disabled={sending.isPending}>
-              <Eye className="size-5" aria-hidden="true" />
-              Afficher l'aperçu et envoyer
-            </button>
-          </div>
         </div>
       </form>
       {choosing === "group" && (
