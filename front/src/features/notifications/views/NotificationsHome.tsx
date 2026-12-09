@@ -49,6 +49,7 @@ export default function NotificationsHome() {
           selectedParcours={filter}
           onSelect={setFilter}
           allowAll={false}
+          keepOrder
           groupLabel="Filtres des notifications"
         />
       )}

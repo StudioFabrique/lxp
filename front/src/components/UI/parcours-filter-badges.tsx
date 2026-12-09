@@ -11,6 +11,8 @@ type ParcoursFilterBadgesProps = {
   groupLabel?: string;
   /** Icône de certains badges, indexée par leur libellé. */
   icons?: Record<string, LucideIcon>;
+  /** Conserve l'ordre fourni au lieu du tri alphabétique. */
+  keepOrder?: boolean;
   selectedParcours: string | null;
   onSelect: (parcours: string | null) => void;
 };
@@ -22,6 +24,7 @@ const ParcoursFilterBadges = ({
   allowAll = true,
   groupLabel = "Filtres par parcours",
   icons,
+  keepOrder = false,
   selectedParcours,
   onSelect,
 }: ParcoursFilterBadgesProps) => {
@@ -31,9 +34,9 @@ const ParcoursFilterBadges = ({
       [...new Set(parcours)]
         .filter(Boolean)
         .sort((first, second) =>
-          first.localeCompare(second, "fr", { sensitivity: "base" }),
+          keepOrder ? 0 : first.localeCompare(second, "fr", { sensitivity: "base" }),
         ),
-    [parcours],
+    [parcours, keepOrder],
   );
   const hasMore = uniqueParcours.length > INITIAL_PARCOURS_COUNT;
   const collapsedParcours = uniqueParcours.slice(0, INITIAL_PARCOURS_COUNT);

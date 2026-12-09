@@ -18,7 +18,7 @@ vi.mock("../components/NotificationsList", () => ({
   default: ({ filter }: { filter: string }) => <p data-testid="list">{filter}</p>,
 }));
 vi.mock("../components/MessagesList", () => ({
-  default: () => <p data-testid="list">Messages</p>,
+  default: () => <p data-testid="list">Notifications envoyées</p>,
 }));
 
 const render = (rank: number) => {
@@ -51,7 +51,7 @@ const render = (rank: number) => {
 };
 
 describe("NotificationsHome", () => {
-  it("affiche aux administrateurs les formulaires de suivi par défaut, sans choix « Tout »", () => {
+  it("affiche aux administrateurs les messages envoyés par défaut, en premier, sans choix « Tout »", () => {
     const { container, button, list, unmount } = render(1);
 
     expect(container.querySelector("h2")?.textContent).toBe("Centre des notifications");
@@ -60,15 +60,16 @@ describe("NotificationsHome", () => {
     ).toContain("Envoyer une notification");
     expect(button("Tout")).toBeUndefined();
     expect(container.querySelector('a[href="/admin/notifications/templates"]')).toBeNull();
-    expect(button("Formulaires de suivi de parcours").getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelector("button")?.textContent).toContain("Notifications envoyées");
+    expect(button("Notifications envoyées").getAttribute("aria-pressed")).toBe("true");
+    expect(list()).toBe("Notifications envoyées");
+
+    act(() => button("Formulaires de suivi de parcours").click());
     expect(list()).toBe("Formulaires de suivi de parcours");
 
-    act(() => button("Messages").click());
-    expect(list()).toBe("Messages");
-
     // Recliquer sur le filtre actif le conserve.
-    act(() => button("Messages").click());
-    expect(list()).toBe("Messages");
+    act(() => button("Formulaires de suivi de parcours").click());
+    expect(list()).toBe("Formulaires de suivi de parcours");
     unmount();
   });
 
@@ -76,7 +77,7 @@ describe("NotificationsHome", () => {
     const { container, button, list, unmount } = render(2);
 
     expect(button("Formulaires de suivi de parcours")).toBeUndefined();
-    expect(list()).toBe("Messages");
+    expect(list()).toBe("Notifications envoyées");
     expect(container.querySelector('a[href="/admin/notifications/new"]')).not.toBeNull();
     unmount();
   });
