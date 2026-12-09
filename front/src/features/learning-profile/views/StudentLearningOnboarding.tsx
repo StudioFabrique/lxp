@@ -1,6 +1,7 @@
 import AuthOnboardingBrand from "../../auth/components/AuthOnboardingBrand";
 import AuthOnboardingChatbot from "../../auth/components/AuthOnboardingChatbot";
 import { useAuthIntro } from "../../auth/hooks/useAuthIntro";
+import { AuthIntroContext } from "../../auth/components/AuthIntroContext";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFormField } from "../../../components/form/useFormField";
@@ -9,7 +10,7 @@ import {
   onboardingStepSchema,
   type OnboardingValues,
 } from "../onboarding.schema";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Navigate, useNavigate } from "react-router";
 import toast from "react-hot-toast";
@@ -70,6 +71,13 @@ export default function StudentLearningOnboarding() {
     queryFn: learningProfileApi.get,
   });
   const context = query.data;
+  const setLayoutIntroActive = useContext(AuthIntroContext);
+  const isInitialMode = context?.onboardingMode === "initial";
+  // La mise en page démarre en intro plein écran (colonne centrée, partie droite masquée). Seule la marque de
+  // l'onboarding initial la referme : sans elle (nouveau parcours ou nouveau module), il faut la fermer ici.
+  useLayoutEffect(() => {
+    if (context && !isInitialMode) setLayoutIntroActive(false);
+  }, [context, isInitialMode, setLayoutIntroActive]);
   const [index, setIndex] = useState(0);
   const steps = useMemo<OnboardingStep[]>(() => {
     if (!context) return [];
