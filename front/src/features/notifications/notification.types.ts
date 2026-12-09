@@ -41,13 +41,16 @@ export type MessageDetails = {
   recipients: Array<Recipient & { status: DeliveryStatus }>;
 };
 
-export type MessagePayload = { subject: string; body: string } & (
+/** Alignement du texte du message, repris par l'e-mail. */
+export type NotificationAlignment = "left" | "center" | "right";
+
+export type MessagePayload = { subject: string; body: string; align: NotificationAlignment } & (
   | { audience: RecipientAudience; recipientIds: string[] }
   | { audience: "group"; groupId: string }
 );
 
-export type PreviewPayload = { subject: string; body: string } & (
-  | { audience: RecipientAudience }
+export type PreviewPayload = { subject: string; body: string; align: NotificationAlignment } & (
+  | { audience: RecipientAudience; recipientIds: string[] }
   | { audience: "group"; groupId: string }
 );
 

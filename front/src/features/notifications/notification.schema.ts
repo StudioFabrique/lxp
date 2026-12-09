@@ -86,6 +86,7 @@ export const createMessageSchema = (groups: TargetGroup[]) =>
           `Choisissez au plus ${notificationLimits.recipients} destinataires.`,
         ),
       groupId: z.string(),
+      align: z.enum(["left", "center", "right"]),
       ...contentShape,
     })
     .superRefine((values, context) => {
@@ -118,16 +119,21 @@ export const emptyMessage: MessageFormValues = {
   groupId: "",
   subject: "",
   body: "",
+  align: "left",
 };
 
-/** Contenu et public seulement : l'aperçu ne transmet pas la liste des destinataires. */
+/** Le contenu et les destinataires, sans rien enregistrer. */
 export const toPreviewPayload = ({
   audience,
+  recipients,
   groupId,
   subject,
   body,
+  align,
 }: MessageFormValues): PreviewPayload =>
-  audience === "group" ? { audience, groupId, subject, body } : { audience, subject, body };
+  audience === "group"
+    ? { audience, groupId, subject, body, align }
+    : { audience, recipientIds: recipients.map(({ id }) => id), subject, body, align };
 
 export const toMessagePayload = ({
   audience,
@@ -135,7 +141,8 @@ export const toMessagePayload = ({
   groupId,
   subject,
   body,
+  align,
 }: MessageFormValues): MessagePayload =>
   audience === "group"
-    ? { audience, groupId, subject, body }
-    : { audience, recipientIds: recipients.map(({ id }) => id), subject, body };
+    ? { audience, groupId, subject, body, align }
+    : { audience, recipientIds: recipients.map(({ id }) => id), subject, body, align };

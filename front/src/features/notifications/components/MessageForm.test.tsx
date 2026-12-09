@@ -21,7 +21,7 @@ vi.mock("../api/notification.api", async (importOriginal) => {
         { id: 1, name: "Relance", subject: "Modèle", body: "Texte", isShared: true, canManage: false },
       ]),
       send: vi.fn(async () => ({ id: 1, recipientCount: 1 })),
-      preview: vi.fn(async () => ({ subject: "Rappel", html: "<p>Bonjour Camille</p>" })),
+      preview: vi.fn(async () => ({ subject: "Rappel", html: "<p>Bonjour Camille</p>"})),
     },
   };
 });
@@ -97,6 +97,10 @@ describe("MessageForm", () => {
     act(() => button("Prénom du destinataire").click());
     expect(container.querySelector("textarea")!.value).toBe("Bonjour {{prenom}}");
     act(() => button("Nom de l'organisme").click());
+    // Alignement du texte : « gauche » par défaut, un clic pour centrer.
+    expect(container.querySelector('button[aria-label="Aligner le texte à gauche"]')!.getAttribute("aria-pressed")).toBe("true");
+    act(() => container.querySelector<HTMLButtonElement>('button[aria-label="Centrer le texte"]')!.click());
+    expect(container.querySelector('button[aria-label="Centrer le texte"]')!.getAttribute("aria-pressed")).toBe("true");
 
     await act(async () => submit().click());
     await settle();
@@ -105,6 +109,8 @@ describe("MessageForm", () => {
       audience: "students",
       subject: "Rappel",
       body: "Bonjour {{prenom}}{{organisation}}",
+      align: "center",
+      recipientIds: ["u1"],
     });
     expect(container.querySelector("iframe")!.getAttribute("srcdoc")).toBe("<p>Bonjour Camille</p>");
     expect(container.querySelector("iframe")!.getAttribute("sandbox")).toBe("");
@@ -119,6 +125,7 @@ describe("MessageForm", () => {
       recipientIds: ["u1"],
       subject: "Rappel",
       body: "Bonjour {{prenom}}{{organisation}}",
+      align: "center",
     });
 
     act(() => root.unmount());

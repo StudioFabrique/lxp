@@ -25,13 +25,21 @@ describe("schéma d'envoi", () => {
       recipientIds: ["u1"],
       subject: "Objet",
       body: "Bonjour {{prenom}}",
+      align: "left",
     });
-    expect(toMessagePayload(schema.parse({ ...valid, audience: "group", groupId: "g1" }))).toEqual({
+    expect(
+      toMessagePayload(schema.parse({ ...valid, audience: "group", groupId: "g1", align: "right" })),
+    ).toEqual({
       audience: "group",
       groupId: "g1",
       subject: "Objet",
       body: "Bonjour {{prenom}}",
+      align: "right",
     });
+  });
+
+  it("refuse un alignement inconnu", () => {
+    expect(errorPaths({ align: "justify" as never })).toEqual(["align"]);
   });
 
   it("exige un destinataire, un groupe, un objet et un message", () => {

@@ -3,19 +3,29 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { cn } from "../../../utils/cn";
 import { countVariableUses, formatVariable, notificationVariables, type NotificationVariable } from "../notification-variables";
 import { notificationLimits } from "../notification.schema";
+import type { NotificationAlignment } from "../notification.types";
+import AlignmentButtons from "./AlignmentButtons";
 import VariableButtons from "./VariableButtons";
 
-type ContentValues = { subject: string; body: string };
+type ContentValues = { subject: string; body: string; align?: NotificationAlignment };
+
+const alignmentClassNames: Record<NotificationAlignment, string> = {
+  left: "text-left",
+  center: "text-center",
+  right: "text-right",
+};
 
 type Props = {
   variables: readonly NotificationVariable[];
   multipleRecipients?: boolean;
+  /** Propose l'alignement du texte (champ `align` du formulaire) : réservé aux messages, pas aux modèles. */
+  alignable?: boolean;
   /** Actions placées au-dessus du champ « Objet », à droite. */
   actions?: ReactNode;
 };
 
 /** Objet et message, partagés par l'envoi et les modèles. */
-const ContentFields = ({ variables, multipleRecipients, actions }: Props) => {
+const ContentFields = ({ variables, multipleRecipients, alignable = false, actions }: Props) => {
   const id = useId();
   const {
     register,
@@ -24,7 +34,10 @@ const ContentFields = ({ variables, multipleRecipients, actions }: Props) => {
     setValue,
     formState: { errors, isSubmitted },
   } = useFormContext<ContentValues>();
-  const [subjectText, bodyText] = useWatch({ control, name: ["subject", "body"] });
+  const [subjectText, bodyText, alignment = "left"] = useWatch({
+    control,
+    name: ["subject", "body", "align"],
+  });
   const uses = Object.fromEntries(
     notificationVariables.map(({ name }) => [name, countVariableUses([subjectText, bodyText], name)]),
   );
@@ -33,7 +46,7 @@ const ContentFields = ({ variables, multipleRecipients, actions }: Props) => {
   const subjectRef = useRef<HTMLInputElement | null>(null);
   const bodyRef = useRef<HTMLTextAreaElement | null>(null);
   // Une variable s'insère dans le dernier champ utilisé, le message par défaut.
-  const target = useRef<keyof ContentValues>("body");
+  const target = useRef<"subject" | "body">("body");
 
   const insertVariable = (name: NotificationVariable) => {
     const field = target.current;
@@ -81,9 +94,17 @@ const ContentFields = ({ variables, multipleRecipients, actions }: Props) => {
         </p>
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-2">
-        <label htmlFor={`${id}-body`} className="text-sm font-bold">
-          Message
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor={`${id}-body`} className="text-sm font-bold">
+            Message
+          </label>
+          {alignable && (
+            <AlignmentButtons
+              value={alignment}
+              onChange={(value) => setValue("align", value, { shouldDirty: true })}
+            />
+          )}
+        </div>
         <textarea
           {...body}
           ref={(element) => {
@@ -96,6 +117,7 @@ const ContentFields = ({ variables, multipleRecipients, actions }: Props) => {
           // Les `<p>` d'erreur voisins ont `grow-0` : daisyUI donne `flex-grow: 1` aux `p` d'un `card-body`.
           className={cn(
             "textarea textarea-bordered min-h-48 w-full flex-1 resize-none overflow-y-auto",
+            alignable && alignmentClassNames[alignment],
             errors.body && "textarea-error",
           )}
           onFocus={() => {

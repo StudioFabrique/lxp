@@ -8,7 +8,6 @@ import { useNavigate } from "react-router";
 import { showFormErrors } from "../../../components/form/form-errors";
 import Modal from "../../../components/UI/modal/modal";
 import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
-import { formatNumber } from "../../../utils/helpers/format-number";
 import { useFillRemainingHeight } from "../../../hooks/useFillRemainingHeight";
 import { notificationApi, notificationKeys } from "../api/notification.api";
 import { messageFormId } from "../message-form";
@@ -26,6 +25,7 @@ import AudienceSelection from "./AudienceSelection";
 import ContentFields from "./ContentFields";
 import GroupDrawer from "./GroupDrawer";
 import MessagePreview from "./MessagePreview";
+import PreviewRecipients from "./PreviewRecipients";
 import RecipientsDrawer from "./RecipientsDrawer";
 import TemplateLibraryModal from "./TemplateLibraryModal";
 
@@ -87,6 +87,7 @@ const MessageForm = ({ groups }: { groups: TargetGroup[] }) => {
           <ContentFields
             variables={availableVariables(audience, group)}
             multipleRecipients={recipientCount > 1}
+            alignable
             actions={
               <>
                 <button
@@ -131,10 +132,7 @@ const MessageForm = ({ groups }: { groups: TargetGroup[] }) => {
           onRightClick={() => sending.mutate(pending)}
         >
           <div className="flex flex-col gap-3 py-4">
-            <p>Nombre de destinataires : {formatNumber(recipientCount)}</p>
-            <p className="text-sm text-base-content/70">
-              E-mail tel qu'il sera reçu, ici pour un destinataire fictif.
-            </p>
+            <PreviewRecipients values={pending} group={group} />
             <MessagePreview values={pending} />
           </div>
         </Modal>
