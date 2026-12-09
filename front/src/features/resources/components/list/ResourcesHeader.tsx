@@ -8,7 +8,7 @@ export default function ResourcesHeader({
   onCreate: () => void;
 }>) {
   return (
-    <section className="w-full">
+    <section className="contents">
       <Header
         title="Liste des ressources supplémentaires"
         description="Gérer toutes les ressources supplémentaires pour les apprenants"

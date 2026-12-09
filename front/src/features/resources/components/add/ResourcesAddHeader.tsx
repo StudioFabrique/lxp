@@ -6,7 +6,7 @@ import { useRoleLabels } from "../../../role/hooks/useRoleLabels";
 export default function ResourcesAddHeader() {
   const { teamLabel } = useRoleLabels();
   return (
-    <section className="w-full">
+    <section className="contents">
       {/* Main header component with title and description */}
       <Header
         title="Gestion des ressources supplémentaires"

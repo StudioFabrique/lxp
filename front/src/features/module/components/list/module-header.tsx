@@ -12,7 +12,7 @@ function ModuleHeader() {
   const isTeacher = isTeacherUser(user);
 
   return (
-    <section className="w-full">
+    <section className="contents">
       {/* Main header component with title and description */}
       <Header
         title={getModulesLabel(user, "Liste des modules")}
