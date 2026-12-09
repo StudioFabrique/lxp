@@ -160,8 +160,8 @@ export default async function createUser(
 
     // L'invitation part sans que la réponse l'attende.
     //
-    // Un serveur SMTP lent tenait la requête ouverte le temps de la remise —
-    // plus d'une minute par moments — laissant l'interface sur « sauvegarde en
+    // Un serveur SMTP lent tenait la requête ouverte le temps de la remise,
+    // plus d'une minute par moments, laissant l'interface sur « sauvegarde en
     // cours » alors que le compte était déjà créé. Le compte est l'objet de
     // l'appel, la remise du message n'en est qu'une conséquence : elle se
     // poursuit en arrière-plan et `invitationSent` reflète son issue dans la

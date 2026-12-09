@@ -61,7 +61,7 @@ export interface IUser extends MongoRecord {
    * L'envoi étant détaché de la requête, « en cours de remise » et « jamais
    * envoyée » se confondraient sans lui : les deux laissent `invitationSent` à
    * faux. Un horodatage plutôt qu'un booléen pour qu'un redémarrage en plein
-   * envoi ne fige pas l'état indéfiniment — au-delà d'un délai, il est
+   * envoi ne fige pas l'état indéfiniment, au-delà d'un délai, il est
    * considéré comme périmé.
    */
   invitationPendingSince?: Date;

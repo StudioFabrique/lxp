@@ -15,7 +15,7 @@ export function promptStatsDay(now: Date = new Date()): Date {
  * Incrémente atomiquement des compteurs journaliers pour un utilisateur.
  *
  * L'upsert remplace un `findOne` suivi d'un `create` qui pouvait violer
- * l'index unique `{ userId, date }` sous concurrence — deux requêtes IA
+ * l'index unique `{ userId, date }` sous concurrence, deux requêtes IA
  * simultanées suffisaient.
  */
 export async function incrementPromptStats(
@@ -28,7 +28,7 @@ export async function incrementPromptStats(
 
   // `group` est un tableau de références : l'ancien code lisait `group._id`,
   // toujours `undefined`, et enregistrait donc `groupId: null` pour tout le
-  // monde — ce qui vidait les statistiques par groupe du dashboard IA.
+  // monde, ce qui vidait les statistiques par groupe du dashboard IA.
   const groups = user?.group as unknown as Array<unknown> | undefined;
   const groupId = Array.isArray(groups)
     ? (groups[0]?.toString() ?? null)

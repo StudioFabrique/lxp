@@ -1,5 +1,5 @@
 /**
- * Calcul de progression pédagogique — définition unique de l'application.
+ * Calcul de progression pédagogique, définition unique de l'application.
  *
  * Tout pourcentage de progression affiché quelque part passe par ici : détail
  * d'un parcours, sidebar du module, dashboard apprenant, indicateurs
