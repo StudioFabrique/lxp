@@ -13,7 +13,7 @@ type AttemptScope = {
  * Persiste le déroulé d'un quiz : ouverture, réponses, clôture.
  *
  * Jusqu'ici, score et réponses ne vivaient que dans le state React et
- * disparaissaient à la fermeture de la modale — d'où l'impossibilité de
+ * disparaissaient à la fermeture de la modale, d'où l'impossibilité de
  * calculer le moindre taux de réussite.
  *
  * Le serveur corrige lui-même les réponses : on ne lui envoie que la réponse

@@ -7,7 +7,7 @@ import {
 import type CustomRequest from "../../utils/interfaces/express/custom-request.ts";
 import { logger } from "../../utils/logs/logger.ts";
 
-/** POST /quiz/random — génère ou récupère une question mise en cache. */
+/** POST /quiz/random : génère ou récupère une question mise en cache. */
 export default async function httpPostRequestRandomQuiz(
   req: CustomRequest,
   res: Response,
