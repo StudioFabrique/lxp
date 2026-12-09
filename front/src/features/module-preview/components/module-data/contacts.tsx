@@ -2,6 +2,10 @@ import { ContactIcon } from "lucide-react";
 import Contact from "../../../../../src/utils/interfaces/contact";
 import BoxWrapper from "../../../../../src/components/wrappers/BoxWrapper";
 import { getContactFullName } from "../../../../utils/helpers/contact-full-name";
+import {
+  SIDEBAR_LIMIT_ATTRIBUTE,
+  SIDEBAR_LIMIT_STRICT,
+} from "../../hooks/use-sidebar-bottom-limit";
 import { useRoleLabels } from "../../../role/hooks/useRoleLabels";
 
 type ContactsProps = {
@@ -11,7 +15,10 @@ type ContactsProps = {
 const Contacts = ({ contacts }: ContactsProps) => {
   const { teamLabel } = useRoleLabels();
   return (
-    <BoxWrapper className="w-full">
+    <BoxWrapper
+      {...{ [SIDEBAR_LIMIT_ATTRIBUTE]: SIDEBAR_LIMIT_STRICT }}
+      className="w-full"
+    >
       <div className="flex flex-col gap-2 p-2">
         <div className="flex gap-2">
           <ContactIcon />
