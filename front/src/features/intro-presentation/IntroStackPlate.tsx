@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "../../utils/cn";
-import { INTRO_PLATE_CLASS } from "./intro-plate-style";
+import { INTRO_GLASS_CLEAR_CLASS, INTRO_PLATE_CLASS } from "./intro-plate-style";
 import { boxStyle, type StackBox } from "./intro-stack-layout";
 
 type Props = {
@@ -49,11 +49,13 @@ const IntroStackPlate = ({
       className={cn(
         INTRO_PLATE_CLASS,
         variant === "layer"
-          ? "intro-layer-plate"
+          ? cn("intro-layer-plate", INTRO_GLASS_CLEAR_CLASS)
           : cn(
               "intro-child-plate flex-col items-center justify-center gap-2 px-1",
               // Les dernières couches sont étroites : le texte et l'icône se réduisent.
-              box.width < 120 ? "text-xs" : "text-base",
+              box.width < 120
+                ? "text-[length:calc(0.75rem*var(--intro-text-boost,1))]"
+                : "text-[length:calc(1rem*var(--intro-text-boost,1))]",
             ),
         isActive
           ? "border-primary bg-primary/10 ring-2 ring-primary/50"
@@ -64,13 +66,18 @@ const IntroStackPlate = ({
         onSelect && "cursor-pointer focus-visible:outline-2 focus-visible:outline-primary",
       )}
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-content">
+      <span
+        className={cn(
+          "grid shrink-0 place-items-center rounded-xl bg-primary text-primary-content",
+          "size-10",
+        )}
+      >
         <Icon className="size-5" aria-hidden="true" />
       </span>
       <b
         className={cn(
           "min-w-0 max-w-full truncate",
-          variant === "layer" ? "text-2xl leading-[2.5rem]" : "text-center",
+          variant === "layer" ? "text-[length:calc(1.5rem*var(--intro-text-boost,1))] leading-[2.5rem]" : "text-center",
         )}
       >
         {label}

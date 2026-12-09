@@ -41,8 +41,8 @@ type Props = {
 /** Remontée du sélecteur de formation quand les cartes d'activité se relèvent. */
 const SELECTOR_LIFT = -56;
 
-/** Roulis supplémentaire (en degrés, négatif = sens antihoraire) qui redresse la pyramide au dernier niveau. */
-const STRAIGHTEN_ROLL = -4;
+/** Roulis supplémentaire (en degrés, négatif = sens antihoraire) au dernier niveau : nul, pour garder le texte horizontal. */
+const STRAIGHTEN_ROLL = 0;
 
 type Shown = { levelIndex: number; card: IntroCard };
 
@@ -205,6 +205,7 @@ const IntroChildrenStack = ({
     // paraissent plus verticaux, donc plus droits face au lecteur.
     const tilt = root.closest<HTMLElement>(".intro-tilt");
     const straightRoll = -FINAL_STACK_ROTATION + STRAIGHTEN_ROLL;
+    const leafPitch = -LEAF_STACK_PITCH;
     gsap.set(childLayer, {
       z: isLeaf ? shownLevel * STACK_DEPTH : 0,
       rotationX: 0,
@@ -217,7 +218,7 @@ const IntroChildrenStack = ({
           transform: activityFacingTransform(shownLevel),
         });
         if (selector) gsap.set(selector, { y: SELECTOR_LIFT });
-        gsap.set(tilt, { rotation: straightRoll, rotationX: LEAF_STACK_PITCH, rotationY: LEAF_STACK_YAW, x: LEAF_STACK_SHIFT_X });
+        gsap.set(tilt, { rotation: straightRoll, rotationX: leafPitch, rotationY: LEAF_STACK_YAW, x: LEAF_STACK_SHIFT_X });
         const accent = gsap.delayedCall(0, () => setAccentLevel(shownLevel));
         return () => {
           accent.kill();
@@ -270,7 +271,7 @@ const IntroChildrenStack = ({
         });
         gsap.to(tilt, {
           rotation: straightRoll,
-          rotationX: LEAF_STACK_PITCH,
+          rotationX: leafPitch,
           rotationY: LEAF_STACK_YAW,
           x: LEAF_STACK_SHIFT_X,
           delay: facingDelay - 0.2,
