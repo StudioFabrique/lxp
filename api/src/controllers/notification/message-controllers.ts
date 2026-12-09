@@ -5,6 +5,7 @@ import findNotificationMessages from "../../models/notification/find-notificatio
 import type { RecipientAudience } from "../../models/notification/find-recipient-accounts.ts";
 import getNotificationMessage from "../../models/notification/get-notification-message.ts";
 import getTargetGroups from "../../models/notification/get-target-groups.ts";
+import previewNotificationMessage from "../../models/notification/preview-notification-message.ts";
 import searchRecipients from "../../models/notification/search-recipients.ts";
 import notificationAction from "./notification-action.ts";
 
@@ -44,5 +45,19 @@ export const httpPostNotificationMessage = notificationAction(
         ? { audience, subject, body, groupId }
         : { audience, subject, body, recipientIds };
     return createNotificationMessage(actor, input);
+  },
+);
+
+/** Aperçu du vrai e-mail : rien n'est enregistré ni envoyé. */
+export const httpPostNotificationPreview = notificationAction(
+  200,
+  (actor, req) => {
+    const { audience, subject, body, groupId } = req.body;
+    return previewNotificationMessage(actor, {
+      audience,
+      subject,
+      body,
+      groupId: audience === "group" ? groupId : undefined,
+    });
   },
 );

@@ -5,6 +5,7 @@ import {
   httpGetRecipients,
   httpGetTargetGroups,
   httpPostNotificationMessage,
+  httpPostNotificationPreview,
 } from "../../../controllers/notification/message-controllers.ts";
 import {
   httpDeleteNotificationTemplate,
@@ -19,6 +20,7 @@ import {
   listMessagesValidator,
   messageIdValidator,
   postMessageValidator,
+  previewMessageValidator,
   recipientsValidator,
   templateIdValidator,
   templateValidator,
@@ -45,6 +47,7 @@ notificationRouter.get("/groups", staff, httpGetTargetGroups);
 
 notificationRouter.get("/messages", staff, listMessagesValidator, httpGetNotificationMessages);
 notificationRouter.get("/messages/:messageId", staff, messageIdValidator, httpGetNotificationMessage);
+notificationRouter.post("/messages/preview", staff, previewMessageValidator, httpPostNotificationPreview);
 notificationRouter.post("/messages", staff, sendLimiter, postMessageValidator, httpPostNotificationMessage);
 
 notificationRouter.get("/templates", staff, httpGetNotificationTemplates);

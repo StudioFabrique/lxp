@@ -543,18 +543,55 @@ export async function sendNotificationEmail({
     throw new Error("MAILER_DEV_RECIPIENT n'est pas définie.");
   }
 
-  const context = await mailContext();
-  const allValues = { ...values, organisation: organizationName(context) };
+  const message = await renderNotificationEmail({ subject, body, values });
 
   return transporter.sendMail({
     from: env.MAILER_FROM,
     to: env.ENVIRONMENT === "development" ? env.MAILER_DEV_RECIPIENT : email,
     messageId,
+    ...message,
+  });
+}
+
+/** Objet, HTML et images jointes d'un message spontané : l'envoi et l'aperçu partagent ce rendu. */
+async function renderNotificationEmail({
+  subject,
+  body,
+  values,
+}: {
+  subject: string;
+  body: string;
+  values: NotificationValues;
+}) {
+  const context = await mailContext();
+  const allValues = { ...values, organisation: organizationName(context) };
+  return {
     subject: renderNotificationText(subject, allValues).replace(/[\r\n]+/g, " "),
     html: notificationMessageHtml(renderNotificationText(body, allValues), context),
     attachments: [
       ...(await instanceLogoAttachment()),
       ...andriaFooterLogoAttachment(),
     ],
-  });
+  };
+}
+
+/**
+ * Le vrai e-mail sans l'envoyer. Les images jointes (`cid:`) ne sont pas lisibles hors d'un client
+ * de messagerie : elles sont intégrées en `data:` pour que l'aperçu s'affiche seul.
+ */
+export async function previewNotificationEmail(input: {
+  subject: string;
+  body: string;
+  values: NotificationValues;
+}) {
+  const { subject, html, attachments } = await renderNotificationEmail(input);
+  let inlined = html;
+  for (const { cid, path: file, contentType } of attachments) {
+    const image = await fs.promises.readFile(file).catch(() => null);
+    if (!image) continue;
+    inlined = inlined
+      .split(`cid:${cid}`)
+      .join(`data:${contentType};base64,${image.toString("base64")}`);
+  }
+  return { subject, html: inlined };
 }

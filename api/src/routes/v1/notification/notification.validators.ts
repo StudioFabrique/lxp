@@ -64,6 +64,17 @@ export const postMessageValidator = [
   checkValidatorResult,
 ];
 
+export const previewMessageValidator = [
+  body("audience").isIn(notificationAudiences),
+  ...contentValidators,
+  body("groupId")
+    .if(body("audience").equals("group"))
+    .isString()
+    .bail()
+    .matches(mongoId),
+  checkValidatorResult,
+];
+
 export const templateValidator = [
   requiredText("name", notificationLimits.templateName),
   ...contentValidators,
