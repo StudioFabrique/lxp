@@ -55,7 +55,7 @@ describe("MessageForm", () => {
     );
     await settle();
     const button = (label: string) =>
-      [...container.querySelectorAll("button")].find((item) => item.textContent?.trim() === label)!;
+      [...container.querySelectorAll("button")].find((item) => item.textContent?.trim().startsWith(label))!;
     // Le bouton d'envoi est dans l'en-tête de la page : on soumet le formulaire directement.
     const submit = () => ({
       click: () => container.querySelector<HTMLFormElement>("form")!.requestSubmit(),

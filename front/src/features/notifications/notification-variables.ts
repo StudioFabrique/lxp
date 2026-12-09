@@ -39,3 +39,10 @@ export function findUnavailableVariables(
   const names = [...text.matchAll(VARIABLE_PATTERN)].map((match) => match[1]);
   return [...new Set(names)].filter((name) => !available.some((variable) => variable === name));
 }
+
+/** Nombre de fois où une variable apparaît dans les textes saisis (`{{ prenom }}` compte comme `{{prenom}}`). */
+export const countVariableUses = (texts: readonly string[], name: NotificationVariable) =>
+  texts.reduce(
+    (total, text) => total + [...text.matchAll(VARIABLE_PATTERN)].filter((match) => match[1] === name).length,
+    0,
+  );

@@ -1,7 +1,7 @@
 import { useId, useRef, type ReactNode } from "react";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import { cn } from "../../../utils/cn";
-import { formatVariable, type NotificationVariable } from "../notification-variables";
+import { countVariableUses, formatVariable, notificationVariables, type NotificationVariable } from "../notification-variables";
 import { notificationLimits } from "../notification.schema";
 import VariableButtons from "./VariableButtons";
 
@@ -19,10 +19,15 @@ const ContentFields = ({ variables, multipleRecipients, actions }: Props) => {
   const id = useId();
   const {
     register,
+    control,
     getValues,
     setValue,
     formState: { errors, isSubmitted },
   } = useFormContext<ContentValues>();
+  const [subjectText, bodyText] = useWatch({ control, name: ["subject", "body"] });
+  const uses = Object.fromEntries(
+    notificationVariables.map(({ name }) => [name, countVariableUses([subjectText, bodyText], name)]),
+  );
   const subject = register("subject");
   const body = register("body");
   const subjectRef = useRef<HTMLInputElement | null>(null);
@@ -103,7 +108,7 @@ const ContentFields = ({ variables, multipleRecipients, actions }: Props) => {
           {errors.body?.message}
         </p>
       </div>
-      <VariableButtons variables={variables} multipleRecipients={multipleRecipients} onInsert={insertVariable} />
+      <VariableButtons variables={variables} multipleRecipients={multipleRecipients} uses={uses} onInsert={insertVariable} />
     </>
   );
 };
