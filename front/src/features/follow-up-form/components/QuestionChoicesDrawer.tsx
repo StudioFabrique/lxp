@@ -20,7 +20,7 @@ const QuestionChoicesDrawer = ({ id, questionIndex, isOpen, onClose }: Props) =>
     panelClassName="sm:w-[28rem] sm:min-w-[28rem]"
   >
     <div
-      className="flex flex-col gap-6"
+      className="flex min-h-full flex-col gap-6"
       onKeyDown={(event) => {
         if (event.key === "Escape") onClose();
         // Entrée dans un choix ne doit pas enregistrer tout le formulaire.
@@ -30,7 +30,7 @@ const QuestionChoicesDrawer = ({ id, questionIndex, isOpen, onClose }: Props) =>
       }}
     >
       <ChoiceFields questionIndex={questionIndex} />
-      <button type="button" className="btn btn-primary self-end" onClick={onClose}>
+      <button type="button" className="btn btn-primary mt-auto self-end" onClick={onClose}>
         Terminer
       </button>
     </div>

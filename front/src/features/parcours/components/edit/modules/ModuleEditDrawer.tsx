@@ -26,7 +26,7 @@ const ModuleEditDrawer = ({ isOpen, ...formProps }: Props) => {
       {/* Le formulaire n'est monté qu'à l'ouverture : l'image temporaire repart de zéro. */}
       {isOpen && (
         <div
-          className="flex h-full flex-col"
+          className="flex min-h-full flex-col"
           onKeyDown={(event) => {
             if (event.key === "Escape") close();
           }}

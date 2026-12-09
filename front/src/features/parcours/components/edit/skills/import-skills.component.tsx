@@ -48,7 +48,7 @@ const ImportSkills: FC<Props> = ({
   );
 
   return (
-    <div className="flex flex-col gap-y-4 px-4">
+    <div className="flex min-h-full flex-col gap-y-4 px-4">
       <ImportCSVActions
         modelFileUrl={`${DOWNLOAD_URL}/csv-competences-modele.csv`}
         modelFileName={"csv-competences-modele.csv"}

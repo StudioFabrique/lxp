@@ -135,7 +135,7 @@ const ParcoursStudents = () => {
           title="Ajouter un groupe"
           onCloseDrawer={handleDrawer}
         >
-          <div className="flex flex-col gap-y-12">
+          <div className="flex min-h-full flex-col gap-y-12">
             {areAvailableGroupsError ? (
               <ErrorStatePlaceholder
                 title="Les groupes disponibles n'ont pas pu être chargés"

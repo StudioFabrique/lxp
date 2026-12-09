@@ -75,8 +75,8 @@ function CreateNewTag(props: Readonly<Props>) {
 
   return (
     <RightSideDrawer id="create-tags" visible={false} title="Créer des tags">
-      <BoxWrapper>
-        <span className="w-full sm:w-[30rem] flex flex-col gap-y-4">
+      <BoxWrapper className="min-h-full">
+        <span className="flex min-h-full w-full flex-1 flex-col gap-y-4 sm:w-[30rem]">
           <AddTag
             tag={tag}
             error={false}
@@ -90,7 +90,7 @@ function CreateNewTag(props: Readonly<Props>) {
               Ce nom de tag est déjà utilisé.
             </p>
           )}
-          <div className="flex flex-wrap justify-between items-center gap-2 mt-4">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
             <button
               className="btn btn-outline btn-primary"
               onClick={handleCancel}

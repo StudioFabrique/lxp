@@ -25,9 +25,9 @@ const SelectionDrawer = ({
     isOpen
     onCloseDrawer={onClose}
   >
-    <div className="flex flex-col gap-3">
+    <div className="flex min-h-full flex-col gap-3">
       {children}
-      <div className="mt-2 flex justify-between gap-3">
+      <div className="mt-auto flex justify-between gap-3 pt-2">
         <button type="button" className="btn btn-outline btn-primary" onClick={onClose}>
           Annuler
         </button>

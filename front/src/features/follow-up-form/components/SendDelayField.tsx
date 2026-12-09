@@ -33,7 +33,7 @@ const SendDelayField = ({ endDate }: { endDate: string | null }) => {
         panelClassName="sm:w-[28rem] sm:min-w-[28rem]"
       >
         <div
-          className="flex flex-col gap-6"
+          className="flex min-h-full flex-col gap-6"
           onKeyDown={(event) => {
             if (event.key === "Escape") setIsOpen(false);
             if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
@@ -47,7 +47,7 @@ const SendDelayField = ({ endDate }: { endDate: string | null }) => {
             endDate={endDate}
             onChange={field.onChange}
           />
-          <button type="button" className="btn btn-primary self-end" onClick={() => setIsOpen(false)}>
+          <button type="button" className="btn btn-primary mt-auto self-end" onClick={() => setIsOpen(false)}>
             Terminer
           </button>
         </div>

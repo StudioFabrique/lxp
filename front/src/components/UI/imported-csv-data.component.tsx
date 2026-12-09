@@ -79,9 +79,9 @@ export default function ImportedCSVData<T extends Row>({
   };
   if (!data.length) return null;
   return (
-    <>
+    <div className="flex flex-1 flex-col">
       <p className="mt-4">Choisissez les {label} à importer</p>
-      <form className="max-w-[40rem]" onSubmit={submit}>
+      <form className="flex max-w-[40rem] flex-1 flex-col" onSubmit={submit}>
         <table className="table">
           <thead>
             <tr>
@@ -142,6 +142,6 @@ export default function ImportedCSVData<T extends Row>({
         </table>
         <DrawerFormButtons onCancel={cancel} />
       </form>
-    </>
+    </div>
   );
 }

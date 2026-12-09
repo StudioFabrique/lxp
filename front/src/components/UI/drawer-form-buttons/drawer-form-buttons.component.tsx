@@ -6,7 +6,7 @@ type Props = {
 
 const DrawerFormButtons: FC<Props> = ({ onCancel }) => {
   return (
-    <div className="w-full flex justify-between mt-4">
+    <div className="mt-auto flex w-full justify-between pt-4">
       <button
         className="btn btn-outline btn-sm btn-primary font-normal w-32"
         type="reset"
