@@ -22,6 +22,8 @@ const TemplateLibraryModal = ({ onClose }: { onClose: () => void }) => {
     queryFn: notificationApi.templates,
     // Les modèles ont pu changer dans l'onglet de gestion.
     refetchOnMount: "always",
+    // Retour depuis l'onglet de gestion : la liste se met à jour au focus.
+    refetchOnWindowFocus: true,
   });
 
   const apply = ({ subject, body }: NotificationTemplate) => {
