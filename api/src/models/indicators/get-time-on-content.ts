@@ -14,8 +14,8 @@ export const TIME_ON_CONTENT_KEY = "time_on_content";
  * consultation. `finishedAt - beganAt` ne conviendrait pas : un contenu ouvert
  * lundi et terminé vendredi compterait quatre jours de lecture.
  *
- * Les niveaux ne s'additionnent pas de façon disjointe — lire une leçon, c'est
- * aussi être dans son cours et son module — d'où le détail par niveau dans
+ * Les niveaux ne s'additionnent pas de façon disjointe, lire une leçon, c'est
+ * aussi être dans son cours et son module, d'où le détail par niveau dans
  * `meta` et une valeur principale prise au niveau le plus fin.
  */
 export default async function getTimeOnContent(

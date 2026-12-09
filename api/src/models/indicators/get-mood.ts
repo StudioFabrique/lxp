@@ -9,7 +9,7 @@ export const MOOD_KEY = "mood";
  * La valeur renvoyée est le dernier ressenti connu sur la période, la moyenne
  * étant dans `meta` : c'est l'état actuel qui déclenche un accompagnement, pas
  * la moyenne. L'indicateur reste indisponible tant que l'apprenant n'a rien
- * déclaré — il est facultatif, un zéro serait un contresens.
+ * déclaré : il est facultatif, un zéro serait un contresens.
  */
 export default async function getMood(
   context: IndicatorContext,
