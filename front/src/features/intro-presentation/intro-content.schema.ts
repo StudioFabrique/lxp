@@ -18,9 +18,10 @@ const person = z.object({
   lastname: z.string().optional(),
 });
 
-export const introModulesSchema = z.array(
-  z.object({ id: z.number(), title: z.string() }),
-);
+/** `/modules/:parcoursId` répond `{ modules, parcoursData }` : seule la liste des modules sert ici. */
+export const introModulesSchema = z
+  .object({ modules: z.array(z.object({ id: z.number(), title: z.string() })) })
+  .transform(({ modules }) => modules);
 
 export const introModuleDetailSchema = z.object({
   data: z.object({
