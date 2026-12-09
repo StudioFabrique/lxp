@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams } from "react-router";
-import { bgImageGradient } from "../../../utils/helpers/color-helpers";
+import { Edit, Mail, Rocket } from "lucide-react";
 import Header from "../../../components/headers/Header";
 import PageWrapper from "../../../components/wrappers/PageWrapper";
 import BoxWrapper from "../../../components/wrappers/BoxWrapper";
@@ -8,6 +8,11 @@ import Loader from "../../../components/loaders/Loader";
 import UserConnection from "../components/user-data/UserConnection";
 import IndicatorsGrid from "../components/user-data/IndicatorsGrid";
 import PredictionButton from "../components/user-data/PredictionButton";
+import UserDataCollapse from "../components/user-data/UserDataCollapse";
+import { localeDate } from "../../../utils/helpers/locale-date";
+import StudentParcoursModal from "../components/user-data/StudentParcoursModal";
+import StudentIdentity from "../components/user-data/StudentIdentity";
+import HeaderActions from "../../../components/headers/HeaderActions";
 import PredictionPanel from "../components/user-data/PredictionPanel";
 import useTeacher from "../hooks/useTeacher";
 import useStudentIndicators from "../hooks/useStudentIndicators";
@@ -21,7 +26,8 @@ import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholde
 export default function UserData() {
   const { studentId } = useParams();
   const [dailyLimitReached, setDailyLimitReached] = useState(false);
-  const { student, parcours, imageUrl, learningProfile, isLoading, isError } = useTeacher(
+  const [isParcoursModalOpen, setIsParcoursModalOpen] = useState(false);
+  const { student, parcours, parcoursList, imageUrl, learningProfile, isLoading, isError } = useTeacher(
     studentId!,
   );
   const indicatorsQuery = useStudentIndicators(studentId!);
@@ -32,27 +38,53 @@ export default function UserData() {
     indicatorsQuery.range,
   );
 
-  const classImage: React.CSSProperties = {
-    backgroundImage: bgImageGradient(imageUrl),
-    width: "100%",
-    height: "20rem",
-    backgroundSize: "cover",
-    backgroundRepeat: "no-repeat",
-    backgroundPosition: "center",
-    borderRadius: "0.75rem",
-  };
+  const hasSeveralParcours = parcoursList.length > 1;
 
   return (
     <PageWrapper as="main">
       <Header title="Informations de l'apprenant">
-        <PredictionButton
-          onAnalyze={() => predictionQuery.predict()}
-          isPending={predictionQuery.isPending}
-          disabled={indicatorsQuery.isLoading || indicatorsQuery.isError}
-          hasResult={predictionQuery.prediction !== null}
-          dailyLimitReached={dailyLimitReached}
+        <HeaderActions
+          actions={[
+            {
+              label: "Modifier l'apprenant",
+              icon: Edit,
+              to: `/admin/user/edit/${studentId}`,
+              permission: { action: "update", object: "user" },
+            },
+            {
+              label: "Écrire à l'apprenant",
+              icon: Mail,
+              onSelect: () => window.location.assign(`mailto:${student?.email ?? ""}`),
+              hidden: !student?.email,
+            },
+            hasSeveralParcours
+              ? {
+                  label: "Voir les parcours",
+                  icon: Rocket,
+                  onSelect: () => setIsParcoursModalOpen(true),
+                }
+              : {
+                  label: "Voir le parcours",
+                  icon: Rocket,
+                  to: `/admin/parcours/view/${parcours?.id}`,
+                  hidden: parcours?.id === undefined,
+                },
+          ]}
         />
       </Header>
+
+      {/* Identité en tête de page, hors du cadre de l'historique. */}
+      {isLoading ? (
+        <div className="flex flex-col items-center gap-3" aria-label="Chargement de l'identité de l'apprenant">
+          <div className="skeleton size-20 shrink-0 rounded-full" />
+          <div className="flex flex-col items-center gap-2">
+            <div className="skeleton h-7 w-56" />
+            <div className="skeleton h-4 w-72 max-w-full" />
+          </div>
+        </div>
+      ) : student ? (
+        <StudentIdentity student={student} parcoursTitle={parcours?.title ?? null} imageUrl={imageUrl} />
+      ) : null}
 
       {/* Le résultat se lit avant tout le reste : c'est ce qui décide d'un
           accompagnement, les indicateurs détaillés viennent l'étayer ensuite. */}
@@ -65,9 +97,20 @@ export default function UserData() {
         </BoxWrapper>
       ) : null}
 
-      <BoxWrapper><AnalysisHistory key={studentId} studentId={studentId!} onDailyAnalysisChange={setDailyLimitReached} /></BoxWrapper>
-
-      <section style={classImage} />
+      <BoxWrapper><AnalysisHistory
+          key={studentId}
+          studentId={studentId!}
+          onDailyAnalysisChange={setDailyLimitReached}
+          action={
+            <PredictionButton
+              onAnalyze={() => predictionQuery.predict()}
+              isPending={predictionQuery.isPending}
+              disabled={indicatorsQuery.isLoading || indicatorsQuery.isError}
+              hasResult={predictionQuery.prediction !== null}
+              dailyLimitReached={dailyLimitReached}
+            />
+          }
+        /></BoxWrapper>
 
       {isLoading ? (
         <Loader variant="detail" label="Chargement des informations de l'apprenant" />
@@ -77,36 +120,33 @@ export default function UserData() {
         />
       ) : student ? (
         <>
-          <BoxWrapper>
-            <section className="flex flex-col xl:flex-row gap-4">
-              <UserConnection
-                student={student}
-                parcours={parcours}
-                tokenStats={student.promptStats}
-                progression={
-                  indicatorsQuery.indicators?.parcours_progression ?? null
-                }
-              />
-            </section>
-          </BoxWrapper>
+          <UserConnection
+            tokenStats={student.promptStats}
+            progression={indicatorsQuery.indicators?.parcours_progression ?? null}
+          />
 
           <DeclaredLearningProfile data={learningProfile} />
-          <BoxWrapper>
+          <UserDataCollapse title="Passions et liens">
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <section><h2 className="text-lg font-bold">Mes passions</h2>{student.hobbies?.length ? <ul className="mt-2 flex flex-wrap gap-2">{student.hobbies.map((hobby) => <li key={hobby._id ?? hobby.title} className="rounded-lg border border-base-300 bg-base-200 px-3 py-1.5 text-sm">{hobby.title}</li>)}</ul> : <p className="text-sm text-base-content/60">Aucune passion renseignée.</p>}</section>
               <section><h2 className="text-lg font-bold">Mes liens</h2>{student.links?.some((link) => /^https?:\/\//i.test(link.url)) ? <ul className="mt-2 space-y-2">{student.links.filter((link) => /^https?:\/\//i.test(link.url)).map((link) => <li key={link._id ?? link.url} className="rounded-lg border border-base-300 bg-base-200 px-3 py-2"><LinkPreview link={link} /></li>)}</ul> : <p className="text-sm text-base-content/60">Aucun lien renseigné.</p>}</section>
             </div>
-          </BoxWrapper>
+          </UserDataCollapse>
 
-          <BoxWrapper>
+          <UserDataCollapse
+            title="Indicateurs de suivi"
+            description={indicatorsQuery.range ? `du ${localeDate(indicatorsQuery.range.from)} au ${localeDate(indicatorsQuery.range.to)}` : undefined}
+          >
             <IndicatorsGrid
               indicators={indicatorsQuery.indicators}
-              range={indicatorsQuery.range}
               isLoading={indicatorsQuery.isLoading}
               isError={indicatorsQuery.isError}
             />
-          </BoxWrapper>
+          </UserDataCollapse>
         </>
+      ) : null}
+      {isParcoursModalOpen ? (
+        <StudentParcoursModal parcours={parcoursList} onClose={() => setIsParcoursModalOpen(false)} />
       ) : null}
     </PageWrapper>
   );

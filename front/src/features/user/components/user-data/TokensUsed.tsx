@@ -16,7 +16,6 @@ type Props = {
 export default function TokensUsed({ tokenStats }: Readonly<Props>) {
   return (
     <div className="w-full h-full">
-      <h2 className="text-xs font-bold">Tokens utilisés</h2>
       <VerticalBars
         categories={tokenStats.map((item) => localeDate(item.date))}
         series={[

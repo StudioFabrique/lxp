@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { LoaderCircle, Eye, MessageSquareText, History } from "lucide-react";
 import { indicatorsApi } from "../../api/indicators.api";
 import AnalysisFeedbackForm from "./AnalysisFeedbackForm";
-import { formatOutcome } from "../../helpers/format-prediction";
+import { formatLikelyOutcome, formatProbability } from "../../helpers/format-prediction";
 import AnalysisTimelineChart from "./AnalysisTimelineChart";
+import AnalysisProbabilityCircles from "./AnalysisProbabilityCircles";
 import { type HistoricalAnalysis } from "./AnalysisHistory.types";
 import { AnalysisDetailsModal } from "./AnalysisDetailsModal";
 import { formatNumber } from "../../../../utils/helpers/format-number";
@@ -13,9 +14,12 @@ import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeho
 export default function AnalysisHistory({
   studentId,
   onDailyAnalysisChange,
+  action,
 }: Readonly<{
   studentId: string;
   onDailyAnalysisChange?: (reached: boolean) => void;
+  /** Action posée en haut à droite du titre (déclencheur de l'analyse). */
+  action?: ReactNode;
 }>) {
   const [selectedAnalysis, setSelectedAnalysis] =
     useState<HistoricalAnalysis | null>(null);
@@ -38,12 +42,15 @@ export default function AnalysisHistory({
     onDailyAnalysisChange?.(dailyLimitReached);
   }, [dailyLimitReached, onDailyAnalysisChange]);
   return (
-    <section className="flex flex-col gap-5">
-      <div>
-        <h2 className="text-xl font-bold">Historique des analyses</h2>
-        <p className="text-sm text-base-content/60">
-          Évolution des estimations au fil des analyses.
-        </p>
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold">Historique des analyses</h2>
+          <p className="text-sm text-base-content/60">
+            Évolution des estimations au fil des analyses.
+          </p>
+        </div>
+        {action}
       </div>
       {history.isPending ? <output aria-label="Chargement de l'historique" className="block space-y-3"><span className="sr-only">Chargement de l'historique…</span><div className="skeleton h-12 w-full" /><div className="skeleton h-12 w-full" /></output> : null}
       {history.isError ? (
@@ -57,9 +64,15 @@ export default function AnalysisHistory({
       {history.data?.pages[0]?.items.length === 0 ? (
         <EmptyStatePlaceholder compact withBorder={false} icon={History} title="Aucune analyse enregistrée" />
       ) : null}
-      {analyses.length ? <AnalysisTimelineChart analyses={analyses} /> : null}
+      {/* Une seule analyse n'a pas d'évolution à tracer : ses probabilités se lisent directement. */}
+      {analyses.length === 1 && !history.hasNextPage ? (
+        <AnalysisProbabilityCircles analysis={analyses[0]!} />
+      ) : null}
+      {analyses.length > 1 || (analyses.length === 1 && history.hasNextPage) ? (
+        <AnalysisTimelineChart analyses={analyses} period={history.data?.pages[0]?.period} />
+      ) : null}
       {analyses.length ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           <h3 className="font-semibold">Détail des analyses</h3>
           {visibleAnalyses.map((analysis) => (
             <article
@@ -79,8 +92,9 @@ export default function AnalysisHistory({
                     {new Date(analysis.evaluatedAt).toLocaleTimeString(
                       "fr-FR",
                       { hour: "2-digit", minute: "2-digit" },
-                    )}{", issue estimée : "}
-                    {formatOutcome(analysis.outcome.prediction)}
+                    )}{", le plus probable : "}
+                    {formatLikelyOutcome(analysis.outcome.prediction)}{" ("}
+                    {formatProbability(analysis.outcome.probabilities[analysis.outcome.prediction] ?? 0)}{")"}
                   </p>
                   <div className="mt-2 flex items-center gap-1 text-xs text-base-content/60">
                     <MessageSquareText

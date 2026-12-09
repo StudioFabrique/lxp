@@ -4,6 +4,7 @@ import {
   formatAlertRuleName,
   formatMatchedCondition,
   formatModelIndicatorValue,
+  formatLikelyOutcome,
   formatOutcome,
   formatProbability,
   formatRiskLevel,
@@ -173,5 +174,13 @@ describe("sortedProbabilities", () => {
     expect(
       sortedProbabilities(probabilities).map((item) => item.outcome),
     ).toEqual(["graduate", "fail", "dropout"]);
+  });
+});
+
+describe("formatLikelyOutcome", () => {
+  it("nomme l'issue la plus probable sans le vocabulaire du modèle", () => {
+    expect(formatLikelyOutcome("graduate")).toBe("réussite de son parcours");
+    expect(formatLikelyOutcome("fail")).toBe("échec");
+    expect(formatLikelyOutcome("dropout")).toBe("abandon");
   });
 });

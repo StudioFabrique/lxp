@@ -26,6 +26,17 @@ export function formatOutcome(prediction: string): string {
   return OUTCOME_LABELS[prediction] ?? prediction;
 }
 
+const LIKELY_OUTCOME_LABELS: Record<string, string> = {
+  graduate: "réussite de son parcours",
+  fail: "échec",
+  dropout: "abandon",
+};
+
+/** Issue la plus probable, nommée pour elle-même ("réussite de son parcours") : se lit sans le vocabulaire du modèle. */
+export function formatLikelyOutcome(prediction: string): string {
+  return LIKELY_OUTCOME_LABELS[prediction] ?? prediction;
+}
+
 const OUTCOME_SENTENCES: Record<string, string> = {
   graduate:
     "Son activité sur la période ne laisse pas craindre de décrochage : il devrait aller au bout de son parcours.",

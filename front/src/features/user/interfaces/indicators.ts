@@ -100,7 +100,10 @@ export type AnalysisFeedbackInput = {
   observedOutcome?: PredictionOutcome;
 };
 export type AnalysisFeedback = AnalysisFeedbackInput & { _id: string; createdAt: string; authorId: string };
+export type AnalysisPeriod = { startDate: string | null; endDate: string | null };
 export type AnalysisHistory = {
   items: (IndicatorsPrediction & { analysisId: string; feedback: AnalysisFeedback[]; hasMyFeedback: boolean })[];
   nextCursor: string | null;
+  /** Période couverte par les parcours de l'apprenant (début le plus tôt, fin la plus tardive) ; `null` si non renseignée. */
+  period?: AnalysisPeriod;
 };

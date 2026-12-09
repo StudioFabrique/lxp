@@ -1,14 +1,12 @@
 import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
 import ElementNotFound from "../../../../components/UI/element-not-found";
 import Loader from "../../../../components/loaders/Loader";
-import { localeDate } from "../../../../utils/helpers/locale-date";
 import type { Indicator } from "../../interfaces/indicators";
 import IndicatorCard from "./IndicatorCard";
 import { IndicatorChart } from "./IndicatorChart";
 
 interface IndicatorsGridProps {
   indicators: Record<string, Indicator> | null;
-  range: { from: string; to: string } | null;
   isLoading: boolean;
   isError: boolean;
 }
@@ -52,7 +50,6 @@ function sortIndicators(indicators: Record<string, Indicator>): Indicator[] {
 
 export default function IndicatorsGrid({
   indicators,
-  range,
   isLoading,
   isError,
 }: Readonly<IndicatorsGridProps>) {
@@ -72,15 +69,6 @@ export default function IndicatorsGrid({
 
   return (
     <section className="flex flex-col gap-y-4">
-      <div className="flex items-baseline justify-between">
-        <h2 className="text-xl font-bold">Indicateurs de suivi</h2>
-        {range ? (
-          <p className="text-xs text-base-content/60">
-            du {localeDate(range.from)} au {localeDate(range.to)}
-          </p>
-        ) : null}
-      </div>
-
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {ordered.map((indicator) => (
           <IndicatorCard key={indicator.key} indicator={indicator} />
