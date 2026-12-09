@@ -9,12 +9,24 @@ type Props = {
   startActions?: ReactNode;
   endActions?: ReactNode;
   stickyActivationOffset?: number;
+  /** Classes de la barre (marge, par exemple) : posées en dernier, elles l'emportent. */
+  className?: string;
+  /** Largeur de la barre flottante sur écran large ; par défaut 60 % de l'écran (barre de page), à réduire dans une colonne. */
+  stuckWidthClassName?: string;
+  /** Distance au bord bas de l'écran quand la barre flotte ; par défaut `bottom-4`, à réduire pour la coller davantage. */
+  stuckBottomClassName?: string;
+  /** Classes du conteneur des actions de début (par exemple `flex-1` pour qu'elles occupent la barre). */
+  startActionsClassName?: string;
 };
 
 const FloatingBottomNavigation = ({
   startActions,
   endActions,
   stickyActivationOffset = 0,
+  className,
+  stuckWidthClassName = "md:w-[60vw]",
+  stuckBottomClassName = "bottom-4",
+  startActionsClassName,
 }: Props) => {
   const activationOffset = Number.isFinite(stickyActivationOffset)
     ? Math.max(0, stickyActivationOffset)
@@ -114,11 +126,11 @@ const FloatingBottomNavigation = ({
   return (
     <>
       <div
-        className={cn(isSticky ? "sticky bottom-4 w-full md:w-[60vw]" : "w-full", "z-30 mt-12 p-3 md:p-4 rounded-2xl flex flex-wrap justify-between gap-3 mx-auto items-center border transition-all duration-500 ease-in-out", isDocked
+        className={cn(isSticky ? cn("sticky", stuckBottomClassName, "w-full", stuckWidthClassName) : "w-full", "z-30 mt-12 p-3 md:p-4 rounded-2xl flex flex-wrap justify-between gap-3 mx-auto items-center border transition-all duration-500 ease-in-out", isDocked
             ? "bg-transparent backdrop-blur-none border-transparent shadow-none w-full md:w-full px-0 md:px-0"
-            : "bg-base-200/90 backdrop-blur border-base-300 shadow-xl")}
+            : "bg-base-200/90 backdrop-blur border-base-300 shadow-xl", className)}
       >
-        <div className="flex items-center gap-2 md:gap-4">{startActions}</div>
+        <div className={cn("flex items-center gap-2 md:gap-4", startActionsClassName)}>{startActions}</div>
         <div className="flex items-center gap-2 md:gap-4">{endActions}</div>
       </div>
 
