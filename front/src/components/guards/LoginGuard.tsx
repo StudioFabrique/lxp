@@ -133,7 +133,7 @@ const LoginGuard = () => {
 
   // Sur l'instance de démonstration, aucune des pages d'authentification n'a
   // de sens pour un visiteur : il n'a pas de compte, et le verrou lecture seule
-  // refuse déjà `POST /auth/login` — `demoWriteAllowlist` ne l'autorise pas. Le
+  // refuse déjà `POST /auth/login`, `demoWriteAllowlist` ne l'autorise pas. Le
   // premier administrateur, lui, vient du jeu de démonstration restauré, donc
   // `/init` n'a pas lieu d'être non plus. Tout ramène à l'entrée publique.
   if (!isLoggedIn && demoMode) {

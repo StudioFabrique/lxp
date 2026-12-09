@@ -11,7 +11,7 @@ const RouteGuard = ({ area }: { area: AppArea }) => {
 
   // Rien ne doit se monter avant que la configuration d'exécution soit lue :
   // tant qu'elle manque, `demoMode` et `aiDisabled` valent faux, et une page de
-  // l'instance de démonstration se comporterait comme une page ordinaire —
+  // l'instance de démonstration se comporterait comme une page ordinaire,
   // génération IA lancée, temps réel connecté, écritures tentées. `LoginGuard`
   // attend déjà cette même valeur.
   if (!isAppInitialized || !isConfigLoaded) return <AppLoadingSkeleton />;
