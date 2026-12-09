@@ -455,7 +455,7 @@ export default function InstanceGeneralSettings() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {enabledThemes.map((theme) => (
                         <div
                           key={theme}
@@ -577,22 +577,23 @@ export default function InstanceGeneralSettings() {
                                 </span>
                               </div>
                               <div className="mt-3 grid grid-cols-2 gap-2">
-                                {previewedTheme !== theme && (
-                                  <button
-                                    type="button"
-                                    className="btn btn-ghost btn-xs gap-1 px-1 normal-case"
-                                    onClick={() => previewTheme(theme)}
-                                  >
-                                    <Eye className="size-3.5" />
-                                    Prévisualiser
-                                  </button>
-                                )}
                                 <button
                                   type="button"
                                   className={cn(
-                                    "btn btn-primary btn-xs normal-case",
-                                    previewedTheme === theme && "col-span-2",
+                                    "btn btn-ghost btn-xs gap-1 px-1 normal-case",
+                                    previewedTheme === theme && "invisible",
                                   )}
+                                  disabled={previewedTheme === theme}
+                                  aria-hidden={previewedTheme === theme}
+                                  tabIndex={previewedTheme === theme ? -1 : undefined}
+                                  onClick={() => previewTheme(theme)}
+                                >
+                                  <Eye className="size-3.5" />
+                                  Prévisualiser
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-xs normal-case"
                                   onClick={() =>
                                     toggleAvailableTheme(theme, themeList)
                                   }
