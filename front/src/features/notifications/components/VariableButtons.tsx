@@ -1,3 +1,4 @@
+import { cn } from "../../../utils/cn";
 import { formatNumber } from "../../../utils/helpers/format-number";
 import {
   formatVariable,
@@ -21,23 +22,32 @@ const VariableButtons = ({ variables, multipleRecipients = false, uses, onInsert
     <div className="flex flex-wrap gap-2">
       {notificationVariables
         .filter(({ name }) => variables.includes(name))
-        .map((variable) => (
+        .map((variable) => {
+          const count = uses[variable.name] ?? 0;
+          return (
           <button
             key={variable.name}
             type="button"
-            className="btn btn-outline btn-xs gap-1.5"
+            // Une variable utilisée passe en couleur pleine : on voit d'un coup d'œil lesquelles le message emploie.
+            className={cn("btn btn-xs gap-1.5", count > 0 ? "btn-primary" : "btn-outline")}
             title={formatVariable(variable.name)}
             onClick={() => onInsert(variable.name)}
           >
             {variableLabel(variable, multipleRecipients)}
-            <span className="badge badge-primary badge-xs" aria-hidden="true">
-              {formatNumber(uses[variable.name] ?? 0)}
-            </span>
-            <span className="sr-only">
-              {`(utilisée ${formatNumber(uses[variable.name] ?? 0)} fois)`}
-            </span>
+            {count > 0 && (
+              <>
+                <span
+                  className="badge badge-xs border-transparent bg-primary-content text-primary"
+                  aria-hidden="true"
+                >
+                  {formatNumber(count)}
+                </span>
+                <span className="sr-only">{`(utilisée ${formatNumber(count)} fois)`}</span>
+              </>
+            )}
           </button>
-        ))}
+          );
+        })}
     </div>
   </fieldset>
 );
