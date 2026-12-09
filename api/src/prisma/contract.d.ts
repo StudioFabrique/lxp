@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'0003168f670c640816a48d3c462529f4ae11c461dcbe06291c253ca69f69e2ea'>;
+  StorageHashBase<'19761d24082b966d09f7892ebed4829d81b95e703bf59fe86ab897d2bb64a0fc'>;
 export type ExecutionHash =
   ExecutionHashBase<'92ca1bc6c963370c103f1747e8aa0d28fbd3600dd3c2be10b46d1685b24e13c0'>;
 export type ProfileHash =
@@ -568,6 +568,7 @@ export type FieldOutputTypes = {
       readonly audience: CodecTypes['pg/text@1']['output'];
       readonly subject: CodecTypes['pg/text@1']['output'];
       readonly body: CodecTypes['pg/text@1']['output'];
+      readonly bodyAlign: CodecTypes['pg/text@1']['output'];
       readonly groupIdMdb: CodecTypes['pg/text@1']['output'] | null;
       readonly groupName: CodecTypes['pg/text@1']['output'] | null;
       readonly parcoursId: CodecTypes['pg/int4@1']['output'] | null;
@@ -1097,6 +1098,7 @@ export type FieldInputTypes = {
       readonly audience: CodecTypes['pg/text@1']['input'];
       readonly subject: CodecTypes['pg/text@1']['input'];
       readonly body: CodecTypes['pg/text@1']['input'];
+      readonly bodyAlign: CodecTypes['pg/text@1']['input'];
       readonly groupIdMdb: CodecTypes['pg/text@1']['input'] | null;
       readonly groupName: CodecTypes['pg/text@1']['input'] | null;
       readonly parcoursId: CodecTypes['pg/int4@1']['input'] | null;
@@ -1622,6 +1624,7 @@ export type StorageColumnTypes = {
     readonly NotificationMessage: {
       readonly audience: CodecTypes['pg/text@1']['output'];
       readonly body: CodecTypes['pg/text@1']['output'];
+      readonly bodyAlign: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly formationTitle: CodecTypes['pg/text@1']['output'] | null;
       readonly groupIdMdb: CodecTypes['pg/text@1']['output'] | null;
@@ -2151,6 +2154,7 @@ export type StorageColumnInputTypes = {
     readonly NotificationMessage: {
       readonly audience: CodecTypes['pg/text@1']['input'];
       readonly body: CodecTypes['pg/text@1']['input'];
+      readonly bodyAlign: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly formationTitle: CodecTypes['pg/text@1']['input'] | null;
       readonly groupIdMdb: CodecTypes['pg/text@1']['input'] | null;
@@ -3132,6 +3136,7 @@ export namespace Models {
     audience: CodecTypes['pg/text@1']['output'];
     subject: CodecTypes['pg/text@1']['output'];
     body: CodecTypes['pg/text@1']['output'];
+    bodyAlign: CodecTypes['pg/text@1']['output'];
     groupIdMdb: CodecTypes['pg/text@1']['output'] | null;
     groupName: CodecTypes['pg/text@1']['output'] | null;
     parcoursId: CodecTypes['pg/int4@1']['output'] | null;
@@ -6100,6 +6105,15 @@ type ContractBase = Omit<
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                };
+                readonly bodyAlign: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'left'>;
+                  };
                 };
                 readonly groupIdMdb: {
                   readonly nativeType: 'text';
@@ -11009,6 +11023,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly bodyAlign: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly groupIdMdb: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -11060,6 +11078,7 @@ type ContractBase = Omit<
                 readonly audience: { readonly column: 'audience' };
                 readonly subject: { readonly column: 'subject' };
                 readonly body: { readonly column: 'body' };
+                readonly bodyAlign: { readonly column: 'bodyAlign' };
                 readonly groupIdMdb: { readonly column: 'groupIdMdb' };
                 readonly groupName: { readonly column: 'groupName' };
                 readonly parcoursId: { readonly column: 'parcoursId' };

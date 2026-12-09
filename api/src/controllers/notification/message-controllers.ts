@@ -39,11 +39,11 @@ export const httpGetNotificationMessage = notificationAction(
 export const httpPostNotificationMessage = notificationAction(
   201,
   (actor, req) => {
-    const { audience, subject, body, recipientIds, groupId } = req.body;
+    const { audience, subject, body, align, recipientIds, groupId } = req.body;
     const input: NotificationMessageInput =
       audience === "group"
-        ? { audience, subject, body, groupId }
-        : { audience, subject, body, recipientIds };
+        ? { audience, subject, body, align, groupId }
+        : { audience, subject, body, align, recipientIds };
     return createNotificationMessage(actor, input);
   },
 );
@@ -52,12 +52,14 @@ export const httpPostNotificationMessage = notificationAction(
 export const httpPostNotificationPreview = notificationAction(
   200,
   (actor, req) => {
-    const { audience, subject, body, groupId } = req.body;
+    const { audience, subject, body, align, groupId, recipientIds } = req.body;
     return previewNotificationMessage(actor, {
       audience,
       subject,
       body,
+      align,
       groupId: audience === "group" ? groupId : undefined,
+      recipientIds: audience === "group" ? undefined : recipientIds,
     });
   },
 );

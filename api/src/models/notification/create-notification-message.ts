@@ -1,4 +1,5 @@
 import type {
+  NotificationAlignment,
   NotificationAudience,
   NotificationVariable,
 } from "../../config/notification.ts";
@@ -20,6 +21,7 @@ import {
 export type NotificationMessageInput = {
   subject: string;
   body: string;
+  align?: NotificationAlignment;
 } & (
   | { audience: Exclude<NotificationAudience, "group">; recipientIds: string[] }
   | { audience: "group"; groupId: string }
@@ -119,6 +121,7 @@ export default async function createNotificationMessage(
       audience: input.audience,
       subject: input.subject,
       body: input.body,
+      bodyAlign: input.align ?? "left",
       ...group,
     });
     await tx.orm.public.NotificationDelivery.createAndCount(

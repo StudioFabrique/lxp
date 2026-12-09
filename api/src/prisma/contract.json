@@ -4703,6 +4703,13 @@
                   "kind": "scalar"
                 }
               },
+              "bodyAlign": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -4798,6 +4805,9 @@
                 },
                 "body": {
                   "column": "body"
+                },
+                "bodyAlign": {
+                  "column": "bodyAlign"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -11160,6 +11170,15 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "bodyAlign": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "left"
+                  },
+                  "nativeType": "text",
+                  "nullable": false
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
                   "default": {
@@ -13346,7 +13365,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0003168f670c640816a48d3c462529f4ae11c461dcbe06291c253ca69f69e2ea"
+    "storageHash": "19761d24082b966d09f7892ebed4829d81b95e703bf59fe86ab897d2bb64a0fc"
   },
   "execution": {
     "executionHash": "92ca1bc6c963370c103f1747e8aa0d28fbd3600dd3c2be10b46d1685b24e13c0",

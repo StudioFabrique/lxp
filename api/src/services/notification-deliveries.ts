@@ -1,5 +1,6 @@
 import { and } from "@prisma/orm-postgres/orm-client";
 import { mailerDisabled } from "../config/mailer-disabled.ts";
+import type { NotificationAlignment } from "../config/notification.ts";
 import { toDisplayName } from "../helpers/notification-variables.ts";
 import { prisma } from "../utils/db.ts";
 import User from "../utils/interfaces/db/user.ts";
@@ -24,6 +25,7 @@ export async function sendDueNotifications(now = new Date()) {
       message.select(
         "subject",
         "body",
+        "bodyAlign",
         "senderName",
         "groupName",
         "parcoursTitle",
@@ -68,6 +70,7 @@ export async function sendDueNotifications(now = new Date()) {
         email: user.email,
         subject: message.subject,
         body: message.body,
+        align: message.bodyAlign as NotificationAlignment,
         values: {
           prenom: toDisplayName(user.firstname),
           nom: toDisplayName(user.lastname),

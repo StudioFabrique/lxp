@@ -1,5 +1,6 @@
 import { body, param, query } from "express-validator";
 import {
+  notificationAlignments,
   notificationAudiences,
   notificationLimits,
 } from "../../../config/notification.ts";
@@ -46,9 +47,13 @@ const contentValidators = [
   requiredText("body", notificationLimits.body),
 ];
 
+/** Facultatif : absent, le texte reste aligné à gauche. */
+const alignValidator = body("align").optional().isIn(notificationAlignments);
+
 export const postMessageValidator = [
   body("audience").isIn(notificationAudiences),
   ...contentValidators,
+  alignValidator,
   body("recipientIds")
     .if(body("audience").isIn(["students", "teachers"]))
     .isArray({ min: 1, max: notificationLimits.recipients })
@@ -67,6 +72,14 @@ export const postMessageValidator = [
 export const previewMessageValidator = [
   body("audience").isIn(notificationAudiences),
   ...contentValidators,
+  alignValidator,
+  body("recipientIds")
+    .optional()
+    .isArray({ max: notificationLimits.recipients })
+    .bail()
+    .custom((ids: unknown[]) =>
+      ids.every((id) => typeof id === "string" && mongoId.test(id)),
+    ),
   body("groupId")
     .if(body("audience").equals("group"))
     .isString()

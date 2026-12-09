@@ -927,6 +927,7 @@ model NotificationMessage {
   audience       String // "students", "teachers", "group"
   subject        String
   body           String
+  bodyAlign      String                 @default("left") // "left", "center", "right"
   groupIdMdb     String?
   groupName      String?
   parcoursId     Int? // sans clé étrangère : l'historique survit au parcours

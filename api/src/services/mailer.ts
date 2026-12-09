@@ -16,6 +16,7 @@ import path from "node:path";
 import { updatedUser, type UpdatedUserChange } from "../helpers/mail-template/updated-user.ts";
 import { passwordChanged } from "../helpers/mail-template/password-changed.ts";
 import { notificationMessageHtml } from "../helpers/mail-template/notification-message.ts";
+import type { NotificationAlignment } from "../config/notification.ts";
 import { renderNotificationText, type NotificationValues } from "../helpers/notification-variables.ts";
 import { DROPOUT_SUMMARY_SUBJECT, dropoutSummaryHtml } from "../helpers/mail-template/dropout-summary.ts";
 import {
@@ -135,7 +136,7 @@ const andriaFooterLogoAttachment = (_themeMode?: "light" | "dark") => {
  * Transporteur SMTP.
  *
  * `verify()` n'est pas appelé avant chaque envoi : il ouvrirait une connexion
- * complète — connexion, EHLO, authentification — que `sendMail` referait
+ * complète, connexion, EHLO, authentification, que `sendMail` referait
  * intégralement juste après. L'envoi SMTP reste obligatoire et toute erreur de
  * connexion ou de remise immédiate est propagée par `sendMail`.
  */
@@ -529,12 +530,14 @@ export async function sendNotificationEmail({
   subject,
   body,
   values,
+  align,
   messageId,
 }: {
   email: string;
   subject: string;
   body: string;
   values: NotificationValues;
+  align?: NotificationAlignment;
   messageId: string;
 }) {
   if (mailerDisabled) return;
@@ -543,7 +546,7 @@ export async function sendNotificationEmail({
     throw new Error("MAILER_DEV_RECIPIENT n'est pas définie.");
   }
 
-  const message = await renderNotificationEmail({ subject, body, values });
+  const message = await renderNotificationEmail({ subject, body, values, align });
 
   return transporter.sendMail({
     from: env.MAILER_FROM,
@@ -558,16 +561,18 @@ async function renderNotificationEmail({
   subject,
   body,
   values,
+  align,
 }: {
   subject: string;
   body: string;
   values: NotificationValues;
+  align?: NotificationAlignment;
 }) {
   const context = await mailContext();
   const allValues = { ...values, organisation: organizationName(context) };
   return {
     subject: renderNotificationText(subject, allValues).replace(/[\r\n]+/g, " "),
-    html: notificationMessageHtml(renderNotificationText(body, allValues), context),
+    html: notificationMessageHtml(renderNotificationText(body, allValues), context, align),
     attachments: [
       ...(await instanceLogoAttachment()),
       ...andriaFooterLogoAttachment(),
@@ -583,6 +588,7 @@ export async function previewNotificationEmail(input: {
   subject: string;
   body: string;
   values: NotificationValues;
+  align?: NotificationAlignment;
 }) {
   const { subject, html, attachments } = await renderNotificationEmail(input);
   let inlined = html;
