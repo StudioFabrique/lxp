@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, UsersRound } from "lucide-react";
 import { Link } from "react-router";
 
+import EmptyStatePlaceholder from "../../../../../components/UI/empty-state-placeholder";
 import Modal from "../../../../../components/UI/modal/modal";
 import { getContactFullName } from "../../../../../utils/helpers/contact-full-name";
 import type Contact from "../../../../../utils/interfaces/contact";
@@ -61,10 +62,18 @@ export default function AssignModuleContactsModal({
       <div className="mt-6">
         {availableContacts.length === 0 ? (
           // Aucune ressource à affecter : elles se gèrent à l'étape Informations du parcours.
-          <Link to="?step=1" className="btn btn-primary btn-outline flex">
-            <Plus className="size-4" aria-hidden="true" />
-            Ajouter un membre « {teamLabel} »
-          </Link>
+          <EmptyStatePlaceholder
+            compact
+            withBorder={false}
+            icon={UsersRound}
+            title={`Aucun membre « ${teamLabel} » à affecter`}
+            description="Ajoutez d'abord des membres au parcours, puis revenez les affecter à ce module."
+          >
+            <Link to="?step=1" className="btn btn-primary btn-outline btn-sm">
+              <Plus className="size-4" aria-hidden="true" />
+              Ajouter un membre « {teamLabel} »
+            </Link>
+          </EmptyStatePlaceholder>
         ) : (
           <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
             {availableContacts.map((contact) => (

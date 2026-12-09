@@ -208,12 +208,12 @@ export default function ModuleCard({
                 <PermissionGuard action="update" object="module">
                   <button
                     type="button"
-                    className="btn btn-sm btn-ghost text-primary"
+                    className="btn btn-sm btn-ghost h-auto min-h-8 w-full justify-start gap-2 whitespace-normal px-3 py-2 text-left text-primary"
                     aria-label={`Affecter les membres « ${teamLabel} » au module ${module.title}`}
                     disabled={isRemovingContact}
                     onClick={() => onAssignContacts(module)}
                   >
-                    <UserPlus className="size-4" />
+                    <UserPlus className="size-4 shrink-0" />
                     Affecter les membres « {teamLabel} »
                   </button>
                 </PermissionGuard>
@@ -223,12 +223,12 @@ export default function ModuleCard({
                 <PermissionGuard action="update" object="module">
                   <button
                     type="button"
-                    className="btn btn-sm btn-ghost text-primary"
+                    className="btn btn-sm btn-ghost h-auto min-h-8 w-full justify-start gap-2 whitespace-normal px-3 py-2 text-left text-primary"
                     aria-label={`Ajouter des compétences au module ${module.title}`}
                     disabled={isRemovingSkill}
                     onClick={() => onAssignSkills(module)}
                   >
-                    <Plus className="size-4" />
+                    <Plus className="size-4 shrink-0" />
                     Ajouter des compétences
                   </button>
                 </PermissionGuard>

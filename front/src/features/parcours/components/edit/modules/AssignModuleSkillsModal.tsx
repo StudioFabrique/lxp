@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Trophy } from "lucide-react";
 import { Link } from "react-router";
 
+import EmptyStatePlaceholder from "../../../../../components/UI/empty-state-placeholder";
 import Modal from "../../../../../components/UI/modal/modal";
 import TrophyIcon from "../../../../../components/UI/svg/trophy-icon.component";
 import type Skill from "../../../../../utils/interfaces/skill";
@@ -59,10 +60,18 @@ export default function AssignModuleSkillsModal({
       <div className="mt-6">
         {availableSkills.length === 0 ? (
           // Aucune compétence à associer : la création se fait à l'étape Compétences du parcours.
-          <Link to="?step=3" className="btn btn-primary btn-outline flex">
-            <Plus className="size-4" aria-hidden="true" />
-            Créer une nouvelle compétence
-          </Link>
+          <EmptyStatePlaceholder
+            compact
+            withBorder={false}
+            icon={Trophy}
+            title="Aucune compétence à associer"
+            description="Créez d'abord des compétences pour le parcours, puis revenez les associer à ce module."
+          >
+            <Link to="?step=3" className="btn btn-primary btn-outline btn-sm">
+              <Plus className="size-4" aria-hidden="true" />
+              Créer une nouvelle compétence
+            </Link>
+          </EmptyStatePlaceholder>
         ) : (
           <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
             {availableSkills.map((skill) => (
