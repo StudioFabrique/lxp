@@ -21,13 +21,11 @@ vi.mock("../api/notification.api", async (importOriginal) => {
         { id: 1, name: "Relance", subject: "Modèle", body: "Texte", isShared: true, canManage: false },
       ]),
       send: vi.fn(async () => ({ id: 1, recipientCount: 1 })),
+      preview: vi.fn(async () => ({ subject: "Rappel", html: "<p>Bonjour Camille</p>" })),
     },
   };
 });
 
-vi.mock("../../profile/api/profile.api", () => ({
-  profileApi: { queries: { getInstanceSettings: vi.fn(async () => ({ name: "Studio Step" })) } },
-}));
 vi.mock("react-hot-toast", () => ({ default: { error: vi.fn(), success: vi.fn() } }));
 
 const type = (element: HTMLInputElement | HTMLTextAreaElement, value: string) => {
@@ -103,7 +101,13 @@ describe("MessageForm", () => {
     await act(async () => submit().click());
     await settle();
     expect(notificationApi.send).not.toHaveBeenCalled();
-    expect(container.querySelector("dialog")!.textContent).toContain("Bonjour CamilleStudio Step");
+    expect(notificationApi.preview).toHaveBeenCalledExactlyOnceWith({
+      audience: "students",
+      subject: "Rappel",
+      body: "Bonjour {{prenom}}{{organisation}}",
+    });
+    expect(container.querySelector("iframe")!.getAttribute("srcdoc")).toBe("<p>Bonjour Camille</p>");
+    expect(container.querySelector("iframe")!.getAttribute("sandbox")).toBe("");
 
     const confirm = [...container.querySelectorAll("dialog button")].find(
       (item) => item.textContent === "Envoyer",

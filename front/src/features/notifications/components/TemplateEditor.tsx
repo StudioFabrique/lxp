@@ -2,10 +2,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FormProvider, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
+import { useRef } from "react";
 import { useNavigate } from "react-router";
 import { showFormErrors } from "../../../components/form/form-errors";
 import FormInput from "../../../components/form/FormInput";
 import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
+import { useFillRemainingHeight } from "../../../hooks/useFillRemainingHeight";
 import { notificationApi, notificationKeys } from "../api/notification.api";
 import { allVariables } from "../notification-variables";
 import { templateListPath } from "../notification.paths";
@@ -15,6 +17,8 @@ import ContentFields from "./ContentFields";
 
 const TemplateEditor = ({ template }: { template?: NotificationTemplate }) => {
   const navigate = useNavigate();
+  const formRef = useRef<HTMLFormElement>(null);
+  useFillRemainingHeight(formRef);
   const queryClient = useQueryClient();
   const form = useForm<TemplateFormValues>({
     resolver: zodResolver(templateSchema),
@@ -41,13 +45,14 @@ const TemplateEditor = ({ template }: { template?: NotificationTemplate }) => {
   return (
     <FormProvider {...form}>
       <form
+        ref={formRef}
         className="card bg-base-100 shadow-sm"
         onSubmit={(event) =>
           void form.handleSubmit((values) => saving.mutate(values), showFormErrors)(event)
         }
         noValidate
       >
-        <div className="card-body gap-4">
+        <div className="card-body flex-1 gap-4">
           <FormInput
             label="Nom du modèle"
             name="name"

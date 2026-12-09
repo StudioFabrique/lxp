@@ -1,18 +1,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
-import { useContext, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 import { showFormErrors } from "../../../components/form/form-errors";
 import Modal from "../../../components/UI/modal/modal";
-import { AuthContext } from "../../../store/AuthProvider";
 import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 import { formatNumber } from "../../../utils/helpers/format-number";
-import { toTitleCase } from "../../../utils/helpers/text-helpers";
-import { profileApi } from "../../profile/api/profile.api";
-import { profileKeys } from "../../profile/api/profile.keys";
+import { useFillRemainingHeight } from "../../../hooks/useFillRemainingHeight";
 import { notificationApi, notificationKeys } from "../api/notification.api";
 import { messageFormId } from "../message-form";
 import { messagePath } from "../notification.paths";
@@ -33,13 +30,11 @@ import RecipientsDrawer from "./RecipientsDrawer";
 import TemplateLibraryModal from "./TemplateLibraryModal";
 
 const MessageForm = ({ groups }: { groups: TargetGroup[] }) => {
-  const { user } = useContext(AuthContext);
   const navigate = useNavigate();
+  const formRef = useRef<HTMLFormElement>(null);
+  // Le message occupe la hauteur restante de la page.
+  useFillRemainingHeight(formRef);
   const queryClient = useQueryClient();
-  const { data: instance } = useQuery({
-    queryKey: profileKeys.instanceSettings(),
-    queryFn: profileApi.queries.getInstanceSettings,
-  });
   const resolver = useMemo(() => zodResolver(createMessageSchema(groups)), [groups]);
   const form = useForm<MessageFormValues>({ resolver, defaultValues: emptyMessage });
   const [audience, groupId, recipients] = useWatch({
@@ -82,14 +77,16 @@ const MessageForm = ({ groups }: { groups: TargetGroup[] }) => {
     <FormProvider {...form}>
       <form
         id={messageFormId}
+        ref={formRef}
         className="card bg-base-100 shadow-sm"
         onSubmit={(event) => void form.handleSubmit(setPending, showFormErrors)(event)}
         noValidate
       >
-        <div className="card-body gap-4">
+        <div className="card-body flex-1 gap-4">
           <AudienceSelection groups={groups} />
           <ContentFields
             variables={availableVariables(audience, group)}
+            multipleRecipients={recipientCount > 1}
             actions={
               <>
                 <button
@@ -136,25 +133,9 @@ const MessageForm = ({ groups }: { groups: TargetGroup[] }) => {
           <div className="flex flex-col gap-3 py-4">
             <p>Nombre de destinataires : {formatNumber(recipientCount)}</p>
             <p className="text-sm text-base-content/70">
-              Exemple pour un destinataire fictif. L'habillage de l'e-mail est celui de
-              l'organisme.
+              E-mail tel qu'il sera reçu, ici pour un destinataire fictif.
             </p>
-            <MessagePreview
-              subject={pending.subject}
-              body={pending.body}
-              values={{
-                expediteur: toTitleCase(
-                  `${user?.firstname ?? ""} ${user?.lastname ?? ""}`.trim(),
-                ),
-                // Même repli que l'e-mail réel (`organizationName` côté API).
-                organisation: instance && (instance.name?.trim() || "ANDRIA"),
-                prenom: "Camille",
-                nom: "Durand",
-                groupe: group?.name,
-                parcours: group?.parcoursTitle ?? undefined,
-                formation: group?.formationTitle ?? undefined,
-              }}
-            />
+            <MessagePreview values={pending} />
           </div>
         </Modal>
       )}

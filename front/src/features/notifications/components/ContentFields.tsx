@@ -9,12 +9,13 @@ type ContentValues = { subject: string; body: string };
 
 type Props = {
   variables: readonly NotificationVariable[];
+  multipleRecipients?: boolean;
   /** Actions placées au-dessus du champ « Objet », à droite. */
   actions?: ReactNode;
 };
 
 /** Objet et message, partagés par l'envoi et les modèles. */
-const ContentFields = ({ variables, actions }: Props) => {
+const ContentFields = ({ variables, multipleRecipients, actions }: Props) => {
   const id = useId();
   const {
     register,
@@ -70,11 +71,11 @@ const ContentFields = ({ variables, actions }: Props) => {
           aria-invalid={Boolean(errors.subject)}
           aria-describedby={`${id}-subject-error`}
         />
-        <p id={`${id}-subject-error`} role={errors.subject ? "alert" : undefined} className="min-h-4 text-xs text-error">
+        <p id={`${id}-subject-error`} role={errors.subject ? "alert" : undefined} className="min-h-4 grow-0 text-xs text-error">
           {errors.subject?.message}
         </p>
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex min-h-0 flex-1 flex-col gap-2">
         <label htmlFor={`${id}-body`} className="text-sm font-bold">
           Message
         </label>
@@ -85,20 +86,24 @@ const ContentFields = ({ variables, actions }: Props) => {
             bodyRef.current = element;
           }}
           id={`${id}-body`}
-          rows={10}
           maxLength={notificationLimits.body}
-          className={cn("textarea textarea-bordered w-full", errors.body && "textarea-error")}
+          // Prend la hauteur restante de la page ; au-delà, le texte défile dans le champ.
+          // Les `<p>` d'erreur voisins ont `grow-0` : daisyUI donne `flex-grow: 1` aux `p` d'un `card-body`.
+          className={cn(
+            "textarea textarea-bordered min-h-48 w-full flex-1 resize-none overflow-y-auto",
+            errors.body && "textarea-error",
+          )}
           onFocus={() => {
             target.current = "body";
           }}
           aria-invalid={Boolean(errors.body)}
           aria-describedby={`${id}-body-error`}
         />
-        <p id={`${id}-body-error`} role={errors.body ? "alert" : undefined} className="min-h-4 text-xs text-error">
+        <p id={`${id}-body-error`} role={errors.body ? "alert" : undefined} className="min-h-4 grow-0 text-xs text-error">
           {errors.body?.message}
         </p>
       </div>
-      <VariableButtons variables={variables} onInsert={insertVariable} />
+      <VariableButtons variables={variables} multipleRecipients={multipleRecipients} onInsert={insertVariable} />
     </>
   );
 };

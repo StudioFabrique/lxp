@@ -1,13 +1,19 @@
 // Mêmes variables que `api/src/config/notification.ts`.
 export const notificationVariables = [
-  { name: "prenom", label: "Prénom du destinataire" },
-  { name: "nom", label: "Nom du destinataire" },
+  { name: "prenom", label: "Prénom du destinataire", pluralLabel: "Prénoms des destinataires" },
+  { name: "nom", label: "Nom du destinataire", pluralLabel: "Noms des destinataires" },
   { name: "expediteur", label: "Votre nom" },
   { name: "organisation", label: "Nom de l'organisme" },
   { name: "groupe", label: "Nom du groupe" },
   { name: "parcours", label: "Parcours du groupe" },
   { name: "formation", label: "Formation du groupe" },
-] as const;
+] as const satisfies readonly { name: string; label: string; pluralLabel?: string }[];
+
+/** Une variable par destinataire se lit au pluriel quand le message en vise plusieurs ; les autres ne changent pas. */
+export const variableLabel = (
+  variable: { label: string; pluralLabel?: string },
+  multipleRecipients: boolean,
+) => (multipleRecipients && variable.pluralLabel) || variable.label;
 
 export type NotificationVariable = (typeof notificationVariables)[number]["name"];
 
@@ -33,13 +39,3 @@ export function findUnavailableVariables(
   const names = [...text.matchAll(VARIABLE_PATTERN)].map((match) => match[1]);
   return [...new Set(names)].filter((name) => !available.some((variable) => variable === name));
 }
-
-/** Aperçu : une variable sans valeur d'exemple reste visible telle quelle. */
-export const renderPreview = (
-  text: string,
-  values: Partial<Record<NotificationVariable, string>>,
-) =>
-  text.replace(
-    VARIABLE_PATTERN,
-    (match, name: string) => values[name as NotificationVariable] ?? match,
-  );

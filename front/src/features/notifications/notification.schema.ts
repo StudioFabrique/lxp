@@ -6,7 +6,7 @@ import {
   groupVariables,
   type NotificationVariable,
 } from "./notification-variables";
-import type { MessagePayload, TargetGroup } from "./notification.types";
+import type { MessagePayload, PreviewPayload, TargetGroup } from "./notification.types";
 
 // Mêmes bornes que `api/src/config/notification.ts`.
 export const notificationLimits = {
@@ -119,6 +119,15 @@ export const emptyMessage: MessageFormValues = {
   subject: "",
   body: "",
 };
+
+/** Contenu et public seulement : l'aperçu ne transmet pas la liste des destinataires. */
+export const toPreviewPayload = ({
+  audience,
+  groupId,
+  subject,
+  body,
+}: MessageFormValues): PreviewPayload =>
+  audience === "group" ? { audience, groupId, subject, body } : { audience, subject, body };
 
 export const toMessagePayload = ({
   audience,

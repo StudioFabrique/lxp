@@ -2,6 +2,8 @@ import apiClient from "../../../lib/axios";
 import type {
   MessageDetails,
   MessagePayload,
+  MessagePreviewResult,
+  PreviewPayload,
   MessageSummary,
   NotificationTemplate,
   RecipientAudience,
@@ -22,6 +24,7 @@ export const notificationKeys = {
     [...notificationKeys.all, "recipients", audience, search] as const,
   groups: () => [...notificationKeys.all, "groups"] as const,
   templates: () => [...notificationKeys.all, "templates"] as const,
+  preview: (payload: PreviewPayload) => [...notificationKeys.all, "preview", payload] as const,
 };
 
 export const notificationApi = {
@@ -47,6 +50,8 @@ export const notificationApi = {
         payload,
       )
     ).data,
+  preview: async (payload: PreviewPayload) =>
+    (await apiClient.post<MessagePreviewResult>("/notification/messages/preview", payload)).data,
   templates: async () =>
     (await apiClient.get<NotificationTemplate[]>("/notification/templates")).data,
   createTemplate: (payload: TemplatePayload) => apiClient.post("/notification/templates", payload),

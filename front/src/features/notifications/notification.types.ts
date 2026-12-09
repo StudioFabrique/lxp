@@ -46,6 +46,13 @@ export type MessagePayload = { subject: string; body: string } & (
   | { audience: "group"; groupId: string }
 );
 
+export type PreviewPayload = { subject: string; body: string } & (
+  | { audience: RecipientAudience }
+  | { audience: "group"; groupId: string }
+);
+
+export type MessagePreviewResult = { subject: string; html: string };
+
 export type TemplatePayload = { name: string; subject: string; body: string };
 
 export type NotificationTemplate = TemplatePayload & {
