@@ -14,24 +14,19 @@ const Informations = () => {
         <Info className="size-5 shrink-0" aria-hidden="true" />
         Informations
       </h2>
-      <div className="flex flex-col gap-y-2">
-        <span className="flex gap-x-5">
-          <p className="font-bold">Diplôme</p>
-          <p>{parcours?.formation.title ?? ""}</p>
-        </span>
-        <span className="flex gap-x-5">
-          <p className="font-bold">Date de début de parcours</p>
-          <p className="whitespace-nowrap">
-            {localeDate(parcours?.startDate ?? "")}
-          </p>
-        </span>
-        <span className="flex gap-x-5">
-          <p className="font-bold">Date de fin de parcours</p>
-          <p className="whitespace-nowrap">
-            {localeDate(parcours?.endDate ?? "")}
-          </p>
-        </span>
-      </div>
+      {/* Deux colonnes : les valeurs s'alignent, quelle que soit la longueur des libellés. */}
+      <dl className="grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] gap-x-5 gap-y-2">
+        <dt className="font-bold">Diplôme</dt>
+        <dd>{parcours?.formation.title ?? ""}</dd>
+        <dt className="font-bold">Date de début de parcours</dt>
+        <dd className="whitespace-nowrap">
+          {localeDate(parcours?.startDate ?? "")}
+        </dd>
+        <dt className="font-bold">Date de fin de parcours</dt>
+        <dd className="whitespace-nowrap">
+          {localeDate(parcours?.endDate ?? "")}
+        </dd>
+      </dl>
     </BoxWrapper>
   );
 };
