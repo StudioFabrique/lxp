@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
 import { LoaderCircle } from "lucide-react";
 import toast from "react-hot-toast";
@@ -7,6 +7,7 @@ import TableActionsModal from "../../../components/table/TableActionsModal";
 import { formatNumber } from "../../../utils/helpers/format-number";
 import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 import { tagApi } from "../api/tag.api";
+import { useUnusedTags } from "../hooks/useUnusedTags";
 
 type Props = {
   onClose: () => void;
@@ -18,12 +19,7 @@ export default function DeleteUnusedTagsModal({
   onClose,
   onDeleted,
 }: Readonly<Props>) {
-  const unused = useQuery({
-    queryKey: ["tags", "unused"],
-    queryFn: tagApi.queries.getUnused,
-    // La liste change dès qu'un tag est rattaché : toujours relue à l'ouverture.
-    gcTime: 0,
-  });
+  const unused = useUnusedTags();
   const deletion = useMutation({
     mutationFn: tagApi.mutations.deleteUnused,
     onSuccess: (count) => {

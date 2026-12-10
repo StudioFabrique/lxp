@@ -160,24 +160,29 @@ const NotSelectedContacts = (props: NotSelectedContactsProps) => {
           </div>
         </>
       ) : (
-        <EmptyStatePlaceholder
-          compact
-          withBorder={false}
-          icon={Contact2}
-          title="Aucun contact à ajouter"
-          description={
-            canCreateTeacher
-              ? "Créez un contact pour compléter l'équipe pédagogique du parcours."
-              : "Tous les contacts disponibles sont déjà dans l'équipe pédagogique."
-          }
-        >
-          {canCreateTeacher ? (
-            <Link className="btn btn-primary" to={createContactUrl!}>
-              <PlusCircle className="size-5" aria-hidden="true" />
-              Créer un contact
-            </Link>
-          ) : null}
-        </EmptyStatePlaceholder>
+        // Centré sur toute la hauteur du panneau ; l'enveloppe interne garde la taille du contenu.
+        <div className="flex h-full flex-col justify-center">
+          <div>
+            <EmptyStatePlaceholder
+              compact
+              withBorder={false}
+              icon={Contact2}
+              title="Aucun contact à ajouter"
+              description={
+                canCreateTeacher
+                  ? "Créez un contact pour compléter l'équipe pédagogique du parcours."
+                  : "Tous les contacts disponibles sont déjà dans l'équipe pédagogique."
+              }
+            >
+              {canCreateTeacher ? (
+                <Link className="btn btn-primary" to={createContactUrl!}>
+                  <PlusCircle className="size-5" aria-hidden="true" />
+                  Créer un contact
+                </Link>
+              ) : null}
+            </EmptyStatePlaceholder>
+          </div>
+        </div>
       )}
     </>
   );

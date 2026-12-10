@@ -1,34 +1,60 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { feedbacksApi } from "../api/feedbacks.api";
-import FeedbacksList from "../components/FeedbacksList";
-import PendingFeedbacks from "../components/PendingFeedbacks";
-import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
-import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
 import { MessageSquare } from "lucide-react";
 
+import Header from "../../../components/headers/Header";
+import PageWrapper from "../../../components/wrappers/PageWrapper";
+import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
+import { feedbacksApi } from "../api/feedbacks.api";
+import FeedbacksList from "../components/FeedbacksList";
+import FeedbackStatusFilter, {
+  type FeedbackStatus,
+} from "../components/FeedbackStatusFilter";
+import PendingFeedbacks from "../components/PendingFeedbacks";
+import { usePendingFeedbacks } from "../hooks/usePendingFeedbacks";
+
 const FeedbacksHome = () => {
-  const { data: feedbacks = [], isPending, isError } = useQuery({
+  const [status, setStatus] = useState<FeedbackStatus>("pending");
+  const pending = usePendingFeedbacks();
+  const reviewed = useQuery({
     queryKey: ["feedbacks", "reviewed"],
     queryFn: feedbacksApi.queries.getReviewedFeedbacks,
   });
 
   return (
-    <div className="flex flex-col gap-y-4">
-      <h1 className="text-2xl font-bold">Feedbacks des apprenants</h1>
-      <PendingFeedbacks />
-      <section className="flex w-full flex-col gap-y-2">
-        <h2 className="font-bold">Traités</h2>
-        {isPending ? (
-          <LoadingSkeleton variant="rows" label="Chargement des feedbacks" />
-        ) : isError ? (
-          <p role="alert">Impossible de charger les feedbacks.</p>
-        ) : feedbacks.length > 0 ? (
-          <FeedbacksList feedbacks={feedbacks} />
-        ) : (
-          <EmptyStatePlaceholder compact icon={MessageSquare} title="Aucun feedback traité pour le moment" />
-        )}
-      </section>
-    </div>
+    <PageWrapper as="main">
+      <Header
+        title="Feedbacks des apprenants"
+        description="Répondez aux retours de vos apprenants et retrouvez ceux déjà traités"
+        icon={MessageSquare}
+      />
+      <FeedbackStatusFilter
+        selected={status}
+        onSelect={setStatus}
+        counts={{
+          pending: pending.data?.response.length,
+          reviewed: reviewed.data?.length,
+        }}
+      />
+      {status === "pending" ? (
+        <PendingFeedbacks />
+      ) : reviewed.isError ? (
+        <ErrorStatePlaceholder
+          title="Impossible de charger les feedbacks traités"
+          description={getApiErrorMessage(
+            reviewed.error,
+            "Réessayez dans un instant.",
+          )}
+          onRetry={() => void reviewed.refetch()}
+        />
+      ) : (
+        <FeedbacksList
+          feedbacks={reviewed.data ?? []}
+          isLoading={reviewed.isPending}
+        />
+      )}
+    </PageWrapper>
   );
 };
 

@@ -25,6 +25,9 @@ export default function GroupTeachers({
   isError = false,
   onRetry,
 }: Readonly<Props>) {
+  // Sans formateur à montrer, la section n'apporte rien.
+  if (!isLoading && !isError && !teachers?.length) return null;
+
   return (
     <BoxWrapper className="h-auto">
       <div className="flex flex-wrap items-start justify-between gap-3" data-chatbot-target="group-teachers">
@@ -56,22 +59,14 @@ export default function GroupTeachers({
           onRetry={onRetry}
           compact
         />
-      ) : teachers?.length ? (
+      ) : (
         <ul className="flex flex-wrap gap-2">
-          {teachers.map((teacher) => (
+          {teachers?.map((teacher) => (
             <li key={teacher._id} className="rounded-lg border border-base-300 bg-base-100 px-3 py-2 text-sm font-semibold">
               {toTitleCase(`${teacher.firstname} ${teacher.lastname}`)}
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="text-sm text-base-content/65">
-          {isCreating
-            ? parcoursId
-              ? "Aucun formateur associé à ce parcours."
-              : "Sélectionnez un parcours pour afficher les formateurs associés."
-            : "Aucun formateur lié à ce groupe."}
-        </p>
       )}
     </BoxWrapper>
   );

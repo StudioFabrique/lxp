@@ -71,8 +71,8 @@ const GroupFormDetails = () => {
           </label>
         </div>
 
-        <div>
-          <label className="flex w-full flex-col gap-2">
+        <div className="flex items-end gap-2">
+          <label className="flex min-w-0 flex-1 flex-col gap-2">
             <span className="text-sm font-semibold">Parcours<ModifiedIndicator name="parcoursId" format={(id) => id === 0 ? "Aucun" : parcoursList.find((item) => item.id === id)?.title} /></span>
             <select
               className="select select-sm select-bordered w-full"
@@ -104,26 +104,19 @@ const GroupFormDetails = () => {
               </span>
             )}
           </label>
-        </div>
-
-        {selectedParcours && (
-          <div className="flex items-center justify-between gap-3 border-t border-base-content/50 pt-4 px-4">
-            <div>
-              <p className="text-xs text-base-content/60">
-                Parcours sélectionné
-              </p>
-              <p className="font-semibold">{formatTitle(selectedParcours.title)}</p>
-            </div>
+          {selectedParcours && (
             <a
               href={`/admin/parcours/view/${selectedParcours.id}`}
               target="_blank"
               rel="noreferrer"
-              className="btn btn-ghost btn-square btn-sm text-sm"
+              className="btn btn-ghost btn-square btn-sm text-primary tooltip tooltip-left"
+              data-tip="Voir le parcours"
+              aria-label={`Voir le parcours ${formatTitle(selectedParcours.title)} dans un nouvel onglet`}
             >
-              <ExternalLink className="w-5 h-5" />
+              <ExternalLink className="h-5 w-5" aria-hidden="true" />
             </a>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </BoxWrapper>
   );

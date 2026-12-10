@@ -18,9 +18,8 @@ describe("formateurs liés au groupe", () => {
     expect(html).not.toContain("Créateur du groupe");
     expect(html).toContain('href="/admin/parcours/edit/42"');
   });
-  it("affiche un état vide sans lien lorsqu’aucun parcours n’est associé", () => {
+  it("n'affiche rien lorsqu'aucun formateur n'est lié", () => {
     const html = renderToStaticMarkup(<MemoryRouter><GroupTeachers group={{ ...group, parcoursId: undefined, teachers: [] }} /></MemoryRouter>);
-    expect(html).toContain("Aucun formateur lié");
-    expect(html).not.toContain("href=");
+    expect(html).toBe("");
   });
 });

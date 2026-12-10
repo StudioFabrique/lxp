@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { HelpCircle, Plus } from "lucide-react";
+import { HelpCircle, Plus, Tags as TagsIcon } from "lucide-react";
+import EmptyStatePlaceholder from "../../../../../components/UI/empty-state-placeholder";
 import Tag from "../../../../../../src/utils/interfaces/tag";
 import QuestionMarkTooltip from "../../../../../components/UI/question-mark-tooltip/question-mark-tooltip";
 import TagsList from "./tags-list";
@@ -34,6 +35,37 @@ const ParcoursTagsSelecter = (props: Props) => {
     props.onAddItems?.(allAvailableTags.inheritedTags.map((tag) => tag.id));
   };
 
+  const openTagCreation = () => document.getElementById("create-tags")?.click();
+
+  // Plus rien à ajouter : un seul état vide, centré, à la place des deux listes.
+  if (
+    allAvailableTags.inheritedTags.length === 0 &&
+    allAvailableTags.globalTags.length === 0
+  ) {
+    return (
+      <div className="flex h-full w-full flex-col justify-center sm:w-[35rem]">
+        <div>
+          <EmptyStatePlaceholder
+            compact
+            withBorder={false}
+            icon={TagsIcon}
+            title="Aucun tag à ajouter"
+            description="Tous les tags disponibles sont déjà sélectionnés."
+          >
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={openTagCreation}
+            >
+              <Plus className="size-5" aria-hidden="true" />
+              Créer de nouveaux tags
+            </button>
+          </EmptyStatePlaceholder>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full sm:w-[35rem] flex flex-col gap-y-4">
       <div className="flex gap-x-4 items-center">
@@ -67,11 +99,16 @@ const ParcoursTagsSelecter = (props: Props) => {
             onAddTag={handleAddTag}
           />
         ) : (
-          <p className="text-sm text-base-content/70">
-            {allAvailableTags.inheritedTags.length === 0
-              ? "Tous les tags hérités sont déjà sélectionnés."
-              : "Aucun tag hérité ne correspond à la recherche."}
-          </p>
+          <EmptyStatePlaceholder
+            compact
+            withBorder={false}
+            icon={TagsIcon}
+            title={
+              allAvailableTags.inheritedTags.length === 0
+                ? "Tous les tags hérités sont déjà sélectionnés"
+                : "Aucun tag hérité ne correspond à la recherche"
+            }
+          />
         )}
       </section>
 
@@ -82,18 +119,23 @@ const ParcoursTagsSelecter = (props: Props) => {
         {visibleTags.globalTags.length > 0 ? (
           <TagsList list={visibleTags.globalTags} onAddTag={handleAddTag} />
         ) : (
-          <p className="text-sm text-base-content/70">
-            {allAvailableTags.globalTags.length === 0
-              ? "Tous les tags globaux sont déjà sélectionnés."
-              : "Aucun tag global ne correspond à la recherche."}
-          </p>
+          <EmptyStatePlaceholder
+            compact
+            withBorder={false}
+            icon={TagsIcon}
+            title={
+              allAvailableTags.globalTags.length === 0
+                ? "Tous les tags globaux sont déjà sélectionnés"
+                : "Aucun tag global ne correspond à la recherche"
+            }
+          />
         )}
       </section>
 
       <div className="flex justify-end">
         <button
           className="pl-2 text-xs text-primary btn btn-sm btn-ghost underline"
-          onClick={() => document.getElementById("create-tags")?.click()}
+          onClick={openTagCreation}
           type="button"
         >
           <Plus className="w-4 h-4" />
