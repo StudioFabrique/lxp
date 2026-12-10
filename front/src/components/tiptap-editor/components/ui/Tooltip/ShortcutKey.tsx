@@ -8,8 +8,7 @@ const isMac =
     : false;
 
 export const ShortcutKey = ({ children }: { children: string }): JSX.Element => {
-  const className =
-    "inline-flex items-center justify-center w-5 h-5 p-1 text-[0.625rem] rounded font-semibold leading-none border border-base-300 text-base-content/60 border-b-2";
+  const className = "kbd kbd-xs font-semibold text-base-content/60";
 
   if (children === "Mod") {
     return <kbd className={className}>{isMac ? "⌘" : "Ctrl"}</kbd>; // ⌃
