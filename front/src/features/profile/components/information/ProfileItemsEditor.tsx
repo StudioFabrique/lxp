@@ -2,11 +2,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { hobbySchema, linkSchema } from "../../../../utils/validation/fields";
 import { useFormField } from "../../../../components/form/useFormField";
-import { Plus, X } from "lucide-react";
+import { Heart, Link2, Plus, X } from "lucide-react";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 import type Hobby from "../../../user/interfaces/hobby";
 import type { Link } from "../../../user/interfaces/link";
 import { transformLink } from "../../../user/helpers/link-transform";
 import LinkPreview from "./LinkPreview";
+import { cn } from "../../../../utils/cn";
 import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
 
 type Props = {
@@ -14,6 +16,18 @@ type Props = {
   links: Link[];
   onHobbiesChange: (items: Hobby[]) => void;
   onLinksChange: (items: Link[]) => void;
+  /** Titres et aides, à adapter quand on modifie le compte d'une autre personne. */
+  texts?: typeof ownTexts;
+  className?: string;
+  /** Compte d'une autre personne : ses éléments se retirent, sans pouvoir en ajouter. */
+  removeOnly?: boolean;
+};
+
+const ownTexts = {
+  hobbiesTitle: "Mes passions",
+  hobbiesHint: "Partagez vos centres d’intérêt.",
+  linksTitle: "Mes liens",
+  linksHint: "Ajoutez vos profils ou sites web.",
 };
 
 export default function ProfileItemsEditor({
@@ -21,6 +35,9 @@ export default function ProfileItemsEditor({
   links,
   onHobbiesChange,
   onLinksChange,
+  texts = ownTexts,
+  className,
+  removeOnly = false,
 }: Readonly<Props>) {
   const passionForm = useForm({
     resolver: zodResolver(hobbySchema),
@@ -65,47 +82,63 @@ export default function ProfileItemsEditor({
   };
 
   return (
-    <div className="mt-6 grid grid-cols-1 gap-6 border-t border-base-300 pt-6 sm:grid-cols-2">
+    <div
+      className={cn(
+        "mt-6 grid grid-cols-1 gap-6 border-t border-base-300 pt-6 sm:grid-cols-2",
+        className,
+      )}
+    >
       <section className="space-y-3" aria-labelledby="passions-title">
         <div>
           <h3 id="passions-title" className="font-bold">
-            Mes passions
+            {texts.hobbiesTitle}
             <ModifiedIndicator name="hobbies" />
           </h3>
-          <p className="text-sm text-base-content/60">
-            Partagez vos centres d’intérêt.
-          </p>
+          <p className="text-sm text-base-content/60">{texts.hobbiesHint}</p>
         </div>
-        <div className="join flex">
-          <input
-            className="input input-bordered join-item min-w-0 flex-1"
-            value={passion}
-            onChange={(event) => {
-              setPassion(event.target.value);
-              passionForm.clearErrors();
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                addPassion();
-              }
-            }}
-            placeholder="Ajouter une passion"
-            aria-label="Nouvelle passion"
-          />
-          <button
-            type="button"
-            className="btn btn-primary join-item"
-            onClick={addPassion}
-            aria-label="Ajouter la passion"
-          >
-            <Plus className="size-4" />
-          </button>
-        </div>
-        {passionError && (
-          <p role="alert" className="text-sm text-error">
-            {passionError}
-          </p>
+        {removeOnly ? (
+          hobbies.length === 0 && (
+            <EmptyStatePlaceholder
+              compact
+              withBorder={false}
+              icon={Heart}
+              title="Aucun centre d’intérêt renseigné"
+            />
+          )
+        ) : (
+          <>
+            <div className="join flex">
+              <input
+                className="input input-bordered join-item min-w-0 flex-1"
+                value={passion}
+                onChange={(event) => {
+                  setPassion(event.target.value);
+                  passionForm.clearErrors();
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    addPassion();
+                  }
+                }}
+                placeholder="Ajouter une passion"
+                aria-label="Nouvelle passion"
+              />
+              <button
+                type="button"
+                className="btn btn-primary join-item"
+                onClick={addPassion}
+                aria-label="Ajouter la passion"
+              >
+                <Plus className="size-4" />
+              </button>
+            </div>
+            {passionError && (
+              <p role="alert" className="text-sm text-error">
+                {passionError}
+              </p>
+            )}
+          </>
         )}
         <ul className="flex flex-wrap gap-2">
           {hobbies.map((item) => (
@@ -133,44 +166,55 @@ export default function ProfileItemsEditor({
       <section className="space-y-3" aria-labelledby="links-title">
         <div>
           <h3 id="links-title" className="font-bold">
-            Mes liens
+            {texts.linksTitle}
             <ModifiedIndicator name="links" />
           </h3>
-          <p className="text-sm text-base-content/60">
-            Ajoutez vos profils ou sites web.
-          </p>
+          <p className="text-sm text-base-content/60">{texts.linksHint}</p>
         </div>
-        <div className="join flex">
-          <input
-            className="input input-bordered join-item min-w-0 flex-1"
-            type="url"
-            value={url}
-            onChange={(event) => {
-              setUrl(event.target.value);
-              urlForm.clearErrors();
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                addLink();
-              }
-            }}
-            placeholder="https://exemple.fr"
-            aria-label="Nouveau lien"
-          />
-          <button
-            type="button"
-            className="btn btn-primary join-item"
-            onClick={addLink}
-            aria-label="Ajouter le lien"
-          >
-            <Plus className="size-4" />
-          </button>
-        </div>
-        {urlError && (
-          <p role="alert" className="text-sm text-error">
-            {urlError}
-          </p>
+        {removeOnly ? (
+          links.length === 0 && (
+            <EmptyStatePlaceholder
+              compact
+              withBorder={false}
+              icon={Link2}
+              title="Aucun lien renseigné"
+            />
+          )
+        ) : (
+          <>
+            <div className="join flex">
+              <input
+                className="input input-bordered join-item min-w-0 flex-1"
+                type="url"
+                value={url}
+                onChange={(event) => {
+                  setUrl(event.target.value);
+                  urlForm.clearErrors();
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    addLink();
+                  }
+                }}
+                placeholder="https://exemple.fr"
+                aria-label="Nouveau lien"
+              />
+              <button
+                type="button"
+                className="btn btn-primary join-item"
+                onClick={addLink}
+                aria-label="Ajouter le lien"
+              >
+                <Plus className="size-4" />
+              </button>
+            </div>
+            {urlError && (
+              <p role="alert" className="text-sm text-error">
+                {urlError}
+              </p>
+            )}
+          </>
         )}
         <ul className="space-y-2">
           {links.map((item) => (

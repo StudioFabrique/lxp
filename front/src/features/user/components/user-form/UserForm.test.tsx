@@ -91,6 +91,25 @@ describe("rôles du formulaire utilisateur", () => {
     expect(submit).toHaveBeenCalledWith(expect.objectContaining({ roleId: roles[0]._id }), null);
   });
 
+  it("ne propose centres d'intérêt et liens qu'aux apprenants", () => {
+    container = document.createElement("div");
+    document.body.append(container);
+    act(() => {
+      root = createRoot(container);
+      root.render(<MemoryRouter><UserForm onSubmitForm={vi.fn()} editMode /></MemoryRouter>);
+    });
+
+    act(() => form.setRoleId(roles[2]._id));
+    expect(container.textContent).toContain("Centres d’intérêt");
+    expect(container.textContent).toContain("Liens");
+    // Un tiers peut les retirer, pas en ajouter.
+    expect(container.querySelector('[aria-label="Nouvelle passion"]')).toBe(null);
+    expect(container.querySelector('[aria-label="Nouveau lien"]')).toBe(null);
+
+    act(() => form.setRoleId(roles[1]._id));
+    expect(container.textContent).not.toContain("Centres d’intérêt");
+  });
+
   it("présélectionne le rôle le moins privilégié à la création", () => {
     renderForm();
     const checked = container.querySelectorAll<HTMLInputElement>('input[type="radio"]:checked');
