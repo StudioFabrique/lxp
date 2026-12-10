@@ -125,8 +125,12 @@ const HierarchicalListCard = ({
         <ul
           className={cn(
             "list overflow-visible pb-2 rounded-box border border-base-300",
+            // Pied vide (action refusée à l'utilisateur) : la dernière ligne n'a rien à séparer.
+            "[&>li.list-row:has(+li:last-child:empty)]:after:hidden",
             {
               "h-full min-h-52": !fullWidth,
+              // Sans pied, la hauteur minimale ne laisserait qu'un vide sous la liste.
+              "has-[>li:last-child:empty]:min-h-0": !fullWidth && items.length > 0,
               "border-dashed border-primary/55 bg-base-200/40": !hasHeader,
               "bg-base-200": hasHeader && !isNested,
               "bg-base-100/60": hasHeader && isNested,
@@ -158,14 +162,13 @@ const HierarchicalListCard = ({
                 {/* Libellé et actions partagent la première ligne : titre et description prennent toute la largeur.
                     Même disposition avec ou sans image, pour un écart identique entre libellé et titre. */}
                 <div className="flex w-full min-w-0 flex-col">
-                  {actionSlot ? (
-                    <div className="flex items-center justify-between gap-3">
+                  {labelRow || actionSlot ? (
+                    // Hauteur d'un bouton, avec ou sans action : le titre tombe au même endroit sur toutes les cartes.
+                    <div className="flex min-h-8 items-center justify-between gap-3">
                       {labelRow ?? <span />}
                       {actionSlot}
                     </div>
-                  ) : (
-                    labelRow
-                  )}
+                  ) : null}
                   <div className="min-w-0">
                     <div className={cn("flex min-w-0 items-center gap-2", titleRowClassName)}>
                       {titleIcon ? <span className="flex shrink-0 items-center" aria-hidden="true">{titleIcon}</span> : null}
@@ -225,7 +228,7 @@ const HierarchicalListCard = ({
               {footer ? (
                 <li
                   className={cn(
-                    "flex flex-col items-center gap-2 py-5",
+                    "flex flex-col items-center gap-2 py-5 empty:hidden",
                     to && "relative z-10",
                     {
                       "mt-auto": items.length > 0 || footerAtBottom,
