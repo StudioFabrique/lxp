@@ -82,15 +82,16 @@ describe("formateurs lors de la création d'un groupe", () => {
         parcours ? { ...parcours, contacts: [] } : parcours,
       );
     });
-    await expectText("Aucun formateur associé à ce parcours.");
+    await act(async () => {
+      await vi.waitFor(() => expect(container.textContent).toBe(""));
+    });
     await act(async () => form.setValue("parcoursId", 0));
-    expect(container.textContent).toContain("Sélectionnez un parcours");
-    expect(container.textContent).not.toContain("Bob");
+    expect(container.textContent).toBe("");
   });
 
   it("n'appelle pas l'API sans parcours sélectionné", async () => {
     await renderForm(0);
-    expect(container.textContent).toContain("Sélectionnez un parcours");
+    expect(container.textContent).toBe("");
     expect(parcoursApi.queries.getById).not.toHaveBeenCalled();
   });
 
