@@ -760,3 +760,8 @@
     from { opacity: 0; }
     to { opacity: 1; }
 }
+
+/* Zones de texte à taille fixe dans toute l'application : hors couche, la règle prime sur les classes. */
+textarea {
+  resize: none;
+}

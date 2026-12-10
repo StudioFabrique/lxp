@@ -75,36 +75,38 @@ const FormationForm = ({
             disabled={isPending}
           />
         </span>
-        <span className="flex flex-col gap-y-2">
-          <label>RNCP<ModifiedIndicator name="code" /></label>
-          <input
-            className="input input-sm input-bordered focus:outline-none w-full"
-            type="text"
-            placeholder="Exemple : 35357"
-            value={code}
-            onChange={(e) => onCode(e.target.value)}
-            autoComplete="off"
-            disabled={isPending}
-          />
-        </span>
-        <span className="flex flex-col gap-y-2 w-full">
-          <label>Niveau *<ModifiedIndicator name="level" /></label>
-          <select
-            className="select select-bordered focus:outline-none"
-            onChange={(e) => onLevel(e.target.value)}
-            value={level}
-            disabled={isPending}
-          >
-            <option value="" disabled>
-              Sélectionnez un niveau
-            </option>
-            {LEVELS.map((opt) => (
-              <option key={opt} value={opt}>
-                Niveau {opt}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <span className="flex flex-col gap-y-2">
+            <label>RNCP<ModifiedIndicator name="code" /></label>
+            <input
+              className="input input-sm input-bordered focus:outline-none w-full"
+              type="text"
+              placeholder="Exemple : 35357"
+              value={code}
+              onChange={(e) => onCode(e.target.value)}
+              autoComplete="off"
+              disabled={isPending}
+            />
+          </span>
+          <span className="flex flex-col gap-y-2">
+            <label>Niveau *<ModifiedIndicator name="level" /></label>
+            <select
+              className="select select-sm select-bordered focus:outline-none w-full"
+              onChange={(e) => onLevel(e.target.value)}
+              value={level}
+              disabled={isPending}
+            >
+              <option value="" disabled>
+                Sélectionnez un niveau
               </option>
-            ))}
-          </select>
-        </span>
+              {LEVELS.map((opt) => (
+                <option key={opt} value={opt}>
+                  Niveau {opt}
+                </option>
+              ))}
+            </select>
+          </span>
+        </div>
       </form>
 
       <div
