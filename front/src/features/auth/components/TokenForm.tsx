@@ -1,11 +1,12 @@
 import useActivationKey from "../hooks/useActivationKey";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { activationTokenSchema } from "../auth.schema";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useId, useRef, useState } from "react";
 import { LoaderCircle, Check, Copy, MailClock } from "lucide-react";
 import { onboardingApi } from "../api/onboarding.api";
 import AuthPageWrapper from "./AuthPageWrapper";
+import DisabledReason from "../../../components/UI/disabled-reason";
 
 type Props = {
   onNext: (token: string) => void;
@@ -29,6 +30,7 @@ const TokenForm = ({ onNext, onPrevious }: Props) => {
   } = useActivationKey();
 
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors },
@@ -37,6 +39,11 @@ const TokenForm = ({ onNext, onPrevious }: Props) => {
     defaultValues: { token: "" },
     shouldFocusError: false,
   });
+
+  const token = useWatch({ control, name: "token" });
+  const missingReason = token?.trim()
+    ? undefined
+    : "Saisissez la clé d'activation";
 
   const tokenField = register("token", {
     onChange: () => setError(""),
@@ -89,7 +96,7 @@ const TokenForm = ({ onNext, onPrevious }: Props) => {
             htmlFor={tokenInputId}
             className="mb-2 block text-sm font-medium text-base-content"
           >
-            Rentrer une clé d'activation
+            Rentrer une clé d'activation *
           </label>
           <input
             id={tokenInputId}
@@ -171,20 +178,22 @@ const TokenForm = ({ onNext, onPrevious }: Props) => {
           >
             Précédent
           </button>
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="btn btn-primary rounded-lg text-base normal-case text-base-100"
-          >
-            {isLoading ? (
-              <>
-                <LoaderCircle className="size-4 animate-spin" />
-                Vérification...
-              </>
-            ) : (
-              "Valider"
-            )}
-          </button>
+          <DisabledReason reason={missingReason} position="left">
+            <button
+              type="submit"
+              disabled={isLoading || Boolean(missingReason)}
+              className="btn btn-primary rounded-lg text-base normal-case text-base-100"
+            >
+              {isLoading ? (
+                <>
+                  <LoaderCircle className="size-4 animate-spin" />
+                  Vérification...
+                </>
+              ) : (
+                "Valider"
+              )}
+            </button>
+          </DisabledReason>
         </div>
       </form>
     </AuthPageWrapper>

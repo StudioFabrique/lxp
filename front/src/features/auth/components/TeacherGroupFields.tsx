@@ -117,7 +117,7 @@ export default function TeacherGroupFields({
   return (
     <div className="flex flex-col gap-4 border-t border-secondary/15 pt-4">
       <label className="flex flex-col gap-2 text-sm font-semibold">
-        Nom du groupe
+        Nom du groupe *
         <input
           className="input input-bordered w-full"
           value={name}

@@ -10,6 +10,7 @@ import PasswordForm from "./PasswordForm";
 import PasswordUpdateSuccess from "./PasswordUpdateSuccess";
 import PasswordUpdateError from "./PasswordUpdateError";
 import AuthPageWrapper from "./AuthPageWrapper";
+import DisabledReason from "../../../components/UI/disabled-reason";
 
 type Props = {
   message: string;
@@ -39,6 +40,8 @@ const PasswordUpdateHome = ({ message, title, description }: Props) => {
     resolver: zodResolver(passwordCreationSchema),
     defaultValues: { password: "", confirmPassword: "" },
   });
+
+  const isIncomplete = !watch("password") || !watch("confirmPassword");
 
   const onSubmit = async (data: PasswordUpdateValues) => {
     setIsLoading(true);
@@ -75,17 +78,26 @@ const PasswordUpdateHome = ({ message, title, description }: Props) => {
       {error.length === 0 && !success && (
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
           <PasswordForm register={register} watch={watch} errors={errors} />
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="btn btn-primary w-full mt-2"
+          <DisabledReason
+            reason={
+              isIncomplete
+                ? "Saisissez et confirmez le mot de passe"
+                : undefined
+            }
+            className="mt-2 w-full flex-col"
           >
-            {isLoading ? (
-              <LoaderCircle className="size-4 animate-spin" />
-            ) : (
-              "Valider"
-            )}
-          </button>
+            <button
+              type="submit"
+              disabled={isLoading || isIncomplete}
+              className="btn btn-primary w-full"
+            >
+              {isLoading ? (
+                <LoaderCircle className="size-4 animate-spin" />
+              ) : (
+                "Valider"
+              )}
+            </button>
+          </DisabledReason>
         </form>
       )}
     </AuthPageWrapper>

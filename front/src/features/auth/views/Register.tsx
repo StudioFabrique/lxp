@@ -16,6 +16,7 @@ import AuthChatbotConfetti from "../components/AuthChatbotConfetti";
 import AuthPageWrapper from "../components/AuthPageWrapper";
 import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
 import OnboardingProgressPanel from "../../../components/UI/OnboardingProgressPanel";
+import DisabledReason from "../../../components/UI/disabled-reason";
 
 type RegisterValues = {
   password: string;
@@ -82,6 +83,8 @@ export default function RegisterHome() {
       active = false;
     };
   }, [token]);
+
+  const isIncomplete = !watch("password") || !watch("confirmPassword");
 
   const onSubmit = async (data: RegisterValues) => {
     setIsLoading(true);
@@ -183,10 +186,11 @@ export default function RegisterHome() {
               </>
             )}
             {!success && !showError && (
-              <button
+              <DisabledReason reason={isIncomplete ? "Saisissez et confirmez le mot de passe" : undefined} className="w-full flex-col">
+<button
                 type="submit"
                 form="account-activation-form"
-                disabled={isLoading}
+                disabled={isLoading || isIncomplete}
                 className="btn btn-primary w-full"
               >
                 {isLoading ? (
@@ -195,6 +199,7 @@ export default function RegisterHome() {
                   "Valider"
                 )}
               </button>
+</DisabledReason>
             )}
           </div>
         )

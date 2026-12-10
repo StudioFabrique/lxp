@@ -16,6 +16,7 @@ import {
 } from "../pending-root-activation";
 import { ThemeContext } from "../../../store/ThemeProvider";
 import { AuthHeaderActionContext } from "./AuthHeaderActionContext";
+import DisabledReason from "../../../components/UI/disabled-reason";
 
 type Props = {
   token: string;
@@ -65,6 +66,15 @@ const AdminSignInForm = ({
       confirmPassword: "",
     },
   });
+
+  const isIncomplete = [
+    watch("email"),
+    watch("firstname"),
+    watch("lastname"),
+    watch("password"),
+    watch("confirmPassword"),
+  ].some((value) => !value?.trim());
+  const missingReason = isIncomplete ? "Complétez tous les champs" : undefined;
 
   const onSubmit = async (data: AdminSignInValues) => {
     setError("");
@@ -214,9 +224,10 @@ const AdminSignInForm = ({
           <span className="text-sm text-error text-center">{error}</span>
         )}
 
-        <button
+        <DisabledReason reason={missingReason} className="mt-auto w-full flex-col">
+<button
           type="submit"
-          disabled={isLoading}
+          disabled={isLoading || isIncomplete}
           className="btn btn-primary mt-auto w-full rounded-lg text-base normal-case text-base-100"
         >
           {isLoading ? (
@@ -228,6 +239,7 @@ const AdminSignInForm = ({
             "Créer le compte root"
           )}
         </button>
+</DisabledReason>
       </form>
     </AuthPageWrapper>
   );

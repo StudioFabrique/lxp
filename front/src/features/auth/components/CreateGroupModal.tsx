@@ -5,6 +5,7 @@ import { groupApi } from "../../group/api/group.api";
 import { createGroupSchema } from "../../group/group.schema";
 import TeacherGroupFields from "./TeacherGroupFields";
 import OnboardingGroupModal from "./OnboardingGroupModal";
+import DisabledReason from "../../../components/UI/disabled-reason";
 
 export function CreateGroupModal({ onClose }: Readonly<{ onClose: () => void }>) {
   const [name, setName] = useState("");
@@ -95,13 +96,15 @@ export function CreateGroupModal({ onClose }: Readonly<{ onClose: () => void }>)
           >
             Annuler
           </button>
-          <button
+          <DisabledReason reason={name.trim() ? undefined : "Renseignez le nom du groupe"} position="left">
+<button
             type="submit"
             className="btn btn-primary"
             disabled={mutation.isPending || !name.trim()}
           >
             {mutation.isPending ? "Création…" : "Créer le groupe"}
           </button>
+</DisabledReason>
         </div>
       </form>
     </OnboardingGroupModal>

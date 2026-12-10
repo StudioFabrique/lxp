@@ -6,6 +6,7 @@ import {
 } from "../hooks/useResetPassword";
 import ResetPasswordFormEmail from "../components/ResetPasswordFormEmail";
 import AuthPageWrapper from "../components/AuthPageWrapper";
+import DisabledReason from "../../../components/UI/disabled-reason";
 
 type RecoveryNavigationState = {
   email?: string;
@@ -89,20 +90,25 @@ const ResetPasswordHome = () => {
 
         {error && <span className="text-sm text-error -mt-2.5">{error}</span>}
 
-        <button
-          type="submit"
-          disabled={isLoading || retryAfterSeconds > 0}
-          className="btn btn-primary w-full text-base-100"
+        <DisabledReason
+          reason={email.trim() ? undefined : "Saisissez votre adresse email"}
+          className="w-full flex-col"
         >
-          {isLoading ? (
-            <>
-              <LoaderCircle className="size-4 animate-spin" />
-              Envoi en cours...
-            </>
-          ) : (
-            submitLabel
-          )}
-        </button>
+          <button
+            type="submit"
+            disabled={isLoading || retryAfterSeconds > 0 || !email.trim()}
+            className="btn btn-primary w-full text-base-100"
+          >
+            {isLoading ? (
+              <>
+                <LoaderCircle className="size-4 animate-spin" />
+                Envoi en cours...
+              </>
+            ) : (
+              submitLabel
+            )}
+          </button>
+        </DisabledReason>
 
         {isActivation && (
           <button

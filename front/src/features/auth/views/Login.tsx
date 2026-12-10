@@ -9,6 +9,7 @@ import { AuthContext } from "../../../store/AuthProvider";
 import PasswordVisibilityToggle from "../components/PasswordVisibilityToggle";
 import AuthPageWrapper from "../components/AuthPageWrapper";
 import AuthOnboardingChatbot from "../components/AuthOnboardingChatbot";
+import DisabledReason from "../../../components/UI/disabled-reason";
 
 const activatedMessage =
   "Votre compte est activé ! Votre adresse mail est déjà renseignée : saisissez le mot de passe que vous venez de créer, puis cliquez sur « Se connecter ».";
@@ -31,13 +32,22 @@ const Login = () => {
   const [submittedEmail, setSubmittedEmail] = useState("");
 
   const [inputType, setInputType] = useState("password");
-  const { register, handleSubmit, setFocus } = useForm({
+  const { register, handleSubmit, setFocus, watch } = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: activatedEmail, password: "" },
   });
   useEffect(() => {
     if (activatedEmail) setFocus("password");
   }, [activatedEmail, setFocus]);
+  const email = watch("email");
+  const password = watch("password");
+  const missingReason = !email.trim()
+    ? !password
+      ? "Saisissez votre adresse mail et votre mot de passe"
+      : "Saisissez votre adresse mail"
+    : !password
+      ? "Saisissez votre mot de passe"
+      : undefined;
   const submitHandler = handleSubmit((values) => {
     setSubmittedEmail(values.email);
     login(values.email, values.password);
@@ -85,10 +95,11 @@ const Login = () => {
         {error && <span className="text-sm text-error -mt-2.5">{error}</span>}
 
         {/* Bouton de soumission */}
+        <DisabledReason reason={missingReason} className="mt-2 w-full flex-col">
         <button
           type="submit"
-          disabled={isLoading}
-          className="btn btn-primary w-full text-base-100 rounded-lg mt-2 normal-case text-base"
+          disabled={isLoading || Boolean(missingReason)}
+          className="btn btn-primary w-full text-base-100 rounded-lg normal-case text-base"
         >
           {isLoading ? (
             <>
@@ -99,6 +110,7 @@ const Login = () => {
             "Se connecter"
           )}
         </button>
+        </DisabledReason>
 
         {activationRequired && (
           <Link
