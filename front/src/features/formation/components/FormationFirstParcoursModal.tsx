@@ -1,5 +1,6 @@
 import Modal from "../../../components/UI/modal/modal";
 import { formatTitle } from "../../../utils/helpers/text-helpers";
+import ModalSubject from "../../../components/UI/modal/modal-subject";
 
 type FormationFirstParcoursModalProps = {
   formationTitle: string;
@@ -22,8 +23,9 @@ const FormationFirstParcoursModal = ({
     modalBoxStyle="max-w-2xl"
   >
     <p className="py-5">
-      La formation « {formatTitle(formationTitle)} » a été créée. Souhaitez-vous
-      créer dès maintenant son premier parcours ?
+      La formation «&nbsp;
+      <ModalSubject>{formatTitle(formationTitle)}</ModalSubject>&nbsp;» a été
+      créée. Souhaitez-vous créer dès maintenant son premier parcours ?
     </p>
   </Modal>
 );

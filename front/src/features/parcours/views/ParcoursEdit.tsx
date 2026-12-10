@@ -291,6 +291,7 @@ const EditParcours = () => {
             </ParcoursStepContent>
             {isPublishModalOpen ? (
               <PublishParcoursModal
+                parcoursTitle={infos?.title}
                 isSubmitting={isPublishing}
                 hasNoVisibleCourse={!hasVisibleCourse(modules)}
                 onConfirm={() => void handlePublishParcours()}

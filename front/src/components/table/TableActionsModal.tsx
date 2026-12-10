@@ -1,11 +1,11 @@
-import { PropsWithChildren, useEffect } from "react";
+import { PropsWithChildren, useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronRight, TriangleAlert } from "lucide-react";
 import ModalDetailList from "../UI/modal/modal-detail-list";
 
 type TableActionsModalProps = {
   title?: string;
-  description?: string;
+  description?: ReactNode;
   descList?: string[];
   error?: string;
   alertMessageBottom?: string;
@@ -40,7 +40,7 @@ const TableActionsModal = ({
     ...(descList ?? []).map((item) => ({
       icon: ChevronRight,
       label: item,
-      labelClassName: "capitalize",
+      labelClassName: "capitalize font-bold text-primary",
     })),
     ...(alertMessageBottom
       ? [{ icon: TriangleAlert, label: alertMessageBottom }]

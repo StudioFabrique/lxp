@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { Change } from "./describe-changes";
+import ModalSubject from "../modal/modal-subject";
 
 type Props = {
   changes: Change[];
@@ -40,7 +41,7 @@ export default function ChangesConfirmationModal({
         <ul className="max-h-[50vh] divide-y divide-base-300 overflow-y-auto rounded-lg border border-base-300 bg-base-200 px-4 text-sm">
           {changes.map(({ label, before, after }, index) => (
             <li key={`${label}-${index}`} className="flex flex-col gap-1 py-3">
-              <span className="font-semibold">{label}</span>
+              <ModalSubject>{label}</ModalSubject>
               {before !== undefined && after !== undefined ? (
                 <span className="flex flex-wrap items-center gap-2 break-words">
                   <span className="min-w-0 text-base-content/60 line-through">

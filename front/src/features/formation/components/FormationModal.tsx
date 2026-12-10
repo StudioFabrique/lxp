@@ -1,7 +1,7 @@
 import { formatTitle } from "../../../utils/helpers/text-helpers";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { LoaderCircle, Upload, GraduationCap, Rocket, Tag } from "lucide-react";
+import { LoaderCircle, Upload } from "lucide-react";
 import { useNavigate } from "react-router";
 import toast from "react-hot-toast";
 import type { AxiosError } from "axios";
@@ -15,17 +15,9 @@ import ParcoursImportModal from "../../parcours/components/import/ParcoursImport
 import ParcoursCreationModal from "../../parcours/components/create/ParcoursCreationModal";
 import FormationFirstParcoursModal from "./FormationFirstParcoursModal";
 import { formatNumber } from "../../../utils/helpers/format-number";
-import ModalDetailList from "../../../components/UI/modal/modal-detail-list";
 import ModifiedFieldsProvider from "../../../components/form/ModifiedFieldsProvider";
-
-const formationDeletionDetails = [
-  { icon: GraduationCap, label: "La fiche de la formation sera supprimée" },
-  { icon: Tag, label: "Les tags qui lui sont associés sont conservés" },
-  {
-    icon: Rocket,
-    label: "La suppression est refusée si des parcours y sont rattachés",
-  },
-];
+import ModalSubject from "../../../components/UI/modal/modal-subject";
+import DeletionImpactList from "../../../components/UI/modal/DeletionImpactList";
 
 type FormationModalProps = {
   formationId?: number | null;
@@ -187,10 +179,11 @@ const FormationModal = ({ formationId, onClose }: FormationModalProps) => {
         onRightClick={confirmDelete}
       >
         <p className="py-4">
-          La suppression de la formation « {formatTitle(formationToEdit.title)}{" "}
-          » est définitive.
+          La suppression de la formation «&nbsp;
+          <ModalSubject>{formatTitle(formationToEdit.title)}</ModalSubject>
+          &nbsp;» est définitive.
         </p>
-        <ModalDetailList items={formationDeletionDetails} />
+        <DeletionImpactList type="formation" id={formationToEdit.id} />
       </Modal>
     );
   }

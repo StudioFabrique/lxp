@@ -1,9 +1,11 @@
 import Modal from "../../../../../components/UI/modal/modal";
 import { BookOpen, TriangleAlert, Users } from "lucide-react";
 import ModalDetailList from "../../../../../components/UI/modal/modal-detail-list";
+import ModalSubject from "../../../../../components/UI/modal/modal-subject";
 
 type Props = {
   isSubmitting: boolean;
+  parcoursTitle?: string;
   /** Aucun cours publié et visible : les apprenants verront un parcours sans contenu. */
   hasNoVisibleCourse?: boolean;
   onConfirm: () => void;
@@ -12,6 +14,7 @@ type Props = {
 
 const PublishParcoursModal = ({
   isSubmitting,
+  parcoursTitle,
   hasNoVisibleCourse = false,
   onConfirm,
   onCancel,
@@ -25,7 +28,17 @@ const PublishParcoursModal = ({
     onRightClick={onConfirm}
     isSubmitting={isSubmitting}
   >
-    <p className="py-4">Souhaitez-vous publier ce parcours ?</p>
+    <p className="py-4">
+      Souhaitez-vous publier{" "}
+      {parcoursTitle ? (
+        <>
+          le parcours «&nbsp;<ModalSubject>{parcoursTitle}</ModalSubject>&nbsp;»
+        </>
+      ) : (
+        "ce parcours"
+      )}{" "}
+      ?
+    </p>
     <ModalDetailList
       items={[
         {

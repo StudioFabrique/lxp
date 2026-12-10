@@ -21,8 +21,6 @@ import EditIcon from "../../../../../../src/components/UI/svg/edit-icon";
 import { courseApi } from "../../../api/course.api";
 import Modal from "../../../../../components/UI/modal/modal";
 import { getApiErrorMessage } from "../../../../../utils/helpers/api-error-message";
-import ModalDetailList from "../../../../../components/UI/modal/modal-detail-list";
-import { lessonDeletionDetails } from "../../../../../components/UI/modal/deletion-details";
 import ModifiedFieldsProvider from "../../../../../components/form/ModifiedFieldsProvider";
 import { useHasFormChanges } from "../../../../../components/form/useHasFormChanges";
 import DisabledReason from "../../../../../components/UI/disabled-reason";
@@ -32,6 +30,8 @@ import {
 } from "../../../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../../components/UI/changes-confirmation/describe-changes";
+import ModalSubject from "../../../../../components/UI/modal/modal-subject";
+import DeletionImpactList from "../../../../../components/UI/modal/DeletionImpactList";
 
 interface LinearScenarioLessonsProps {
   lessons: Lesson[];
@@ -241,9 +241,13 @@ const LinearScenarioLessons = (props: LinearScenarioLessonsProps) => {
           rightLabel="Confirmer"
         >
           <p className="py-4">
-            Le contenu sera définitivement supprimé, ainsi que :
+            Le contenu{" "}
+            <ModalSubject>
+              {props.lessons.find((item) => item.id === lessonToDelete)?.title}
+            </ModalSubject>{" "}
+            sera définitivement supprimé, ainsi que :
           </p>
-          <ModalDetailList items={lessonDeletionDetails} />
+          <DeletionImpactList type="lesson" id={lessonToDelete} />
         </Modal>
       ) : null}
     </>

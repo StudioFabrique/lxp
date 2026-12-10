@@ -17,7 +17,8 @@ export default function ModalDetailList({ items, className }: Readonly<Props>) {
   return (
     <ul
       className={cn(
-        "divide-y divide-base-300 rounded-lg border border-base-300 bg-base-200 px-4 text-sm text-base-content",
+        // Une longue liste défile dans le panneau : le titre et les boutons restent visibles.
+        "max-h-[45dvh] shrink-0 overflow-y-auto divide-y divide-base-300 rounded-lg border border-base-300 bg-base-200 px-4 text-sm text-base-content",
         className,
       )}
     >

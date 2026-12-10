@@ -280,6 +280,7 @@ const ParcoursView = () => {
       )}
       {publication.isModalOpen ? (
         <PublishParcoursModal
+          parcoursTitle={parcoursInfos?.title}
           isSubmitting={publication.isPublishing}
           hasNoVisibleCourse={publication.hasNoVisibleCourse}
           onConfirm={publication.confirm}

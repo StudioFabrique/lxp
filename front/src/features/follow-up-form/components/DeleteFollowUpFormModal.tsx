@@ -5,13 +5,9 @@ import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 import { formatTitle } from "../../../utils/helpers/text-helpers";
 import { followUpFormApi, followUpFormKeys } from "../api/follow-up-form.api";
 import type { FollowUpForm } from "../follow-up-form.types";
-import { CircleQuestionMark, MessageSquare } from "lucide-react";
-import ModalDetailList from "../../../components/UI/modal/modal-detail-list";
+import ModalSubject from "../../../components/UI/modal/modal-subject";
+import DeletionImpactList from "../../../components/UI/modal/DeletionImpactList";
 
-const followUpFormDeletionDetails = [
-  { icon: CircleQuestionMark, label: "Ses questions" },
-  { icon: MessageSquare, label: "Les réponses reçues" },
-];
 
 type Props = {
   form: FollowUpForm;
@@ -41,10 +37,10 @@ const DeleteFollowUpFormModal = ({ form, onClose }: Props) => {
       onRightClick={() => deletion.mutate()}
     >
       <p className="py-4">
-        Le formulaire de suivi du parcours « {formatTitle(form.parcours.title)} » sera
+        Le formulaire de suivi du parcours «&nbsp;<ModalSubject>{formatTitle(form.parcours.title)}</ModalSubject>&nbsp;» sera
         définitivement supprimé, ainsi que :
       </p>
-      <ModalDetailList items={followUpFormDeletionDetails} />
+      <DeletionImpactList type="follow-up-form" id={form.id} />
     </Modal>
   );
 };

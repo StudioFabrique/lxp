@@ -25,6 +25,7 @@ import { formatNumber } from "../../../utils/helpers/format-number";
 import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 import ModifiedFieldsProvider from "../../../components/form/ModifiedFieldsProvider";
 import { NO_CHANGES_REASON } from "../../../components/form/save-block-reasons";
+import ModalSubject from "../../../components/UI/modal/modal-subject";
 
 export default function ResourceAdd({
   readOnly = false,
@@ -271,7 +272,7 @@ rightDisabledReason={NO_CHANGES_REASON}
           onLeftClick={() => state.setActivityToDelete(null)}
           onRightClick={state.handleDeleteActivity}
         >
-          L'activité « {formatTitle(state.activityToDelete.title)} » et ses fichiers seront
+          L'activité «&nbsp;<ModalSubject>{formatTitle(state.activityToDelete.title)}</ModalSubject>&nbsp;» et ses fichiers seront
           supprimés définitivement.
         </Modal>
       )}

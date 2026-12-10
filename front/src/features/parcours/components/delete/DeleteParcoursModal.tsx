@@ -1,30 +1,14 @@
 import { useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  ChartNoAxesCombined,
-  Check,
-  Copy,
-  ClipboardList,
-  Layers3,
-  Users,
-} from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import toast from "react-hot-toast";
 
 import Modal from "../../../../components/UI/modal/modal";
-import ModalDetailList from "../../../../components/UI/modal/modal-detail-list";
 import { getApiErrorMessage } from "../../../../utils/helpers/api-error-message";
 import { formatTitle } from "../../../../utils/helpers/text-helpers";
 import { parcoursApi } from "../../api/parcours.api";
-
-const parcoursDeletionDetails = [
-  { icon: Layers3, label: "Les modules, cours, leçons et activités" },
-  { icon: ChartNoAxesCombined, label: "La progression des apprenants" },
-  { icon: ClipboardList, label: "Le formulaire de suivi et ses réponses" },
-  {
-    icon: Users,
-    label: "Le rattachement des groupes et des formateurs, qui sont conservés",
-  },
-];
+import ModalSubject from "../../../../components/UI/modal/modal-subject";
+import DeletionImpactList from "../../../../components/UI/modal/DeletionImpactList";
 
 type Props = {
   parcours: { id: number; title: string };
@@ -85,11 +69,12 @@ export default function DeleteParcoursModal({
     >
       <div className="flex flex-col gap-4 py-5">
         <p>Les éléments suivants seront définitivement supprimés :</p>
-        <ModalDetailList items={parcoursDeletionDetails} />
+        <DeletionImpactList type="parcours" id={parcours.id} />
         <div className="flex flex-col gap-2">
           {/* Le bouton reste hors du `label`, qui désignerait sinon le bouton au lieu du champ. */}
           <p className="text-sm font-semibold">
-            <label htmlFor={inputId}>Saisissez </label>«&nbsp;{parcours.title}
+            <label htmlFor={inputId}>Saisissez </label>«&nbsp;
+            <ModalSubject>{parcours.title}</ModalSubject>
             <button
               type="button"
               className="btn btn-ghost btn-xs btn-square mx-1 align-middle"

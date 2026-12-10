@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Modal from "../../../../../components/UI/modal/modal";
 
 type Props = {
   title: string;
-  message: string;
+  message: ReactNode;
   onCancel: () => void;
   onConfirm: () => void;
 };

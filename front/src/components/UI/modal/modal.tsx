@@ -6,6 +6,7 @@ import { formatTitle } from "../../../utils/helpers/text-helpers";
 import { useModalAutoFocus } from "../../../hooks/useModalAutoFocus";
 import { usePendingAction } from "../../../hooks/usePendingAction";
 import DisabledReason from "../disabled-reason";
+import { highlightQuoted } from "./highlight-quoted";
 
 type ModalProps = {
   title?: string;
@@ -80,7 +81,7 @@ const Modal = (props: PropsWithChildren<ModalProps>) => {
         >
           {props.title && (
             <h3 className={cn("font-bold text-lg", props.headerActions && "mr-auto")}>
-              {formatTitle(props.title)}
+              {highlightQuoted(formatTitle(props.title))}
             </h3>
           )}
           {props.titleTooltip && (

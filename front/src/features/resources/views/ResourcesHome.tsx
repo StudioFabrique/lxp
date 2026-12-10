@@ -4,12 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import ResourcesHeader from "../components/list/ResourcesHeader";
 import CreateResourceModal from "../components/add/CreateResourceModal";
-import {
-  FolderOpen,
-  PlusCircle,
-  FileText,
-  Paperclip,
-} from "lucide-react";
+import { FolderOpen, PlusCircle } from "lucide-react";
 import PermissionGuard from "../../../components/guards/PermissionGuard";
 import ResourcesListCard from "../components/list/ResourcesListCard";
 import PageWrapper from "../../../components/wrappers/PageWrapper";
@@ -28,7 +23,8 @@ import { Activity } from "../../../utils/interfaces/activity";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 import { formatNumber } from "../../../utils/helpers/format-number";
 import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
-import ModalDetailList from "../../../components/UI/modal/modal-detail-list";
+import ModalSubject from "../../../components/UI/modal/modal-subject";
+import DeletionImpactList from "../../../components/UI/modal/DeletionImpactList";
 
 export type ResourceListItem = {
   id: number;
@@ -40,10 +36,6 @@ export type ResourceListItem = {
   activities?: Pick<Activity, "id" | "title" | "type" | "order">[];
 };
 
-const resourceDeletionDetails = [
-  { icon: FileText, label: "Toutes ses activités" },
-  { icon: Paperclip, label: "Les fichiers de ces activités" },
-];
 
 export default function ResourcesHome() {
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -183,10 +175,10 @@ export default function ResourcesHome() {
           onRightClick={handleDeleteResource}
         >
           <p className="py-4">
-            La ressource « {formatTitle(resourceToDelete.title)} » sera
+            La ressource «&nbsp;<ModalSubject>{formatTitle(resourceToDelete.title)}</ModalSubject>&nbsp;» sera
             définitivement supprimée, ainsi que :
           </p>
-          <ModalDetailList items={resourceDeletionDetails} />
+          <DeletionImpactList type="resource" id={resourceToDelete.id} />
         </Modal>
       )}
     </PageWrapper>
