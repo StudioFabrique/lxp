@@ -1,13 +1,11 @@
 import { type Response } from "express";
 import fs from "node:fs";
 import createManyGraduations from "../../models/graduation/create-many-graduations.ts";
-import createManyLinks from "../../models/links/create-many-links.ts";
 import createUser from "../../models/user/create-user.ts";
 import { badQuery } from "../../utils/constantes.ts";
 import type { IGraduation } from "../../utils/interfaces/db/graduation.ts";
 import type { IHobby } from "../../utils/interfaces/db/hobby.ts";
 import type { ILink } from "../../utils/interfaces/db/link.ts";
-import createManyHobbies from "../../models/user/hobby/create-many-hobbies.ts";
 import type CustomRequest from "../../utils/interfaces/express/custom-request.ts";
 
 export default async function httpCreateUser(
@@ -42,16 +40,6 @@ export default async function httpCreateUser(
       userResponse!.createdUser._id.toString(),
       graduationsDataRequest,
     ); // insert graduations in mongodb with user ref _id
-
-    await createManyLinks(
-      userResponse!.createdUser._id.toString(),
-      linksDataRequest,
-    ); // insert links in mongodb with user ref _id
-
-    await createManyHobbies(
-      userResponse!.createdUser._id.toString(),
-      hobbiesDataRequest,
-    ); // insert hobbies in mongodb with user ref _id
 
     if (uploadedFile) {
       await fs.promises.unlink(uploadedFile.path);
