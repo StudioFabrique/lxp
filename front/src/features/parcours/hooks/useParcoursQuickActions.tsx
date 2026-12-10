@@ -10,6 +10,8 @@ import { useFollowUpFormShortcut } from "../../follow-up-form/useFollowUpFormSho
 import ParcoursCreationModal from "../components/create/ParcoursCreationModal";
 import DeleteParcoursModal from "../components/delete/DeleteParcoursModal";
 import ParcoursExportWarningModal from "../components/export/ParcoursExportWarningModal";
+import PublishParcoursModal from "../components/edit/preview/PublishParcoursModal";
+import { usePublishParcours } from "./usePublishParcours";
 import { useExportParcours } from "./useExportParcours";
 
 type Options = {
@@ -34,7 +36,9 @@ export function useParcoursQuickActions({
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
   const isAdmin = hasRoleRank(user, [0, 1]);
-  const followUpForm = useFollowUpFormShortcut(parcoursId);
+  // Même publication que le bouton « Publier » : contrôles, confirmation, puis envoi.
+  const publication = usePublishParcours(isAdmin);
+  const followUpForm = useFollowUpFormShortcut(parcoursId, publication.request);
   const parcoursExport = useExportParcours();
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -91,6 +95,15 @@ export function useParcoursQuickActions({
         <FollowUpFormMissingModal
           onCancel={followUpForm.close}
           onConfirm={followUpForm.create}
+        />
+      ) : null}
+      {publication.isModalOpen ? (
+        <PublishParcoursModal
+          parcoursTitle={title}
+          isSubmitting={publication.isPublishing}
+          hasNoVisibleCourse={publication.hasNoVisibleCourse}
+          onConfirm={publication.confirm}
+          onCancel={publication.cancel}
         />
       ) : null}
       {isDeleteModalOpen ? (

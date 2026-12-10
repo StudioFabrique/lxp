@@ -4,18 +4,10 @@ import { describe, expect, it } from "vitest";
 import ParcoursDraftNotice from "./parcours-draft-notice";
 
 describe("ParcoursDraftNotice", () => {
-  it("signale l'état non publié et propose la publication", () => {
-    const html = renderToStaticMarkup(
-      <ParcoursDraftNotice onPublish={() => {}} isPending={false} />,
-    );
+  it("signale l'état non publié, la publication restant dans les actions rapides", () => {
+    const html = renderToStaticMarkup(<ParcoursDraftNotice />);
 
     expect(html).toContain("Non publié");
-    expect(html).toContain("<button");
-  });
-
-  it("n'offre pas la publication sans le droit de publier", () => {
-    const html = renderToStaticMarkup(<ParcoursDraftNotice isPending={false} />);
-
     expect(html).not.toContain("<button");
   });
 });

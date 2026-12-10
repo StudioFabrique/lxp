@@ -23,6 +23,7 @@ import {
   GraduationCap,
   Play,
   RocketIcon,
+  Send,
 } from "lucide-react";
 import { useParcoursFollowUp } from "../../follow-up-form/useParcoursFollowUp";
 import useParcoursView from "../hooks/useParcoursView";
@@ -91,6 +92,8 @@ const ParcoursView = () => {
     .filter((section) => section !== false)
     .slice(0, 2);
   const [arePairedSectionsOpen, setArePairedSectionsOpen] = useState(false);
+  // Compétences et objectifs partagent une ligne : ils s'ouvrent ensemble.
+  const [areGoalSectionsOpen, setAreGoalSectionsOpen] = useState(false);
   const getPairedProps = (section: "description" | "tags" | "contacts") =>
     pairedSections.length === 2 && pairedSections.includes(section)
       ? { open: arePairedSectionsOpen, onOpenChange: setArePairedSectionsOpen }
@@ -162,6 +165,13 @@ const ParcoursView = () => {
                 icon: Edit,
                 to: `/admin/parcours/edit/${id}`,
               },
+              {
+                label: "Publier le parcours",
+                icon: Send,
+                onSelect: publication.request,
+                pending: publication.isPending,
+                hidden: !canPublish,
+              },
               ...quickActions.actions,
             ]}
           />
@@ -204,10 +214,7 @@ const ParcoursView = () => {
         <FadeWrapper>
           <div className="relative w-full">
             {isDraft ? (
-              <ParcoursDraftNotice
-                onPublish={canPublish ? publication.request : undefined}
-                isPending={publication.isPending}
-              />
+              <ParcoursDraftNotice />
             ) : null}
             <ImageHeader
               imageUrl={image ?? "/images/parcours-default.webp"}
@@ -263,8 +270,14 @@ const ParcoursView = () => {
               ) : null}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Competences />
-              <Objectifs />
+              <Competences
+                open={areGoalSectionsOpen}
+                onOpenChange={setAreGoalSectionsOpen}
+              />
+              <Objectifs
+                open={areGoalSectionsOpen}
+                onOpenChange={setAreGoalSectionsOpen}
+              />
             </div>
           </div>
         </FadeWrapper>

@@ -224,7 +224,7 @@ const EditParcours = () => {
             {infos?.title && formation ? (
               <div className="relative w-full">
                 {!infos.isPublished ? (
-                  <ParcoursDraftNotice isPending={false} />
+                  <ParcoursDraftNotice />
                 ) : null}
                 <ImageHeaderMutable
                   defaultImage="/images/parcours-default.webp"
