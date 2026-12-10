@@ -17,8 +17,14 @@ import httpDeleteManyTags from "../../../controllers/tag/http-delete-many-tags.t
 import { regexStringManyNumberId } from "../../../utils/constantes.ts";
 import { checkValidatorResult } from "../../../middleware/validators.ts";
 import { query } from "express-validator";
+import httpGetUnusedTags from "../../../controllers/tag/http-get-unused-tags.ts";
+import httpDeleteUnusedTags from "../../../controllers/tag/http-delete-unused-tags.ts";
 
 const tagRouter = express.Router();
+
+// Tags rattachés à aucun contenu : liste avant confirmation, puis suppression
+tagRouter.get("/unused", checkPermissions("tag"), httpGetUnusedTags);
+tagRouter.delete("/unused", checkPermissions("tag"), httpDeleteUnusedTags);
 
 tagRouter.get("/", checkPermissions("tag"), httpGetAllTags);
 

@@ -15,9 +15,19 @@ const queries = {
     const res = await apiClient.get<TagRow[]>("/tag");
     return res.data;
   },
+  getUnused: async (): Promise<{ id: number; name: string }[]> => {
+    const res = await apiClient.get<{ id: number; name: string }[]>(
+      "/tag/unused",
+    );
+    return res.data;
+  },
 };
 
 const mutations = {
+  deleteUnused: async (): Promise<number> => {
+    const res = await apiClient.delete<{ count: number }>("/tag/unused");
+    return res.data.count;
+  },
   deleteOne: async (id: number): Promise<void> => {
     await apiClient.delete(`/tag/deleteSingle/${id}`);
   },

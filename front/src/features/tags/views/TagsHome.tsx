@@ -5,13 +5,15 @@ import {
   SortingState,
   Updater,
 } from "@tanstack/react-table";
-import { LoaderCircle, PlusCircle, Tags } from "lucide-react";
+import { LoaderCircle, PlusCircle, Tags, Trash2 } from "lucide-react";
 
 import type { TagRow } from "../api/tag.api";
 import { useTagActions } from "../hooks/useTagActions";
 import { getTagColumns, TAG_COLUMN_BREAKPOINTS } from "../components/tag-table-columns";
 
 import PageHeader from "../../../components/headers/PageHeader";
+import HeaderActions from "../../../components/headers/HeaderActions";
+import DeleteUnusedTagsModal from "../components/DeleteUnusedTagsModal";
 import PermissionGuard from "../../../components/guards/PermissionGuard";
 import BoxWrapper from "../../../../src/components/wrappers/BoxWrapper";
 import MultiCriteriaSearch from "../../../components/UI/multi-criteria-search";
@@ -37,6 +39,7 @@ const TagsHome = () => {
   const [canSubmitTags, setCanSubmitTags] = useState(false);
   const idsList = Object.keys(rowSelection);
   const [idToDelete, setIdToDelete] = useState<number | null>(null);
+  const [isDeletingUnused, setIsDeletingUnused] = useState(false);
 
   const {
     data,
@@ -157,15 +160,23 @@ rightDisabledReason={editId ? NO_CHANGES_REASON : "Ajoutez au moins un tag"}
         title="Liste des tags"
         description="Créer, modifier et supprimer des tags"
       >
-        <PermissionGuard object="tag" action="write">
-          <Link
-            className="btn btn-outline btn-primary"
-            to="?openModal=true"
-          >
-            <PlusCircle className="mr-2 h-5 w-5" />
-            Créer un nouveau tag
-          </Link>
-        </PermissionGuard>
+        <HeaderActions
+          actions={[
+            {
+              label: "Créer un nouveau tag",
+              icon: PlusCircle,
+              to: "?openModal=true",
+              permission: { action: "write", object: "tag" },
+            },
+            {
+              label: "Supprimer tous les tags inutilisés",
+              icon: Trash2,
+              onSelect: () => setIsDeletingUnused(true),
+              permission: { action: "delete", object: "tag" },
+              danger: true,
+            },
+          ]}
+        />
       </PageHeader>
 
       <BoxWrapper
@@ -238,6 +249,13 @@ rightDisabledReason={editId ? NO_CHANGES_REASON : "Ajoutez au moins un tag"}
           </div>
         ) : null}
       </BoxWrapper>
+
+      {isDeletingUnused ? (
+        <DeleteUnusedTagsModal
+          onClose={() => setIsDeletingUnused(false)}
+          onDeleted={refreshAndClearSelection}
+        />
+      ) : null}
 
       <TableActionsModal
         isOpen={idToDelete !== null}
