@@ -54,7 +54,7 @@ describe("ModuleContentLayout", () => {
     const container = document.createElement("div");
     renderLayout(container);
 
-    const sidebar = container.querySelector(".hidden.md\\:block");
+    const sidebar = container.querySelector(".hidden.md\\:flex");
     expect(sidebar?.textContent).toBe("Liste des cours");
     expect(container.querySelector(".grid")?.classList.contains("grid-cols-1")).toBe(true);
   });
@@ -63,7 +63,7 @@ describe("ModuleContentLayout", () => {
     const container = document.createElement("div");
     renderLayout(container, false, true);
 
-    expect(container.querySelector(".hidden.md\\:block")).toBeNull();
+    expect(container.querySelector(".hidden.md\\:flex")).toBeNull();
     expect(container.querySelector(".grid")?.classList.contains("grid-cols-1")).toBe(false);
   });
 

@@ -191,10 +191,9 @@ const SidebarCoursesList = ({
     ) : null;
 
   return (
-    <div data-chatbot-target="module-sidebar" className="flex flex-col border border-base-300 bg-base-200 rounded-lg p-2 sm:p-3 lg:p-5 select-none shadow-sm sticky top-0 md:h-full md:max-h-[calc(100dvh-1rem)]">
-      {/* La liste défile seule ; la barre d'actions est hors de la zone qui défile, donc collée à l'écran. Les marges de 0,75 rem (compensées) laissent
-          dépasser les pastilles des cours (« Brouillon ») que la zone de défilement couperait sinon. */}
-      <div className="min-h-0 flex-1 md:-mx-3 md:-mt-3 md:overflow-y-auto md:overscroll-contain md:px-3 md:pt-3 md:[scrollbar-width:thin] md:[scrollbar-color:transparent_transparent] md:hover:[scrollbar-color:color-mix(in_srgb,var(--color-base-content)_35%,transparent)_transparent]">
+    // La colonne défile avec la page : ni hauteur plafonnée ni défilement propre. Elle s'étire au moins jusqu'au bas du contenu de droite.
+    <div data-chatbot-target="module-sidebar" className="flex flex-1 flex-col border border-base-300 bg-base-200 rounded-lg p-2 sm:p-3 lg:p-5 select-none shadow-sm">
+      <div className="flex-1">
       {/* En-tête avec le titre et l'indicateur de progression */}
       <RoleRankGuard ranks={[3]}>
         {courses.length > 0 ? (
