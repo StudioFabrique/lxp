@@ -18,6 +18,7 @@ const AdminDashboard = () => {
     welcomeMessage,
     parcours,
     modules,
+    modulesTotal,
     teachersCount,
     studentsCount,
     groupsCount,
@@ -86,7 +87,11 @@ const AdminDashboard = () => {
           showQuickActions={false}
           hasOnboarding={showOnboarding}
         />
-        <LastModules modules={modules} isLoading={isModulesLoading} />
+        <LastModules
+          modules={modules}
+          total={modulesTotal}
+          isLoading={isModulesLoading}
+        />
       </section>
     </PageWrapper>
   );

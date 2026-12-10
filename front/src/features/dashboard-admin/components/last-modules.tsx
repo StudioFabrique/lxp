@@ -19,12 +19,15 @@ import { formatNumber } from "../../../utils/helpers/format-number";
 
 type Props = {
   modules: ModuleSummary[];
+  /** Nombre de modules existants, pour annoncer ceux qui ne sont pas listés. */
+  total?: number;
   isLoading?: boolean;
 };
 
-export default function LastModules({ modules, isLoading }: Props) {
+export default function LastModules({ modules, total = 0, isLoading }: Props) {
   const { user } = useContext(AuthContext);
   const isTeacher = isTeacherUser(user);
+  const hiddenCount = total - (modules?.length ?? 0);
 
   return isLoading ? (
     <LoadingSkeleton variant="rows" label="Chargement des modules" />
@@ -114,7 +117,8 @@ export default function LastModules({ modules, isLoading }: Props) {
           className="text-sm font-semibold text-primary flex items-center gap-1 hover:underline select-none"
           to="/admin/module"
         >
-          {isTeacher ? "Voir tous mes modules" : "Voir tous les modules"}{" "}
+          {isTeacher ? "Voir tous mes modules" : "Voir tous les modules"}
+          {hiddenCount > 0 ? ` (+${formatNumber(hiddenCount)})` : null}
           <MoveUpRight className="w-4 h-4" />
         </Link>
       </div>

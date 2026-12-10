@@ -22,10 +22,12 @@ export function useAdminDashboard() {
     queryFn: dashboardAdminApi.queries.getRootParcours,
   });
 
-  const { data: modules = [], isLoading: isModulesLoading } = useQuery({
+  const { data: lastModules, isLoading: isModulesLoading } = useQuery({
     queryKey: ["dashboard", "last-modules"],
     queryFn: dashboardAdminApi.queries.getLastModules,
   });
+  const modules = lastModules?.modules ?? [];
+  const modulesTotal = lastModules?.total ?? 0;
 
   const teachersCount = useQuery({
     queryKey: ["dashboard", "onboarding", "users", "teacher"],
@@ -62,6 +64,7 @@ export function useAdminDashboard() {
     welcomeMessage: isTeacher ? teacherDescription : adminDescription,
     parcours,
     modules,
+    modulesTotal,
     isRoot,
     teachersCount: teachersCount.data,
     adminsCount: adminsCount.data,
