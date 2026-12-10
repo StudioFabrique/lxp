@@ -82,6 +82,13 @@ describe("paramètres de l’instance", () => {
     const root = createRoot(container);
     try {
       await act(async () => { root.render(<Wrapped />); });
+      // Au-delà de quatre thèmes, les suivants sont repliés.
+      expect(container.querySelector('button[aria-label="Appliquer le thème Café"]')).toBeNull();
+      await act(async () => {
+        Array.from(container.querySelectorAll("button"))
+          .filter((button) => button.textContent?.startsWith("Afficher plus de thèmes"))
+          .forEach((button) => button.click());
+      });
       await act(async () => { container.querySelector<HTMLButtonElement>('button[aria-label="Appliquer le thème Café"]')?.click(); });
       expect(localStorage.getItem("darkTheme")).toBeNull();
       await changeName(container);

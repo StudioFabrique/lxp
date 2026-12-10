@@ -66,7 +66,7 @@ export default function RoleLabelsSettings({
   return (
     <>
       <BoxWrapper className="@container h-auto w-full shrink-0 overflow-visible">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex h-full items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <span className="shrink-0 rounded-xl bg-primary/10 p-3 text-primary">
               <UserCog className="size-5" aria-hidden="true" />
@@ -85,12 +85,12 @@ export default function RoleLabelsSettings({
             {blockedReason && <span className="sr-only">{blockedReason}</span>}
             <button
               type="button"
-              className="btn btn-primary normal-case"
+              className="btn btn-primary normal-case @max-xl:btn-square"
               onClick={open}
               disabled={disabled || Boolean(blockedReason)}
             >
               <Pencil className="size-4" aria-hidden="true" />
-              Modifier les noms
+              <span className="sr-only @xl:not-sr-only">Modifier les noms</span>
             </button>
           </div>
         </div>

@@ -56,6 +56,9 @@ const emptySettings: InstanceSettings = {
 const defaultBackgroundColor = "#ffffff";
 const validBackgroundColor = /^#[0-9a-f]{6}$/i;
 
+/** Thèmes actifs montrés par famille avant « Afficher plus ». */
+const VISIBLE_THEMES_COUNT = 4;
+
 export default function InstanceGeneralSettings() {
   const { chooseTheme, availableLightThemes, availableDarkThemes } =
     useContext(ThemeContext);
@@ -92,6 +95,8 @@ export default function InstanceGeneralSettings() {
     emailForm,
     "emailTemplate",
   );
+  // Familles dont tous les thèmes actifs sont affichés.
+  const [expandedThemeModes, setExpandedThemeModes] = useState<string[]>([]);
   const [themeDrawerMode, setThemeDrawerMode] = useState<
     "light" | "dark" | null
   >(null);
@@ -398,7 +403,7 @@ export default function InstanceGeneralSettings() {
         </button>
 </DisabledReason>
       </Header>
-      <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
+      <div className="flex flex-col gap-4">
         <BoxWrapper className="h-auto gap-6 overflow-visible">
           <form
             className="flex h-full flex-col gap-6"
@@ -417,8 +422,9 @@ export default function InstanceGeneralSettings() {
 
             <fieldset
               disabled={isLoading || isSaving}
-              className="flex flex-col gap-6"
+              className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]"
             >
+              <div className="flex min-w-0 flex-col gap-6">
               <label className="flex flex-col gap-2">
                 <span className="text-sm font-bold">
                   Nom de l’organisme *
@@ -470,7 +476,9 @@ export default function InstanceGeneralSettings() {
                 )}
               </label>
 
-              <div className="w-full max-w-sm self-center">
+              </div>
+
+              <div className="w-full max-w-sm justify-self-center lg:justify-self-end">
                 <InstanceLogoControls
                   temporaryImage={logo}
                   optional
@@ -560,8 +568,11 @@ export default function InstanceGeneralSettings() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {enabledThemes.map((theme) => (
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                      {(expandedThemeModes.includes(mode)
+                        ? enabledThemes
+                        : enabledThemes.slice(0, VISIBLE_THEMES_COUNT)
+                      ).map((theme) => (
                         <div
                           key={theme}
                           data-theme={theme}
@@ -606,6 +617,26 @@ export default function InstanceGeneralSettings() {
                         Ajouter
                       </button>
                     </div>
+                    {enabledThemes.length > VISIBLE_THEMES_COUNT ? (
+                      <div className="mt-2 flex justify-center">
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-ghost text-primary transition hover:scale-105 hover:bg-primary hover:text-primary-content"
+                          aria-expanded={expandedThemeModes.includes(mode)}
+                          onClick={() =>
+                            setExpandedThemeModes((current) =>
+                              current.includes(mode)
+                                ? current.filter((item) => item !== mode)
+                                : [...current, mode],
+                            )
+                          }
+                        >
+                          {expandedThemeModes.includes(mode)
+                            ? "Afficher moins"
+                            : `Afficher plus de thèmes (${formatNumber(enabledThemes.length - VISIBLE_THEMES_COUNT)})`}
+                        </button>
+                      </div>
+                    ) : null}
                   </section>
                 );
               })}
@@ -721,32 +752,34 @@ export default function InstanceGeneralSettings() {
           </form>
         </BoxWrapper>
       </div>
-      <EmailTemplateSettings
-        blockedReason={blockedReason}
-        selectedTemplate={settings.emailTemplate}
-        draftTemplate={draftEmailTemplate}
-        instanceName={settings.name}
-        website={settings.website}
-        hasInstanceLogo={hasLogo || settings.hasLogo}
-        instanceColor={backgroundColor}
-        isOpen={isEmailTemplateModalOpen}
-        isSaving={isSaving}
-        isSendingTest={isSendingTestEmail}
-        onOpen={() => {
-          setDraftEmailTemplate(settings.emailTemplate);
-          setIsEmailTemplateModalOpen(true);
-        }}
-        onClose={() => setIsEmailTemplateModalOpen(false)}
-        onSelect={setDraftEmailTemplate}
-        onSave={() => void save("email")}
-        onSendTest={() => void sendTestEmail()}
-      />
-      <RoleLabelsSettings
-        blockedReason={blockedReason}
-        labels={resolveRoleLabels(settings.roleLabels)}
-        disabled={isLoading || isSaving}
-        onSave={(labels) => save("roles", labels)}
-      />
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+        <EmailTemplateSettings
+          blockedReason={blockedReason}
+          selectedTemplate={settings.emailTemplate}
+          draftTemplate={draftEmailTemplate}
+          instanceName={settings.name}
+          website={settings.website}
+          hasInstanceLogo={hasLogo || settings.hasLogo}
+          instanceColor={backgroundColor}
+          isOpen={isEmailTemplateModalOpen}
+          isSaving={isSaving}
+          isSendingTest={isSendingTestEmail}
+          onOpen={() => {
+            setDraftEmailTemplate(settings.emailTemplate);
+            setIsEmailTemplateModalOpen(true);
+          }}
+          onClose={() => setIsEmailTemplateModalOpen(false)}
+          onSelect={setDraftEmailTemplate}
+          onSave={() => void save("email")}
+          onSendTest={() => void sendTestEmail()}
+        />
+        <RoleLabelsSettings
+          blockedReason={blockedReason}
+          labels={resolveRoleLabels(settings.roleLabels)}
+          disabled={isLoading || isSaving}
+          onSave={(labels) => save("roles", labels)}
+        />
+      </div>
     </div>
   );
 }

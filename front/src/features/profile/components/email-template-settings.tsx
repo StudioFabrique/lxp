@@ -40,7 +40,7 @@ export default function EmailTemplateSettings(props: Props) {
   return (
     <>
       <BoxWrapper className="@container h-auto w-full shrink-0 overflow-visible">
-        <div className="flex items-start justify-between gap-4 @xl:items-center">
+        <div className="flex h-full items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <span className="shrink-0 rounded-xl bg-primary/10 p-3 text-primary">
               <LayoutTemplate className="size-5" aria-hidden="true" />
