@@ -82,7 +82,7 @@ const ParcoursPicker = ({
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-4 rounded-lg bg-base-200 p-4">
+      <section className="flex flex-col gap-4 rounded-xl border border-base-300 p-4">
         <h3 className="text-lg font-bold">Choisir une formation</h3>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {formationsList.map((formation) => (
@@ -101,7 +101,7 @@ const ParcoursPicker = ({
       </section>
 
       {formationId !== null && (
-        <section className="flex flex-col gap-4 rounded-lg bg-base-200 p-4">
+        <section className="flex flex-col gap-4 rounded-xl border border-base-300 p-4">
           <h3 className="text-lg font-bold">Choisir un parcours *</h3>
           {parcours.isPending ? (
             <LoadingSkeleton variant="cards" label="Chargement des parcours" />

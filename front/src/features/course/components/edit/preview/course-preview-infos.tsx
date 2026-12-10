@@ -1,7 +1,8 @@
 import { formatTitle } from "../../../../../utils/helpers/text-helpers";
 
 import { useCourseSelector } from "../../../store/CourseContext";
-import SubWrapper from "../../../../../../src/components/wrappers/SubBoxWrapper";
+import PreviewSection from "../../../../../components/preview/preview-section";
+import PreviewField from "../../../../../components/preview/preview-field";
 import EditIcon from "../../../../../../src/components/UI/svg/edit-icon";
 import BoxWrapper from "../../../../../../src/components/wrappers/BoxWrapper";
 import Course from "../../../../../../src/utils/interfaces/course";
@@ -29,45 +30,40 @@ const CoursePreviewInfos = (props: CoursePreviewInfosProps) => {
             <EditIcon />
           </div>
         </span>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <article className="flex flex-col gap-y-4">
-            <BoxWrapper>
-              <h2 className="text-xl font-bold">Module</h2>
-              <SubWrapper>
-                <span className="inline-block first-letter:uppercase">
-                  {formatTitle(course?.module?.title)}
-                </span>
-              </SubWrapper>
-              <h2 className="text-xl font-bold">Titre du cours</h2>
-              <SubWrapper>
-                <span className="inline-block first-letter:uppercase">
-                  {formatTitle(course?.title)}
-                </span>
-              </SubWrapper>
-              <h2 className="text-xl font-bold">Description du cours</h2>
-              <div className="text-xs max-h-[35vh] overflow-auto scrollbar scrollbar-thumb-secondary scrollbar-track-primary">
-                <SubWrapper>
-                  <div className="p-4">{course?.description}</div>
-                </SubWrapper>
-              </div>
-              <h2 className="text-xl font-bold">Classe virtuelle</h2>
-              <SubWrapper>
-                <p className="truncate w-full block">
-                  {course?.virtualClass || "Non renseigné"}
-                </p>
-              </SubWrapper>
-            </BoxWrapper>
-          </article>
-          <article className="flex flex-col gap-y-8">
-            <BoxWrapper>
-              <h2 className="text-xl font-bold">{teamLabel}</h2>
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+          <PreviewSection>
+            <dl className="flex flex-col gap-4">
+              <PreviewField
+                label="Module"
+                value={formatTitle(course?.module?.title)}
+              />
+              <PreviewField
+                label="Titre du cours"
+                value={formatTitle(course?.title)}
+              />
+              <PreviewField
+                label="Description du cours"
+                value={course?.description}
+                className="max-h-[35vh] overflow-auto"
+              />
+              <PreviewField
+                label="Classe virtuelle"
+                value={course?.virtualClass}
+              />
+            </dl>
+          </PreviewSection>
+          <div className="flex min-w-0 flex-col gap-4">
+            <PreviewSection title={teamLabel}>
               <ContactsList contactsList={course?.contacts ?? []} />
-            </BoxWrapper>
-            <BoxWrapper>
-              <h2 className="text-xl font-bold">Tags</h2>
-              <TagsList tagsList={course?.tags ?? []} />
-            </BoxWrapper>
-          </article>
+            </PreviewSection>
+            <PreviewSection title="Tags">
+              {course?.tags?.length ? (
+                <TagsList tagsList={course.tags} />
+              ) : (
+                <p className="text-sm text-base-content/60">Aucun tag</p>
+              )}
+            </PreviewSection>
+          </div>
         </div>
       </div>
     </BoxWrapper>

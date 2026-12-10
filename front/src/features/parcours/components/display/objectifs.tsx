@@ -14,7 +14,7 @@ const Objectifs = () => {
       objectives.map((objective) => (
         <div
           key={objective.id}
-          className="bg-base-200 border border-base-300 p-4 rounded-lg text-base-content shadow-sm"
+          className="rounded-xl border border-base-300 p-4 text-base-content"
         >
           <p className="first-letter:uppercase">{objective.description}</p>
         </div>

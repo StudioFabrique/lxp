@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
 import BoxWrapper from "../../../../../../src/components/wrappers/BoxWrapper";
-import SubWrapper from "../../../../../../src/components/wrappers/SubBoxWrapper";
+import PreviewSection from "../../../../../components/preview/preview-section";
+import PreviewField from "../../../../../components/preview/preview-field";
 import ContactsList from "./contacts-list.component";
 import Tag from "../../../../../../src/utils/interfaces/tag";
 import TagsList from "./tags-list.component";
@@ -43,66 +44,70 @@ const ParcoursPreviewInfos = (props: ParcoursPreviewInfosProps) => {
             </span>
           </button>
         </span>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Colonne #1 */}
-          <article className="flex flex-col gap-y-4">
-            <BoxWrapper>
-              <h2 className="text-xl font-bold">Formation</h2>
-              <SubWrapper>{formatTitle(parcours?.formation.title)}</SubWrapper>
-              <h2 className="text-xl font-bold">Titre du parcours</h2>
-              <SubWrapper>{formatTitle(parcours?.title)}</SubWrapper>
-              <h2 className="text-xl font-bold">Description du parcours</h2>
-              <div className="text-xs max-h-[35vh] overflow-auto scrollbar scrollbar-thumb-secondary scrollbar-track-primary">
-                <SubWrapper>
-                  <div className="p-4">{parcours?.description}</div>
-                </SubWrapper>
-              </div>
-              <h2 className="text-xl font-bold">Niveau du parcours</h2>
-              <SubWrapper>{parcours?.formation.level}</SubWrapper>
-              <h2 className="text-xl font-bold">Classe virtuelle</h2>
-              <SubWrapper>
-                <p>{parcours?.virtualClass || "Non renseigné"}</p>
-              </SubWrapper>
-            </BoxWrapper>
-          </article>
-          {/* Colonne #2 */}
-          <article className="flex flex-col gap-y-8">
-            <BoxWrapper>
-              <h2 className="text-xl font-bold">{teamLabel}</h2>
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+          <PreviewSection>
+            <dl className="flex flex-col gap-4">
+              <PreviewField
+                label="Formation"
+                value={formatTitle(parcours?.formation.title)}
+              />
+              <PreviewField
+                label="Titre du parcours"
+                value={formatTitle(parcours?.title)}
+              />
+              <PreviewField
+                label="Description du parcours"
+                value={parcours?.description}
+                className="max-h-[35vh] overflow-auto"
+              />
+              <PreviewField
+                label="Niveau du parcours"
+                value={parcours?.formation.level}
+              />
+              <PreviewField
+                label="Classe virtuelle"
+                value={parcours?.virtualClass}
+              />
+            </dl>
+          </PreviewSection>
+          <div className="flex min-w-0 flex-col gap-4">
+            <PreviewSection title="Dates du parcours">
+              <dl className="grid grid-cols-2 gap-4">
+                <PreviewField
+                  label="Début"
+                  value={localeDate(parcours?.startDate ?? "")}
+                />
+                <PreviewField
+                  label="Fin"
+                  value={localeDate(parcours?.endDate ?? "")}
+                />
+              </dl>
+            </PreviewSection>
+            <PreviewSection title={teamLabel}>
               <ContactsList contactsList={contacts} />
-            </BoxWrapper>
+            </PreviewSection>
             {props.isTeacher && (
-              <BoxWrapper>
-                <h2 className="text-xl font-bold">Groupes</h2>
+              <PreviewSection title="Groupes">
                 <ul className="flex flex-wrap gap-2">
                   {props.groups.map((group) => (
-                    <li className="badge badge-outline badge-primary text-xs" key={group._id}>
+                    <li
+                      className="badge badge-outline badge-primary text-xs"
+                      key={group._id}
+                    >
                       {group.name}
                     </li>
                   ))}
                 </ul>
-              </BoxWrapper>
+              </PreviewSection>
             )}
-            <BoxWrapper>
-              <h2 className="text-xl font-bold">Tags</h2>
-              <TagsList tagsList={tags} />
-            </BoxWrapper>
-            <BoxWrapper>
-              <h2 className="text-xl font-bold">Dates du parcours</h2>
-              <SubWrapper>
-                <span className="flex">
-                  <p className="w-24">Début :</p>
-                  <p>{localeDate(parcours?.startDate ?? "")}</p>
-                </span>
-              </SubWrapper>
-              <SubWrapper>
-                <span className="flex">
-                  <p className="w-24">Fin :</p>
-                  <p>{localeDate(parcours?.endDate ?? "")}</p>
-                </span>
-              </SubWrapper>
-            </BoxWrapper>
-          </article>
+            <PreviewSection title="Tags">
+              {tags.length > 0 ? (
+                <TagsList tagsList={tags} />
+              ) : (
+                <p className="text-sm text-base-content/60">Aucun tag</p>
+              )}
+            </PreviewSection>
+          </div>
         </div>
       </div>
     </BoxWrapper>

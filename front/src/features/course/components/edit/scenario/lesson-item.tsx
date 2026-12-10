@@ -19,7 +19,7 @@ const LessonItem = (props: LessonItemProps) => {
           <GripVertical />
         </div>
       </span>
-      <article className="w-full h-full flex items-center gap-x-4 p-5 rounded-lg bg-secondary/20">
+      <article className="flex h-full w-full items-center gap-x-4 rounded-xl border border-base-300 p-4">
         <div className="flex gap-x-2">
           <div className="w-8 h-8 text-primary">
             <DocumentIcon />

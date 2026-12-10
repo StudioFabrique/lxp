@@ -29,7 +29,7 @@ const PreviewLessons = (props: PreviewLessonsProps) => {
         {lessons.map((lesson) => (
           <li key={lesson.id}>
             {/* Card de leçon avec icône et titre */}
-            <div className="w-full h-full flex items-center gap-x-4 p-5 rounded-lg bg-secondary/20">
+            <div className="flex h-full w-full items-center gap-x-4 rounded-xl border border-base-300 p-4">
               <div className="w-8 h-8 text-primary">
                 <DocumentIcon />
               </div>

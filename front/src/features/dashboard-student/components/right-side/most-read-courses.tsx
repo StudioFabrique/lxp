@@ -40,7 +40,7 @@ const MostReadCourses = () => {
               <Link
                 to={`/student/parcours/module/${course.module.id}`}
                 state={{ lessonId: course.lessons?.[0]?.id }}
-                className="group flex min-w-0 items-center justify-between gap-3 rounded-xl bg-secondary/10 p-3 transition-colors hover:bg-secondary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="group flex min-w-0 items-center justify-between gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:border-primary/60 hover:bg-base-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 aria-label={`Ouvrir le cours ${formatTitle(course.title)}, module ${formatTitle(course.module.title)}`}
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-1">

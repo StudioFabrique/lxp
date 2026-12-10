@@ -45,7 +45,7 @@ export default function FollowUpResponses() {
       <>
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {stats.map((stat) => (
-            <div key={stat.label} className="rounded-box border border-base-300 bg-base-200 p-4">
+            <div key={stat.label} className="rounded-xl border border-base-300 p-4">
               <dt className="text-sm text-base-content/70">{stat.label}</dt>
               <dd className="text-2xl font-extrabold text-primary">{formatNumber(stat.value)}</dd>
             </div>

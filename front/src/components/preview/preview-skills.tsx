@@ -34,25 +34,23 @@ const PreviewSkills = (props: PreviewSkillsProps) => {
       ) : (
         <ul className="flex flex-col gap-y-2">
           {skills.map((skill) => (
-            <li className="w-full flex gap-x-2 items-center" key={skill.id}>
+            <li key={skill.id}>
               <SubBoxWrapper>
-                <div className="w-6 h-6 text-primary cursor-pointer">
-                  {skill.badge ? (
-                    <img
-                      className="w-full h-full"
-                      src={skill.badge}
-                      alt={skill.description}
-                    />
-                  ) : (
-                    <TrophyIcon />
-                  )}
+                <div className="flex items-center gap-3">
+                  <div className="size-8 shrink-0 text-primary">
+                    {skill.badge ? (
+                      <img
+                        className="size-full object-contain"
+                        src={skill.badge}
+                        alt={skill.description}
+                      />
+                    ) : (
+                      <TrophyIcon />
+                    )}
+                  </div>
+                  <p className="min-w-0 flex-1">{skill.description}</p>
                 </div>
               </SubBoxWrapper>
-              <div className="flex-1">
-                <SubBoxWrapper>
-                  <p>{skill.description}</p>
-                </SubBoxWrapper>
-              </div>
             </li>
           ))}
         </ul>
