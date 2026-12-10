@@ -119,7 +119,7 @@ export default function ModuleGrid({
                 <PermissionGuard action="update" object="module">
                   <button
                     type="button"
-                    className="btn btn-square btn-sm border-white/60 bg-base-100/90 text-base-content shadow-sm tooltip tooltip-bottom tooltip-end hover:bg-base-100"
+                    className="btn btn-square btn-sm border-0 bg-base-100/90 text-base-content shadow-sm tooltip tooltip-bottom tooltip-end transition hover:scale-110 hover:bg-primary hover:text-primary-content"
                     data-tip="Modifier les informations du module"
                     aria-label={`Modifier le module ${module.title}`}
                     onClick={() => onUpdate(module)}
@@ -130,7 +130,7 @@ export default function ModuleGrid({
                 <PermissionGuard action="delete" object="module">
                   <button
                     type="button"
-                    className="btn btn-square btn-sm border-white/60 bg-base-100/90 text-error shadow-sm tooltip tooltip-left hover:bg-base-100"
+                    className="btn btn-square btn-sm border-0 bg-base-100/90 text-error shadow-sm tooltip tooltip-left transition hover:scale-110 hover:bg-error hover:text-error-content"
                     data-tip="Supprimer le module"
                     aria-label={`Supprimer le module ${module.title}`}
                     onClick={() => onDelete(module.id)}

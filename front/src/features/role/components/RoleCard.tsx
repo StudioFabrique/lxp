@@ -81,7 +81,6 @@ export default function RoleCard({
       label="Rôle"
       title={role.label}
       titleIcon={<RoleIcon className="size-5 text-primary" />}
-      titleRowClassName="mt-2"
       labelAccessory={
         role.protection >= 1 ? (
           <span
@@ -170,6 +169,7 @@ export default function RoleCard({
         onClick: () => onOpenPermissions(role, summary.type, summary.label),
         ariaLabel: `Gérer les permissions de ${summary.label.toLowerCase()} du rôle ${role.label}`,
       }))}
+      // Les quatre familles de permissions restent visibles.
       maxItemsShown={4}
       showMore={false}
       hideLastItemDivider

@@ -104,7 +104,7 @@ const Contenu = ({ modules }: ContenuProps) => {
             {hiddenModuleCount > 0 ? (
               <button
                 type="button"
-                className="btn btn-sm btn-ghost text-primary self-center"
+                className="btn btn-sm btn-ghost text-primary self-center transition hover:scale-105 hover:bg-primary hover:text-primary-content"
                 onClick={() => setShowAllModules((current) => !current)}
                 aria-expanded={showAllModules}
               >

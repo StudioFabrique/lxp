@@ -14,6 +14,13 @@ import {
 } from "./HierarchicalListRow";
 import { formatNumber } from "../../../utils/helpers/format-number";
 
+/** Même survol que les boutons posés sur une image : remplissage et léger agrandissement. */
+const ACTION_HOVER_CLASSNAME = cn(
+  "[&_.btn-ghost]:transition [&_.btn-ghost:not(:disabled):hover]:scale-110",
+  "[&_.btn-ghost:not(:disabled):hover]:bg-primary [&_.btn-ghost:not(:disabled):hover]:text-primary-content",
+  "[&_.btn-ghost.text-error:not(:disabled):hover]:bg-error [&_.btn-ghost.text-error:not(:disabled):hover]:text-error-content",
+);
+
 type HierarchicalListCardProps = {
   label?: string;
   title?: string;
@@ -60,7 +67,7 @@ const HierarchicalListCard = ({
   headerBackgroundImage,
   headerClassName,
   items = [],
-  maxItemsShown = 4,
+  maxItemsShown = 2,
   showMore = true,
   emptyMessage = "Aucun élément associé",
   emptyState,
@@ -85,6 +92,22 @@ const HierarchicalListCard = ({
   const hasHeader = Boolean(title);
   const isNested = useContext(BoxWrapperNestingContext);
   const titleClassName = "min-w-0 first-letter:uppercase text-xl font-bold";
+  const labelRow =
+    label || labelAccessory ? (
+      <div className="flex items-center gap-2">
+        {label ? (
+          <p className={cn("select-none text-xs tracking-wide", headerBackgroundImage ? "text-white/80" : "text-base-content/80")}>
+            {label}
+          </p>
+        ) : null}
+        {labelAccessory ? (
+          <div className="flex shrink-0 items-center">{labelAccessory}</div>
+        ) : null}
+      </div>
+    ) : null;
+  const actionSlot = action ? (
+    <div className={cn("shrink-0", ACTION_HOVER_CLASSNAME, to && "relative z-10")}>{action}</div>
+  ) : null;
 
   return (
     <>
@@ -118,7 +141,7 @@ const HierarchicalListCard = ({
                   // Marges égales des deux côtés ; la flèche d'une carte cliquable tient dans le coin.
                   to && "px-5 pt-5",
                   {
-                    "flex min-h-24 items-end bg-cover bg-center text-white":
+                    "flex min-h-40 bg-cover bg-center text-white":
                       Boolean(headerBackgroundImage),
                   },
                   headerClassName,
@@ -126,29 +149,34 @@ const HierarchicalListCard = ({
                 style={
                   headerBackgroundImage
                     ? {
-                        backgroundImage: `linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.15)), url(${JSON.stringify(headerBackgroundImage)})`,
+                        // Assombrie surtout en haut, là où se trouve le texte.
+                        backgroundImage: `linear-gradient(to bottom, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.55) 65%, rgb(0 0 0 / 0.2)), url(${JSON.stringify(headerBackgroundImage)})`,
                       }
                     : undefined
                 }
               >
-                <div className="flex w-full items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      {label ? (
-                        <p className={cn("select-none text-xs tracking-wide", headerBackgroundImage ? "text-white/80" : "text-base-content/80")}>
-                          {label}
-                        </p>
-                      ) : null}
-                      {labelAccessory ? (
-                        <div className="flex shrink-0 items-center">
-                          {labelAccessory}
-                        </div>
-                      ) : null}
+                {/* Libellé et actions partagent la première ligne : titre et description prennent toute la largeur.
+                    Même disposition avec ou sans image, pour un écart identique entre libellé et titre. */}
+                <div className="flex w-full min-w-0 flex-col">
+                  {actionSlot ? (
+                    <div className="flex items-center justify-between gap-3">
+                      {labelRow ?? <span />}
+                      {actionSlot}
                     </div>
+                  ) : (
+                    labelRow
+                  )}
+                  <div className="min-w-0">
                     <div className={cn("flex min-w-0 items-center gap-2", titleRowClassName)}>
                       {titleIcon ? <span className="flex shrink-0 items-center" aria-hidden="true">{titleIcon}</span> : null}
                       {truncateTitle ? (
-                        <TruncatedText as="h4" to={to} className={titleClassName}>
+                        <TruncatedText
+                          as="h4"
+                          to={to}
+                          // Sur une image, l'en-tête est assez haut pour un titre sur plusieurs lignes.
+                          lines={headerBackgroundImage ? 3 : 1}
+                          className={titleClassName}
+                        >
                           {formatTitle(title)}
                         </TruncatedText>
                       ) : (
@@ -161,8 +189,6 @@ const HierarchicalListCard = ({
                       </div>
                     ) : null}
                   </div>
-                  {/* Mobile : les icônes d'action s'empilent en colonne à droite du titre au lieu de le serrer. */}
-                  {action ? <div className={cn("shrink-0 max-md:[&>div]:flex-col max-md:[&>div]:items-center", to && "relative z-10")}>{action}</div> : null}
                 </div>
               </li>
 
@@ -188,7 +214,7 @@ const HierarchicalListCard = ({
                 <li className="flex justify-center px-5 py-3">
                   <button
                     type="button"
-                    className="btn btn-sm btn-ghost text-primary"
+                    className="btn btn-sm btn-ghost text-primary transition hover:scale-105 hover:bg-primary hover:text-primary-content"
                     onClick={() => setShowRemainingItems(true)}
                   >
                     {moreItemsLabel(remainingItems.length)}

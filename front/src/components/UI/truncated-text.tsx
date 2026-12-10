@@ -14,10 +14,12 @@ type Props = {
   to?: LinkProps["to"];
   state?: LinkProps["state"];
   onClick?: () => void;
+  /** Nombre de lignes affichées avant de couper. */
+  lines?: 1 | 3;
 };
 
 /**
- * Texte sur une ligne qui n'affiche un tooltip (`TooltipLayer`) que s'il est réellement coupé.
+ * Texte limité en lignes qui n'affiche un tooltip (`TooltipLayer`) que s'il est réellement coupé.
  * Coupé, il reçoit le survol, y compris dans un conteneur `pointer-events-none` placé sur un lien ou un bouton :
  * il reprend alors leur destination ou leur action. Le clavier passe toujours par l'élément recouvert.
  */
@@ -27,6 +29,7 @@ const TruncatedText = ({
   to,
   state,
   onClick,
+  lines = 1,
   children,
 }: PropsWithChildren<Props>) => {
   const ref = useRef<HTMLElement | null>(null);
@@ -37,7 +40,9 @@ const TruncatedText = ({
     if (!element) return;
     const measure = () =>
       setTip(
-        element.scrollWidth > element.clientWidth
+        element.scrollWidth > element.clientWidth ||
+          // Sur une seule ligne, la hauteur ne dit rien : un débordement vertical n'est qu'un effet de police.
+          (lines > 1 && element.scrollHeight > element.clientHeight)
           ? (element.textContent ?? undefined)
           : undefined,
       );
@@ -47,7 +52,7 @@ const TruncatedText = ({
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [children]);
+  }, [children, lines]);
 
   const isTruncated = tip !== undefined;
 
@@ -57,10 +62,12 @@ const TruncatedText = ({
         ref.current = element;
       }}
       className={cn(
-        "truncate",
+        lines === 1 ? "truncate" : "line-clamp-3 wrap-break-word",
         className,
         // `block` : la classe `tooltip` de DaisyUI passerait le texte en `inline-block`, qui ne se coupe plus.
-        isTruncated && "tooltip pointer-events-auto relative z-10 block",
+        isTruncated && "tooltip pointer-events-auto relative z-10",
+        // `line-clamp` a besoin de son propre mode d'affichage.
+        isTruncated && (lines === 1 ? "block" : "[display:-webkit-box]"),
         isTruncated && (to || onClick) && "cursor-pointer",
       )}
       data-tip={tip}

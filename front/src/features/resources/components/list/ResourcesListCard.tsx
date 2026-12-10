@@ -55,7 +55,7 @@ export default function ResourcesListCard({
                       className={cn(
                         "btn btn-square btn-sm tooltip tooltip-left",
                         hasHeaderImage
-                          ? "border-white/60 bg-base-100/90 text-base-content shadow-sm hover:bg-base-100"
+                          ? "border-0 bg-base-100/90 text-base-content shadow-sm transition hover:scale-110 hover:bg-primary hover:text-primary-content"
                           : "btn-ghost",
                       )}
                       data-tip="Modifier la ressource"
@@ -72,7 +72,7 @@ export default function ResourcesListCard({
                     className={cn(
                       "btn btn-square btn-sm text-error tooltip tooltip-left",
                       hasHeaderImage
-                        ? "border-white/60 bg-base-100/90 shadow-sm hover:bg-base-100"
+                        ? "border-0 bg-base-100/90 shadow-sm transition hover:scale-110 hover:bg-error hover:text-error-content"
                         : "btn-ghost",
                     )}
                     data-tip="Supprimer la ressource"
@@ -93,7 +93,6 @@ export default function ResourcesListCard({
               }),
               to: `${path}?activityId=${activity.id}`,
             }))}
-            maxItemsShown={3}
             emptyMessage="Aucune activité associée"
             moreItemsLabel={(count) => `Afficher plus d'activités (${formatNumber(count)})`}
             overflowTitle={`Activités de ${resource.title}`}

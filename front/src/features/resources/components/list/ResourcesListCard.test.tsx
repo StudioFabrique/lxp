@@ -53,12 +53,12 @@ describe("Cartes des ressources", () => {
     expect(html).toContain(
       "activities/images/couverture%20ressource.webp",
     );
-    expect(html).toContain("min-h-24");
+    expect(html).toContain("min-h-40");
   });
   it("renforce le contraste des actions sur l'image du header", () => {
     const html = render(true);
     expect(html).toContain("bg-base-100/90");
-    expect(html).toContain("border-white/60");
+    expect(html).toContain("border-0");
   });
   it("ne propose pas la suppression sans sa permission", () => {
     expect(render(true, ["update"])).not.toContain("Supprimer la ressource");

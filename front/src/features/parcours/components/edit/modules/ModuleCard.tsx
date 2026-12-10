@@ -16,6 +16,7 @@ import RemoveModuleItemModal from "./RemoveModuleItemModal";
 import "./ModuleCard.css";
 import { useRoleLabels } from "../../../../role/hooks/useRoleLabels";
 import { AvatarSmall } from "../../../../../components/avatar/AvatarSmall";
+import ModalSubject from "../../../../../components/UI/modal/modal-subject";
 
 type ModuleCardProps = {
   module: ModuleData;
@@ -49,7 +50,7 @@ export default function ModuleCard({
   const { teamLabel } = useRoleLabels();
   const [pendingRemoval, setPendingRemoval] = useState<{
     title: string;
-    message: string;
+    message: ReactNode;
     confirm: () => void;
   } | null>(null);
   const missingRequirements = getMissingModuleRequirements(
@@ -61,7 +62,7 @@ export default function ModuleCard({
     teamLabel,
   );
   const isIncomplete = missingRequirements.length > 0;
-  const assignContactsLabel = `Affecter les membres « ${teamLabel} »`;
+  const assignContactsLabel = `Affecter des membres « ${teamLabel} »`;
   // L'accord ne vaut que pour le libellé par défaut : un libellé personnalisé est cité.
   const teamHeading =
     teamLabel === "Équipe pédagogique"
@@ -98,7 +99,6 @@ export default function ModuleCard({
         headerBackgroundImage={
           normalizeImageSource(module.thumb) ?? defaultModuleImage
         }
-        headerClassName="min-h-24"
         description={
           module.duration ? `${module.duration} heure(s)` : undefined
         }
@@ -126,7 +126,17 @@ export default function ModuleCard({
                           ? () =>
                               setPendingRemoval({
                                 title: "Retirer la compétence",
-                                message: `Voulez-vous retirer la compétence « ${skill.description} » du module « ${module.title} » ?`,
+                                message: (
+                                  <>
+                                    Voulez-vous retirer la compétence «&nbsp;
+                                    <ModalSubject>
+                                      {skill.description}
+                                    </ModalSubject>
+                                    &nbsp;» du module «&nbsp;
+                                    <ModalSubject>{module.title}</ModalSubject>
+                                    &nbsp;» ?
+                                  </>
+                                ),
                                 confirm: () => onRemoveSkill(skill.id!),
                               })
                           : undefined
@@ -199,7 +209,7 @@ export default function ModuleCard({
                 onClick={() => onAssignContacts(module)}
               >
                 <UserPlus className="size-4 shrink-0" aria-hidden="true" />
-                Affecter les membres
+                Affecter des membres
               </button>
             </PermissionGuard>
           ) : (
@@ -232,7 +242,15 @@ export default function ModuleCard({
                       ? () =>
                           setPendingRemoval({
                             title: `Retirer le membre « ${teamLabel} »`,
-                            message: `Voulez-vous retirer ${contactName} du module « ${module.title} » ?`,
+                            message: (
+                              <>
+                                Voulez-vous retirer{" "}
+                                <ModalSubject>{contactName}</ModalSubject> du
+                                module «&nbsp;
+                                <ModalSubject>{module.title}</ModalSubject>
+                                &nbsp;» ?
+                              </>
+                            ),
                             confirm: () => onRemoveContact(contact.id!),
                           })
                       : undefined

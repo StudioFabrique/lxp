@@ -5,7 +5,10 @@ import { useParcoursQuery } from "../../hooks/useParcoursQuery";
 import type Tag from "../../../../utils/interfaces/tag";
 import CollapsibleSection from "./collapsible-section";
 import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
-import { readableTextColor } from "../../../../utils/helpers/color-helpers";
+import { formatNumber } from "../../../../utils/helpers/format-number";
+
+/** Tags montrés carte repliée, avant le compte des suivants. */
+const PREVIEW_TAGS_COUNT = 9;
 
 type TagsProps = {
   open?: boolean;
@@ -21,7 +24,7 @@ const Tags = ({ open, onOpenChange }: TagsProps) => {
 
   if (tags.length === 0) return null;
 
-  const previewTags = tags.slice(0, 3);
+  const previewTags = tags.slice(0, PREVIEW_TAGS_COUNT);
   const remainingTags = tags.length - previewTags.length;
 
   return (
@@ -33,25 +36,19 @@ const Tags = ({ open, onOpenChange }: TagsProps) => {
         open={open}
         onOpenChange={onOpenChange}
         preview={
-          <span className="flex min-w-0 items-center gap-2 overflow-hidden">
+          <span className="flex min-w-0 flex-wrap items-center gap-2">
             {previewTags.map((tag) => (
-              <span
-                key={tag.id}
-                className="max-w-32 truncate rounded-md px-2 py-1 text-xs font-bold"
-                style={{ backgroundColor: tag.color, color: readableTextColor(tag.color) }}
-              >
-                #{tag.name}
-              </span>
+              <TagItem key={tag.id} tag={tag} noIcon />
             ))}
             {remainingTags > 0 ? (
-              <span className="shrink-0 text-xs opacity-60">
-                +{remainingTags}
+              <span className="shrink-0 text-sm text-base-content/60">
+                +{formatNumber(remainingTags)}
               </span>
             ) : null}
           </span>
         }
       >
-        <div className="flex gap-4 flex-wrap overflow-y-auto">
+        <div className="flex flex-wrap gap-2 overflow-y-auto">
           {tags.map((tag) => (
             <TagItem key={tag.id} tag={tag} noIcon />
           ))}

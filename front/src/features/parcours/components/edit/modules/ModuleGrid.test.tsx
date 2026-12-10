@@ -44,29 +44,34 @@ const module: ModuleData = {
 
 describe("ModuleGrid", () => {
   it("attend la réponse avant d'afficher l'état vide", () => {
-    const renderEmptyGrid = (isLoading: boolean) => renderToStaticMarkup(
-      <ModuleGrid
-        modules={[]}
-        isLoading={isLoading}
-        parcoursContacts={[]}
-        parcoursSkills={[]}
-        isAssigningContacts={false}
-        isAssigningSkills={false}
-        removingContact={null}
-        removingSkill={null}
-        emptyMessage="Aucun module trouvé"
-        onUpdate={vi.fn()}
-        onDelete={vi.fn()}
-        onAssignContacts={vi.fn()}
-        onAssignSkills={vi.fn()}
-        onRemoveContact={vi.fn()}
-        onRemoveSkill={vi.fn()}
-      />,
-    );
+    const renderEmptyGrid = (isLoading: boolean) =>
+      renderToStaticMarkup(
+        <ModuleGrid
+          modules={[]}
+          isLoading={isLoading}
+          parcoursContacts={[]}
+          parcoursSkills={[]}
+          isAssigningContacts={false}
+          isAssigningSkills={false}
+          removingContact={null}
+          removingSkill={null}
+          emptyMessage="Aucun module trouvé"
+          onUpdate={vi.fn()}
+          onDelete={vi.fn()}
+          onAssignContacts={vi.fn()}
+          onAssignSkills={vi.fn()}
+          onRemoveContact={vi.fn()}
+          onRemoveSkill={vi.fn()}
+        />,
+      );
 
     const loadingMarkup = renderEmptyGrid(true);
-    expect(loadingMarkup).toContain('aria-label="Chargement des modules associés"');
-    expect(loadingMarkup.match(/skeleton h-24 w-full rounded-none/g)).toHaveLength(3);
+    expect(loadingMarkup).toContain(
+      'aria-label="Chargement des modules associés"',
+    );
+    expect(
+      loadingMarkup.match(/skeleton h-24 w-full rounded-none/g),
+    ).toHaveLength(3);
     expect(loadingMarkup).not.toContain("Aucun module trouvé");
     expect(renderEmptyGrid(false)).toContain("Aucun module trouvé");
   });
@@ -93,14 +98,14 @@ describe("ModuleGrid", () => {
     );
 
     expect(markup).toContain("module-image");
-    expect(markup).toContain("Affecter les membres « Équipe pédagogique »");
+    expect(markup).toContain("Affecter des membres « Équipe pédagogique »");
     expect(markup).toContain("Ajouter des compétences");
     expect(markup).toContain('data-tip="Compétence avec badge"');
     expect(markup).toContain('data-tip="Compétence sans badge"');
     expect(markup).toContain("skill-badge");
     expect(markup).toContain('id="parcours-module-1"');
     expect(markup).toContain('data-highlighted="true"');
-    expect(markup).toContain("min-h-24");
+    expect(markup).toContain("min-h-40");
     expect(markup).toContain("py-2");
     // Les membres s'affichent en avatars (initiales sans photo), nom complet au survol.
     expect(markup).toContain('data-tip="Ada Lovelace"');
@@ -117,7 +122,7 @@ describe("ModuleGrid", () => {
 
     const contactPosition = markup.indexOf("Ada Lovelace");
     const contactButtonPosition = markup.indexOf(
-      "Affecter les membres « Équipe pédagogique »",
+      "Affecter des membres « Équipe pédagogique »",
     );
     const skillPosition = markup.indexOf("Compétence sans badge");
     const skillButtonPosition = markup.indexOf(
@@ -143,14 +148,17 @@ describe("ModuleGrid", () => {
 
     // L'infobulle « Incomplet » le signale toujours : seul le message de liste vide disparaît.
     expect(markup).not.toContain("Aucun membre affecté");
-    expect(
-      markup.indexOf("Affecter les membres</button>"),
-    ).toBeGreaterThan(markup.indexOf("Équipe pédagogique affectée"));
+    expect(markup.indexOf("Affecter des membres</button>")).toBeGreaterThan(
+      markup.indexOf("Équipe pédagogique affectée"),
+    );
   });
 
   it("propose un bouton pleine largeur sous « Compétences » quand le module n'en a pas", () => {
     const markup = renderToStaticMarkup(
-      <ModuleCard module={{ ...module, skills: [] }} onAssignSkills={vi.fn()} />,
+      <ModuleCard
+        module={{ ...module, skills: [] }}
+        onAssignSkills={vi.fn()}
+      />,
     );
 
     expect(markup).not.toContain('data-tip="Ajouter des compétences"');
@@ -164,7 +172,7 @@ describe("ModuleGrid", () => {
 
     expect(markup).toContain("Ada Lovelace");
     expect(markup).toContain('data-tip="Compétence avec badge"');
-    expect(markup).not.toContain("Affecter les membres « Équipe pédagogique »");
+    expect(markup).not.toContain("Affecter des membres « Équipe pédagogique »");
     expect(markup).not.toContain("Ajouter des compétences");
     expect(markup).not.toContain("Retirer le membre « Équipe pédagogique »");
     expect(markup).not.toContain("Retirer la compétence");

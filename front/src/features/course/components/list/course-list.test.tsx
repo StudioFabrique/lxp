@@ -133,7 +133,7 @@ describe("CourseList", () => {
     );
   });
 
-  it("affiche au maximum trois leçons dans une carte", () => {
+  it("affiche au maximum deux leçons dans une carte", () => {
     const markup = renderToStaticMarkup(
       <MemoryRouter>
         <CourseList
@@ -143,9 +143,10 @@ describe("CourseList", () => {
       </MemoryRouter>,
     );
 
-    expect(markup).toContain("Troisième leçon");
+    expect(markup).toContain("Deuxième leçon");
+    expect(markup).not.toContain("Troisième leçon");
     expect(markup).not.toContain("Quatrième leçon");
-    expect(markup).toContain("Afficher plus de leçons (1)");
+    expect(markup).toContain("Afficher plus de leçons (2)");
   });
 
   it("signale un cours invisible avec une icône discrète", () => {

@@ -73,7 +73,6 @@ const FollowUpFormCard = ({ form, onDelete }: Props) => {
         to: path,
         hideLinkAction: true,
       }))}
-      maxItemsShown={3}
       emptyMessage="Aucune question"
       moreItemsLabel={(count) => `Afficher plus de questions (${formatNumber(count)})`}
       overflowTitle={`Questions de ${parcoursTitle}`}

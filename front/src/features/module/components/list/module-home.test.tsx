@@ -117,7 +117,7 @@ describe("ModuleHomeList", () => {
 
     expect(markup).toContain("Module principal");
     expect(markup).toContain("module-image");
-    expect(markup).toContain("min-h-24");
+    expect(markup).toContain("min-h-40");
     expect(markup).toContain("Premier cours");
     expect(markup).toContain("Deuxième cours");
     expect(markup).toContain("/admin/parcours/module/1");
@@ -147,7 +147,7 @@ describe("ModuleHomeList", () => {
     expect(markup).toContain("Aucun module affecté");
   });
 
-  it("affiche au maximum trois cours dans une carte", () => {
+  it("affiche au maximum deux cours dans une carte", () => {
     const markup = renderToStaticMarkup(
       <MemoryRouter>
         <ModuleHomeList
@@ -160,9 +160,10 @@ describe("ModuleHomeList", () => {
       </MemoryRouter>,
     );
 
-    expect(markup).toContain("Troisième cours");
+    expect(markup).toContain("Deuxième cours");
+    expect(markup).not.toContain("Troisième cours");
     expect(markup).not.toContain("Quatrième cours");
-    expect(markup).toContain("Afficher plus de cours (1)");
+    expect(markup).toContain("Afficher plus de cours (2)");
   });
 
   it("affiche aussi les modules du formateur dans la grille de cartes", () => {
