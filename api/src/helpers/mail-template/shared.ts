@@ -155,7 +155,9 @@ export const layout = (
     ? "&nbsp;"
     : options.logoCid
     ? `<img src="cid:${escapeHtml(options.logoCid)}" width="80" alt="${escapeHtml(name)}" style="display:block;width:80px;max-width:100%;max-height:32px;height:auto;border:0;outline:none;text-decoration:none;object-fit:contain">`
-    : `<strong>${escapeHtml(name)}</strong>`;
+    : isDefaultOrganizationName(name)
+      ? ""
+      : `<strong>${escapeHtml(formatOrganizationName(name))}</strong>`;
   const website = options.website?.trim();
   const footerVerticalAlign = website ? "top" : "middle";
   const footerLogo = options.officialAndriaLogo
@@ -190,8 +192,21 @@ export const layout = (
 </body>
 </html>`;
 };
+const DEFAULT_ORGANIZATION_NAME = "ANDRIA";
+
+/** Le nom d'organisme par défaut n'est pas répété dans le pied de mail : le logo ANDRIA y figure déjà. */
+export const isDefaultOrganizationName = (name: string): boolean =>
+  name.trim().toUpperCase() === DEFAULT_ORGANIZATION_NAME;
+
+/** Affiche un nom saisi tout en majuscules en « Camel case » ; un nom déjà en casse mixte reste tel quel. */
+export const formatOrganizationName = (name: string): string => {
+  const trimmed = name.trim();
+  if (trimmed !== trimmed.toUpperCase()) return trimmed;
+  return trimmed.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_, sep: string, letter: string) => sep + letter.toUpperCase());
+};
+
 export const organizationName = (context: MailContext) =>
-  context.organizationName?.trim() || "ANDRIA";
+  context.organizationName?.trim() || DEFAULT_ORGANIZATION_NAME;
 export const instanceBrand = (context: MailContext) => ({
   logoCid: context.logoCid,
   logoBackgroundColor: context.logoBackgroundColor,

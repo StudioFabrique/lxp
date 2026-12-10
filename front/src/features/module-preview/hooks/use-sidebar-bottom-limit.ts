@@ -2,6 +2,8 @@ import { useLayoutEffect, type RefObject } from "react";
 
 /** Marque, dans le contenu, l'élément sous lequel la colonne de gauche ne doit pas descendre. */
 export const SIDEBAR_LIMIT_ATTRIBUTE = "data-sticky-limit";
+/** Valeur de l'attribut : la colonne s'arrête exactement au bas de l'élément, sans descendre jusqu'au bas de la page. */
+export const SIDEBAR_LIMIT_STRICT = "strict";
 
 const DESKTOP_QUERY = "(min-width: 768px)";
 const MAIN_SELECTOR = "#main-scroll-container";
@@ -70,7 +72,9 @@ export function useSidebarBottomLimit(
             sidebarTop: sidebar.getBoundingClientRect().top,
             limitBottom: limitRect?.bottom ?? null,
             pageEnd,
-            cardFits: main && limitRect ? limitRect.height <= main.clientHeight : false,
+            cardFits:
+              limit?.getAttribute(SIDEBAR_LIMIT_ATTRIBUTE) !== SIDEBAR_LIMIT_STRICT &&
+              (main && limitRect ? limitRect.height <= main.clientHeight : false),
           })
         : null;
       sidebar.style.height = height === null ? "" : `${height}px`;

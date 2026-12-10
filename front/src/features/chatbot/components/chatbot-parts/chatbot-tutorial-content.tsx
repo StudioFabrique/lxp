@@ -9,7 +9,7 @@ type Props = {
   onPrevious: () => void;
   onNext: () => void;
   onStop: () => void;
-  /** Présent pour un guide automatique : « Ne plus afficher » remplace Précédent / Suivant / Terminer, la croix suffit à le fermer. */
+  /** Présent pour un guide automatique : « Ne plus afficher » est son seul bouton, sans croix ni navigation. */
   onNeverShowAgain?: () => void;
 };
 
@@ -18,10 +18,12 @@ export default function ChatbotTutorialContent({ message, index, total, onPrevio
 
   return (
     <div className="relative flex flex-col gap-3 text-sm text-base-content">
-      <button type="button" className="btn btn-ghost btn-circle absolute -right-2 -top-2 size-6 min-h-0 p-0" onClick={onStop} aria-label="Quitter le tutoriel">
-        <X className="size-3.5" />
-      </button>
-      <p className="mr-5">{message}</p>
+      {!onNeverShowAgain && (
+        <button type="button" className="btn btn-ghost btn-circle absolute -right-2 -top-2 size-6 min-h-0 p-0" onClick={onStop} aria-label="Quitter le tutoriel">
+          <X className="size-3.5" />
+        </button>
+      )}
+      <p className={cn(!onNeverShowAgain && "mr-5")}>{message}</p>
       <div className={cn("flex items-center justify-between gap-2", onNeverShowAgain && "justify-end")}>
         {onNeverShowAgain ? (
           <button type="button" className="btn btn-primary btn-xs h-5 min-h-0 rounded-full px-2 text-[0.65rem] font-normal" onClick={onNeverShowAgain}>

@@ -15,7 +15,7 @@ const defaultMessage =
 export function useStudentDashboard() {
   const { user } = useContext(AuthContext);
 
-  const { data: lastLessons } = useQuery({
+  const { data: lastLessons, isLoading: isLoadingLastLessons } = useQuery({
     queryKey: ["last-read-lessons"],
     queryFn: dashboardStudentApi.queries.getLastReadLessons,
   });
@@ -32,6 +32,7 @@ export function useStudentDashboard() {
     lastLesson: lastLessons?.[0],
     remainingLessons: lastLessons?.slice(1) ?? [],
     hasLastLessons: Boolean(lastLessons?.length),
+    isLoadingLastLessons,
     learningContext,
   };
 }
