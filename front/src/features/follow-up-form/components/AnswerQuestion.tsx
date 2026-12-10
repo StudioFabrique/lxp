@@ -32,7 +32,7 @@ const AnswerQuestion = ({ index, question }: Props) => {
       aria-describedby={error ? `${id}-error` : undefined}
     >
       <legend id={`${id}-label`} className="mb-3 text-lg font-bold">
-        {formatNumber(index + 1)}. {question.label}
+        {formatNumber(index + 1)}. {question.label} *
       </legend>
       {question.type === "free" && (
         <textarea

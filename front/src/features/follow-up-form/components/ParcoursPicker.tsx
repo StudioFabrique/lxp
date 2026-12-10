@@ -102,7 +102,7 @@ const ParcoursPicker = ({
 
       {formationId !== null && (
         <section className="flex flex-col gap-4 rounded-lg bg-base-200 p-4">
-          <h3 className="text-lg font-bold">Choisir un parcours</h3>
+          <h3 className="text-lg font-bold">Choisir un parcours *</h3>
           {parcours.isPending ? (
             <LoadingSkeleton variant="cards" label="Chargement des parcours" />
           ) : formationParcours.length === 0 ? (

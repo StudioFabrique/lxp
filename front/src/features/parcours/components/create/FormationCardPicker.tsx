@@ -76,7 +76,7 @@ const FormationCardPicker = ({ formations, selectedId, onSelect }: Props) => {
       <legend className="mb-3 font-bold">
         {showSummary
           ? "Formation choisie"
-          : "À quelle formation souhaitez-vous attacher ce parcours ?"}
+          : "À quelle formation souhaitez-vous attacher ce parcours ? *"}
       </legend>
       <AnimatePresence initial={false}>
         {showSummary ? (
