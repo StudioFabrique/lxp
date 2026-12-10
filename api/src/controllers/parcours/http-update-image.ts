@@ -17,14 +17,16 @@ async function httpUpdateImage(req: Request, res: Response) {
 
     if (uploadedFile !== undefined) {
       try {
-        const data = await fs.promises.readFile(uploadedFile.path);
-        const base64String = data.toString("base64");
+        // Les colonnes sont binaires : une chaîne base64 y serait stockée
+        // comme du texte et l'image deviendrait illisible.
+        const image = new Uint8Array(
+          await fs.promises.readFile(uploadedFile.path),
+        );
+        const thumb = new Uint8Array(
+          await sharp(uploadedFile.path).resize(400, 400).toBuffer(),
+        );
 
-        const resizedPic = sharp(uploadedFile.path).resize(400, 400);
-        const thumb = resizedPic.toBuffer();
-        const thumb64 = (await thumb).toString("base64");
-
-        const response = await updateImage(+parcoursId, base64String, thumb64);
+        const response = await updateImage(+parcoursId, image, thumb);
         if (response) {
           await fs.promises.unlink(uploadedFile.path);
           return res.status(200).json({ message: "Mise à jour réussie" });
