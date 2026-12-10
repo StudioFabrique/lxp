@@ -163,7 +163,6 @@ const AdminParcoursManagement = ({
                 icon: Rocket,
                 onSelect: () => setParcoursFormationId(-1),
                 permission: { action: "write", object: "parcours" },
-                hidden: formations.length === 0,
               },
               {
                 label: "Gérer les formulaires de suivi",
@@ -232,7 +231,6 @@ const AdminParcoursManagement = ({
           (formation) => (
             <LastParcoursItem
               key={formation.id}
-              maxParcoursShown={4}
               formation={formation}
               isManagementView
               baseRoute={layout}

@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import apiClient from "../../../lib/axios";
 import type Parcours from "../../../utils/interfaces/parcours";
 import type Skill from "../../../utils/interfaces/skill";
@@ -52,8 +53,14 @@ const queries = {
     return res.data;
   },
   getFormations: async () => {
-    const res = await apiClient.get("/formation");
-    return res.data;
+    try {
+      const res = await apiClient.get("/formation");
+      return res.data;
+    } catch (error) {
+      // L'API répond 404 quand aucune formation n'existe : c'est une liste vide.
+      if (isAxiosError(error) && error.response?.status === 404) return [];
+      throw error;
+    }
   },
   getTags: async (): Promise<Tag[]> => {
     const res = await apiClient.get<Tag[]>("/tag");

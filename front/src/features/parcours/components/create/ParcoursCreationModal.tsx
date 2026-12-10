@@ -25,6 +25,7 @@ import {
   CircleQuestionMark,
   CircleSlash,
   Target,
+  GraduationCap,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { Link, useNavigate } from "react-router";
@@ -101,6 +102,8 @@ export default function ParcoursCreationModal({
     queryFn: parcoursApi.queries.getFormations,
   });
   const formationList: Item[] = Array.isArray(formations) ? formations : [];
+  // Liste chargée et vide : rien à quoi rattacher un parcours.
+  const hasNoFormation = Array.isArray(formations) && formations.length === 0;
   // Parcours déjà rattachés à chaque formation, affichés sur les cartes de choix.
   const { data: formationSummaries } = useQuery({
     queryKey: ["root-parcours"],
@@ -271,12 +274,16 @@ export default function ParcoursCreationModal({
               créer le parcours
             </p>
             <div>
-              <BoxWrapper>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-lg font-bold">Créer un nouveau parcours</h2>
+              {hasNoFormation ? (
+                <EmptyStatePlaceholder
+                  compact
+                  icon={GraduationCap}
+                  title="Aucune formation pour le moment"
+                  description="Un parcours est toujours rattaché à une formation : créez d'abord la vôtre."
+                >
                   <PermissionGuard action="write" object="formation">
                     <Link
-                      className="btn btn-sm btn-primary"
+                      className="btn btn-primary"
                       to="/admin/parcours?createFormation=true"
                       onClick={close}
                     >
@@ -284,13 +291,29 @@ export default function ParcoursCreationModal({
                       Créer une formation
                     </Link>
                   </PermissionGuard>
-                </div>
-                <NewParcoursForm
-                  formations={formationChoices}
-                  initialFormationId={initialFormationId}
-                  onSubmit={createParcours}
-                />
-              </BoxWrapper>
+                </EmptyStatePlaceholder>
+              ) : (
+                <BoxWrapper>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-lg font-bold">Formation choisie</h2>
+                    <PermissionGuard action="write" object="formation">
+                      <Link
+                        className="btn btn-sm btn-primary"
+                        to="/admin/parcours?createFormation=true"
+                        onClick={close}
+                      >
+                        <Plus className="size-4" aria-hidden="true" />
+                        Créer une formation
+                      </Link>
+                    </PermissionGuard>
+                  </div>
+                  <NewParcoursForm
+                    formations={formationChoices}
+                    initialFormationId={initialFormationId}
+                    onSubmit={createParcours}
+                  />
+                </BoxWrapper>
+              )}
             </div>
             <div className="divider">ou</div>
             <span
