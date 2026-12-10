@@ -9,6 +9,8 @@ import { LoaderCircle, PlusCircle, Tags, Trash2 } from "lucide-react";
 
 import type { TagRow } from "../api/tag.api";
 import { useTagActions } from "../hooks/useTagActions";
+import { unusedTagsKey, useUnusedTags } from "../hooks/useUnusedTags";
+import { useQueryClient } from "@tanstack/react-query";
 import { getTagColumns, TAG_COLUMN_BREAKPOINTS } from "../components/tag-table-columns";
 
 import PageHeader from "../../../components/headers/PageHeader";
@@ -57,9 +59,13 @@ const TagsHome = () => {
     searchProperty: "name",
   });
 
+  const queryClient = useQueryClient();
+  const unusedTags = useUnusedTags();
+
   const refreshAndClearSelection = () => {
     setRowSelection({});
     onRefreshData();
+    void queryClient.invalidateQueries({ queryKey: unusedTagsKey });
   };
 
   const {
@@ -173,6 +179,7 @@ rightDisabledReason={editId ? NO_CHANGES_REASON : "Ajoutez au moins un tag"}
               icon: Trash2,
               onSelect: () => setIsDeletingUnused(true),
               permission: { action: "delete", object: "tag" },
+              hidden: !unusedTags.data?.length,
               danger: true,
             },
           ]}
