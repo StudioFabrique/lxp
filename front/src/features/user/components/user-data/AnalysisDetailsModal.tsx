@@ -32,7 +32,7 @@ export function AnalysisDetailsModal({
             {analysis.feedback.map((feedback) => (
               <article
                 key={feedback._id}
-                className="rounded-lg bg-base-200 p-4"
+                className="rounded-xl border border-base-300 p-4"
               >
                 <p className="font-medium">
                   {VERDICT_LABELS[feedback.verdict]}

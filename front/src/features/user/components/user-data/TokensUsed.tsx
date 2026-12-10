@@ -1,3 +1,5 @@
+import { Sparkles } from "lucide-react";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 import { localeDate } from "../../../../utils/helpers/locale-date";
 import type { TokenStat } from "./UserConnection";
 import VerticalBars from "./VerticalBars";
@@ -14,6 +16,17 @@ type Props = {
  * indicateurs apprenant.
  */
 export default function TokensUsed({ tokenStats }: Readonly<Props>) {
+  if (!tokenStats.some((item) => item.tokensUsed > 0)) {
+    return (
+      <EmptyStatePlaceholder
+        compact
+        withBorder={false}
+        icon={Sparkles}
+        title="Aucun token utilisé pour le moment"
+      />
+    );
+  }
+
   return (
     <div className="w-full h-full">
       <VerticalBars

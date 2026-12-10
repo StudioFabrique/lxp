@@ -1,4 +1,5 @@
 import Chart from "react-apexcharts";
+import { cn } from "../../../../utils/cn";
 import type { AnalysisPeriod, IndicatorsPrediction } from "../../interfaces/indicators";
 
 type HistoricalAnalysis = IndicatorsPrediction & { analysisId: string };
@@ -23,7 +24,18 @@ const axisBounds = (period: AnalysisPeriod | undefined, times: number[]): { min?
   };
 };
 
-export default function AnalysisTimelineChart({ analyses, period }: Readonly<{ analyses: HistoricalAnalysis[]; period?: AnalysisPeriod }>) {
+type Props<T extends HistoricalAnalysis> = Readonly<{
+  analyses: T[];
+  period?: AnalysisPeriod;
+  /** Ouvre l'analyse dont le point a été cliqué. */
+  onSelect?: (analysis: T) => void;
+}>;
+
+export default function AnalysisTimelineChart<T extends HistoricalAnalysis>({
+  analyses,
+  period,
+  onSelect,
+}: Props<T>) {
   const chronological = [...analyses].sort(
     (a, b) => new Date(a.evaluatedAt).getTime() - new Date(b.evaluatedAt).getTime(),
   );
@@ -35,8 +47,13 @@ export default function AnalysisTimelineChart({ analyses, period }: Readonly<{ a
     })),
   }));
   const bounds = axisBounds(period, chronological.map((analysis) => new Date(analysis.evaluatedAt).getTime()));
+  // L'infobulle partagée suit la souris : le clic vaut pour l'analyse survolée.
+  const select = (_event: unknown, _chart: unknown, config?: { dataPointIndex?: number }) => {
+    const analysis = chronological[config?.dataPointIndex ?? -1];
+    if (analysis) onSelect?.(analysis);
+  };
   const options = {
-    chart: { foreColor: "var(--color-base-content)", id: "analysis-timeline", toolbar: { show: false }, zoom: { enabled: false }, animations: { enabled: false } },
+    chart: { foreColor: "var(--color-base-content)", id: "analysis-timeline", toolbar: { show: false }, zoom: { enabled: false }, animations: { enabled: false }, events: { click: select, markerClick: select } },
     colors: OUTCOMES.map(({ color }) => color),
     dataLabels: { enabled: false },
     stroke: { curve: "smooth" as const, width: 3 },
@@ -64,7 +81,7 @@ export default function AnalysisTimelineChart({ analyses, period }: Readonly<{ a
     },
   };
 
-  return <div role="img" aria-label="Évolution chronologique des probabilités de réussite, d'échec et d'abandon" className="min-h-72 w-full">
+  return <div role="img" aria-label="Évolution chronologique des probabilités de réussite, d'échec et d'abandon" className={cn("min-h-72 w-full", onSelect && "[&_.apexcharts-svg]:cursor-pointer")}>
     <Chart options={options} series={series} type="line" height={300} width="100%" />
   </div>;
 }

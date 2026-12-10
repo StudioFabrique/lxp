@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams } from "react-router";
-import { Edit, Mail, Rocket } from "lucide-react";
+import { ChartNoAxesCombined, Edit, Mail, Rocket, Trash2 } from "lucide-react";
 import Header from "../../../components/headers/Header";
 import PageWrapper from "../../../components/wrappers/PageWrapper";
 import BoxWrapper from "../../../components/wrappers/BoxWrapper";
@@ -15,18 +15,20 @@ import StudentIdentity from "../components/user-data/StudentIdentity";
 import HeaderActions from "../../../components/headers/HeaderActions";
 import PredictionPanel from "../components/user-data/PredictionPanel";
 import useTeacher from "../hooks/useTeacher";
+import DeleteStudentModal from "../components/user-data/DeleteStudentModal";
+import { toTitleCase } from "../../../utils/helpers/text-helpers";
 import useStudentIndicators from "../hooks/useStudentIndicators";
 import useStudentPrediction from "../hooks/useStudentPrediction";
 import AnalysisFeedbackForm from "../components/user-data/AnalysisFeedbackForm";
 import AnalysisHistory from "../components/user-data/AnalysisHistory";
 import DeclaredLearningProfile from "../components/user-data/DeclaredLearningProfile";
-import LinkPreview from "../../profile/components/information/LinkPreview";
 import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 export default function UserData() {
   const { studentId } = useParams();
   const [dailyLimitReached, setDailyLimitReached] = useState(false);
   const [isParcoursModalOpen, setIsParcoursModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const { student, parcours, parcoursList, imageUrl, learningProfile, isLoading, isError } = useTeacher(
     studentId!,
   );
@@ -69,6 +71,14 @@ export default function UserData() {
                   to: `/admin/parcours/view/${parcours?.id}`,
                   hidden: parcours?.id === undefined,
                 },
+            {
+              label: "Supprimer l'apprenant",
+              icon: Trash2,
+              onSelect: () => setIsDeleteModalOpen(true),
+              permission: { action: "delete", object: "user" },
+              hidden: !student,
+              danger: true,
+            },
           ]}
         />
       </Header>
@@ -126,15 +136,9 @@ export default function UserData() {
           />
 
           <DeclaredLearningProfile data={learningProfile} />
-          <UserDataCollapse title="Passions et liens">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <section><h2 className="text-lg font-bold">Mes passions</h2>{student.hobbies?.length ? <ul className="mt-2 flex flex-wrap gap-2">{student.hobbies.map((hobby) => <li key={hobby._id ?? hobby.title} className="rounded-lg border border-base-300 bg-base-200 px-3 py-1.5 text-sm">{hobby.title}</li>)}</ul> : <p className="text-sm text-base-content/60">Aucune passion renseignée.</p>}</section>
-              <section><h2 className="text-lg font-bold">Mes liens</h2>{student.links?.some((link) => /^https?:\/\//i.test(link.url)) ? <ul className="mt-2 space-y-2">{student.links.filter((link) => /^https?:\/\//i.test(link.url)).map((link) => <li key={link._id ?? link.url} className="rounded-lg border border-base-300 bg-base-200 px-3 py-2"><LinkPreview link={link} /></li>)}</ul> : <p className="text-sm text-base-content/60">Aucun lien renseigné.</p>}</section>
-            </div>
-          </UserDataCollapse>
-
           <UserDataCollapse
             title="Indicateurs de suivi"
+            icon={ChartNoAxesCombined}
             description={indicatorsQuery.range ? `du ${localeDate(indicatorsQuery.range.from)} au ${localeDate(indicatorsQuery.range.to)}` : undefined}
           >
             <IndicatorsGrid
@@ -144,6 +148,13 @@ export default function UserData() {
             />
           </UserDataCollapse>
         </>
+      ) : null}
+      {isDeleteModalOpen && student ? (
+        <DeleteStudentModal
+          studentId={studentId!}
+          studentName={toTitleCase(`${student.firstname} ${student.lastname}`)}
+          onClose={() => setIsDeleteModalOpen(false)}
+        />
       ) : null}
       {isParcoursModalOpen ? (
         <StudentParcoursModal parcours={parcoursList} onClose={() => setIsParcoursModalOpen(false)} />

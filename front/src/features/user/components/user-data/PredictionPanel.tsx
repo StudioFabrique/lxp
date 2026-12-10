@@ -1,10 +1,21 @@
 import { useState } from "react";
-import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
-import { formatOutcome, formatProbability, formatRiskLevel, isAlertDriven, isUncertain, outcomeSentence, riskLevel, severityBadgeClass, sortedProbabilities } from "../../helpers/format-prediction";
+import {
+  formatOutcome,
+  formatProbability,
+  formatRiskLevel,
+  isAlertDriven,
+  isUncertain,
+  outcomeSentence,
+  riskLevel,
+  severityBadgeClass,
+  sortedProbabilities,
+} from "../../helpers/format-prediction";
 import { cn } from "../../../../utils/cn";
 import { type PredictionPanelProps } from "./PredictionPanel.types";
 import { FiredRule } from "./FiredRule";
 import { AnalysedData } from "./AnalysedData";
+import { CircleCheck } from "lucide-react";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 
 /**
  * Résultat de l'analyse, tel qu'un formateur doit pouvoir le lire.
@@ -13,7 +24,9 @@ import { AnalysedData } from "./AnalysedData";
  * quoi cela repose. Le modèle employé, ses métriques et le nom de ses variables
  * n'apparaissent nulle part, ils ne changent rien à l'accompagnement.
  */
-export default function PredictionPanel({ prediction }: Readonly<PredictionPanelProps>) {
+export default function PredictionPanel({
+  prediction,
+}: Readonly<PredictionPanelProps>) {
   const [showData, setShowData] = useState(false);
 
   const level = riskLevel(prediction);
@@ -47,7 +60,7 @@ export default function PredictionPanel({ prediction }: Readonly<PredictionPanel
       </p>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <BoxWrapper>
+        <div className="flex flex-col gap-y-4 rounded-xl border border-base-300 p-4">
           <h3 className="text-sm font-bold text-base-content/70">
             Ce que l'activité laisse prévoir
           </h3>
@@ -70,17 +83,20 @@ export default function PredictionPanel({ prediction }: Readonly<PredictionPanel
               ),
             )}
           </ul>
-        </BoxWrapper>
+        </div>
 
-        <BoxWrapper>
+        <div className="flex flex-col gap-y-4 rounded-xl border border-base-300 p-4">
           <h3 className="text-sm font-bold text-base-content/70">
             Ce qui a été repéré sur la période
           </h3>
 
           {fired.length === 0 ? (
-            <p className="text-sm italic text-base-content/60">
-              Aucun signal d'alerte.
-            </p>
+            <EmptyStatePlaceholder
+              compact
+              withBorder={false}
+              icon={CircleCheck}
+              title="Aucun signal d'alerte"
+            />
           ) : (
             <ul className="flex flex-col gap-y-3">
               {fired.map((rule) => (
@@ -88,7 +104,7 @@ export default function PredictionPanel({ prediction }: Readonly<PredictionPanel
               ))}
             </ul>
           )}
-        </BoxWrapper>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-2">

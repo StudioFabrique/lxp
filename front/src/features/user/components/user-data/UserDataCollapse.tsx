@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import { BoxWrapperNestingContext } from "../../../../components/wrappers/box-wrapper-nesting";
 
 type Props = {
   title: string;
+  /** Icône placée devant le titre. */
+  icon?: LucideIcon;
   /** Sous-titre sous le titre, toujours visible. */
   description?: string;
   /** Élément à droite du titre, visible fermé (une jauge, une période). */
@@ -14,6 +17,7 @@ type Props = {
 /** Section repliable de la fiche apprenant : `<details>` daisyUI, la section se lit sans ouvrir de JavaScript. */
 export default function UserDataCollapse({
   title,
+  icon: Icon,
   description,
   aside,
   defaultOpen = false,
@@ -26,7 +30,12 @@ export default function UserDataCollapse({
     >
       <summary className="collapse-title flex items-center justify-between gap-4 py-4 pr-12">
         <span className="flex min-w-0 flex-col">
-          <span className="text-xl font-bold">{title}</span>
+          <span className="flex items-center gap-2 text-xl font-bold">
+            {Icon ? (
+              <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+            ) : null}
+            {title}
+          </span>
           {description ? (
             <span className="text-sm font-normal text-base-content/60">{description}</span>
           ) : null}

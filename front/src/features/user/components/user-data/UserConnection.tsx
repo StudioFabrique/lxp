@@ -6,7 +6,7 @@ import type {
   IndicatorModuleProgress,
 } from "../../interfaces/indicators";
 import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
-import { Blocks } from "lucide-react";
+import { Blocks, Sparkles } from "lucide-react";
 import CircleProgress from "./CircleProgress";
 import { formatNumber } from "../../../../utils/helpers/format-number";
 
@@ -58,7 +58,11 @@ export default function UserConnection({
       </UserDataCollapse>
 
       {tokenStats ? (
-        <UserDataCollapse title="Tokens utilisés" description="Consommation de tokens IA par jour.">
+        <UserDataCollapse
+          title="Consommation IA"
+          icon={Sparkles}
+          description="Tokens utilisés par jour."
+        >
           <TokensUsed tokenStats={tokenStats} />
         </UserDataCollapse>
       ) : null}
