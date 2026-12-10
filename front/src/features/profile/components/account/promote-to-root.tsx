@@ -10,10 +10,29 @@ import { AuthContext } from "../../../../store/AuthProvider";
 import { profileApi } from "../../api/profile.api";
 import useActivationKey from "../../../auth/hooks/useActivationKey";
 import { getApiErrorMessage } from "../../../../utils/helpers/api-error-message";
-import { LoaderCircle, Check, Copy } from "lucide-react";
+import {
+  LoaderCircle,
+  Check,
+  Copy,
+  ShieldCheck,
+  UserMinus,
+} from "lucide-react";
 import QuestionMarkTooltip from "../../../../components/UI/question-mark-tooltip/question-mark-tooltip";
 import Modal from "../../../../components/UI/modal/modal";
 import { ROOT_ACCOUNT_POLICY } from "../../../auth/root-account-policy";
+import ModalDetailList from "../../../../components/UI/modal/modal-detail-list";
+
+const rootPromotionDetails = [
+  {
+    icon: ShieldCheck,
+    label: "Vous deviendrez l’unique utilisateur root de l’application",
+  },
+  {
+    icon: UserMinus,
+    label:
+      "L’utilisateur root actuel, s’il existe, sera rétrogradé en administrateur",
+  },
+];
 
 const PromoteToRoot = () => {
   const { handshake } = useContext(AuthContext);
@@ -122,12 +141,8 @@ const PromoteToRoot = () => {
           rightClassName="btn-warning"
           isSubmitting={isLoading}
         >
-          <p className="mt-4 text-sm leading-relaxed text-base-content/70">
-            Vous allez devenir l’unique utilisateur root de l’application.
-            L’utilisateur root actuel, s’il existe, sera rétrogradé en
-            administrateur et perdra ses droits root. Confirmez-vous cette
-            action ?
-          </p>
+          <p className="py-4">Confirmez-vous ce changement ?</p>
+          <ModalDetailList items={rootPromotionDetails} />
         </Modal>
       ) : null}
     </div>

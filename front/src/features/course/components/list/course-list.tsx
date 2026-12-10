@@ -33,6 +33,8 @@ import useDeleteCourse from "../../hooks/useDeleteCourse";
 import CourseHeader from "./course-header";
 import type CustomCourse from "./interfaces/custom-course";
 import { formatNumber } from "../../../../utils/helpers/format-number";
+import ModalDetailList from "../../../../components/UI/modal/modal-detail-list";
+import { courseDeletionDetails, lessonDeletionDetails } from "../../../../components/UI/modal/deletion-details";
 
 type CourseListProps = {
   coursesList: CustomCourse[];
@@ -448,9 +450,9 @@ export default function CourseList({
           rightLabel="Confirmer"
         >
           <p className="py-4">
-            Le cours et les ressources qui lui sont associées seront
-            définitivement supprimés.
+            Le cours sera définitivement supprimé, ainsi que :
           </p>
+          <ModalDetailList items={courseDeletionDetails} />
         </Modal>
       ) : null}
 
@@ -464,9 +466,10 @@ export default function CourseList({
           isSubmitting={isDeletingLesson}
         >
           <p className="py-4">
-            La leçon du cours « {lessonToDelete.courseTitle} » et ses ressources
-            associées seront définitivement supprimées.
+            La leçon du cours « {lessonToDelete.courseTitle} » sera
+            définitivement supprimée, ainsi que :
           </p>
+          <ModalDetailList items={lessonDeletionDetails} />
         </Modal>
       ) : null}
     </PageWrapper>
