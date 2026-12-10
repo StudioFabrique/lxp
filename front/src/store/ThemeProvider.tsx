@@ -13,6 +13,7 @@ import {
   themes,
 } from "../config/themes";
 import { BASE_API_URL } from "../config/urls";
+import { storeThemePreference } from "../utils/helpers/store-theme-preference";
 
 type ThemeContextType = {
   theme: "light" | "dark";
@@ -80,15 +81,7 @@ const ThemeProvider = ({ children }: PropsWithChildren) => {
       if (!availableThemes.includes(newTheme))
         return;
 
-      if (mode === "light") {
-        themes.light = newTheme;
-        localStorage.setItem("lightTheme", newTheme);
-      } else {
-        themes.dark = newTheme;
-        localStorage.setItem("darkTheme", newTheme);
-      }
-      localStorage.setItem("activeTheme", mode);
-      localStorage.setItem("themePreferenceSet", "true");
+      storeThemePreference(newTheme, mode);
       setTheme(mode);
 
       // React ne relance pas l'effet si le mode est déjà actif. Le thème
