@@ -8,6 +8,7 @@ import getAllIndicators from "./get-all-indicators.ts";
 import getAssessmentsSummary from "./get-assessments-summary.ts";
 import resolveIndicatorContext from "./indicator-context.ts";
 import toModelIndicators, {
+  hasUsableIndicators,
   MODEL_INDICATOR_KEYS,
   type ModelIndicators,
 } from "./model-features.ts";
@@ -121,6 +122,12 @@ export default async function predictOutcome(
   ]);
 
   const features = toModelIndicators(payload, assessments);
+  if (!hasUsableIndicators(features.indicators)) {
+    throw new IndicatorPredictionError(
+      422,
+      "Aucune donnée exploitable sur la période : l'analyse sera possible dès que l'apprenant aura utilisé la plateforme.",
+    );
+  }
   const available = MODEL_INDICATOR_KEYS.filter(
     (key) => features.indicators[key] !== null,
   ).length;

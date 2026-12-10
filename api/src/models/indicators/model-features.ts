@@ -34,6 +34,14 @@ export type ModelIndicatorKey = (typeof MODEL_INDICATOR_KEYS)[number];
 
 export type ModelIndicators = Record<ModelIndicatorKey, number | null>;
 
+/**
+ * Faux quand toutes les variables sont absentes ou nulles : le modèle rendrait
+ * alors un pronostic qui ne repose sur aucune activité de l'apprenant.
+ */
+export function hasUsableIndicators(indicators: ModelIndicators): boolean {
+  return MODEL_INDICATOR_KEYS.some((key) => Boolean(indicators[key]));
+}
+
 /** Volumétrie des quiz et devoirs d'un apprenant. */
 export type AssessmentsSummary = {
   /** Pente journalière des notes sur l'historique, null sans dates distinctes. */
