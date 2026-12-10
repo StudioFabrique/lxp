@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import {
   FieldError,
   FieldPath,
@@ -10,6 +10,8 @@ import ModifiedIndicator from "./ModifiedIndicator";
 
 interface FormTextareaProps<TFieldValues extends FieldValues> {
   label: string;
+  /** Contenu placé à droite du libellé, comme une aide en infobulle. */
+  labelAddon?: ReactNode;
   name: FieldPath<TFieldValues>;
   register: UseFormRegister<TFieldValues>;
   error?: FieldError;
@@ -20,6 +22,7 @@ interface FormTextareaProps<TFieldValues extends FieldValues> {
 
 const FormTextarea = <TFieldValues extends FieldValues,>({
   label,
+  labelAddon,
   name,
   register,
   error,
@@ -30,10 +33,13 @@ const FormTextarea = <TFieldValues extends FieldValues,>({
   const fieldId = useId();
   return (
     <div className="flex flex-col gap-y-2 w-full">
-      <label htmlFor={fieldId} className="text-sm font-bold">
-        {label}
-        <ModifiedIndicator name={name} />
-      </label>
+      <div className="flex items-center gap-2">
+        <label htmlFor={fieldId} className="text-sm font-bold">
+          {label}
+          <ModifiedIndicator name={name} />
+        </label>
+        {labelAddon}
+      </div>
       <textarea
         {...register(name)}
         className={cn("textarea textarea-bordered w-full focus:outline-none disabled:cursor-not-allowed disabled:text-base-content/60", error && "textarea-error")}

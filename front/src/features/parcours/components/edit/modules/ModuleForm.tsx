@@ -95,17 +95,10 @@ export default function ModuleForm({
         noValidate
       >
         <section className="mx-auto flex max-w-3xl min-w-0 flex-col gap-5">
-          <header>
-            <h4 className="font-semibold">Informations générales</h4>
-            <p className="mt-1 text-sm text-base-content/60">
-              Définissez le contenu et la durée estimée du module.
-            </p>
-          </header>
-
           <ModuleFields
             register={register}
             errors={errors}
-            titleAside={imageField}
+            header={imageField}
           >
             <div>
               <FormNumberInput

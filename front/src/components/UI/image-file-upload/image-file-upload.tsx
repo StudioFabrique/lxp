@@ -127,7 +127,7 @@ const ImageFileUpload = ({
       onClick={onClickChangeImage}
       className={
         cn(isPreviewVariant
-          ? `group relative flex ${previewHeightClass} w-full min-w-0 max-w-72 items-center justify-center overflow-hidden rounded-xl border border-base-content/30 border-dashed bg-base-200 p-3 text-base-content shadow-sm transition hover:border-primary hover:shadow-md`
+          ? `group relative flex cursor-pointer ${previewHeightClass} w-full min-w-0 max-w-72 items-center justify-center overflow-hidden rounded-xl border border-base-content/30 border-dashed bg-base-200 p-3 text-base-content shadow-sm transition hover:border-primary hover:shadow-md`
           : "btn btn-ghost group relative h-fit w-fit rounded-full bg-white p-0 text-white")
       }
       style={

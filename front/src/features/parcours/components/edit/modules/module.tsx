@@ -190,7 +190,7 @@ export default function ModuleComponent({
                   mode === "create"
                     ? "Créer un module"
                     : isEditingModule
-                      ? "Modifier le module"
+                      ? "Informations générales"
                       : "Ajouter un module existant"
                 }
                 modalBoxStyle="flex max-h-[92dvh] w-11/12 max-w-6xl flex-col overflow-hidden px-5 pt-5 pb-0 sm:px-7 sm:pt-7"
