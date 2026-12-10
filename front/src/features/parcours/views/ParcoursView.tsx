@@ -30,6 +30,9 @@ import FollowUpFormMissingModal from "../../follow-up-form/components/FollowUpFo
 import { useFollowUpFormShortcut } from "../../follow-up-form/useFollowUpFormShortcut";
 import { useParcoursFollowUp } from "../../follow-up-form/useParcoursFollowUp";
 import useParcoursView from "../hooks/useParcoursView";
+import { usePublishParcours } from "../hooks/usePublishParcours";
+import ParcoursDraftNotice from "../components/display/parcours-draft-notice";
+import PublishParcoursModal from "../components/edit/preview/PublishParcoursModal";
 import Header from "../../../../src/components/headers/Header";
 import HeaderActions from "../../../components/headers/HeaderActions";
 import PageWrapper from "../../../components/wrappers/PageWrapper";
@@ -96,6 +99,10 @@ const ParcoursView = () => {
     pairedSections.length === 2 && pairedSections.includes(section)
       ? { open: arePairedSectionsOpen, onOpenChange: setArePairedSectionsOpen }
       : {};
+
+  const isDraft = canEditParcours && parcoursInfos?.isPublished === false;
+  const canPublish = isDraft && hasRoleRank(user, [0, 1]);
+  const publication = usePublishParcours(canPublish);
 
   const followUpForm = useFollowUpFormShortcut(Number(id));
   const satisfactionFormId = useParcoursFollowUp(
@@ -240,7 +247,13 @@ const ParcoursView = () => {
         <Loader />
       ) : error.length === 0 ? (
         <FadeWrapper>
-          <div className="w-full">
+          <div className="relative w-full">
+            {isDraft ? (
+              <ParcoursDraftNotice
+                onPublish={canPublish ? publication.request : undefined}
+                isPending={publication.isPending}
+              />
+            ) : null}
             <ImageHeader
               imageUrl={image ?? "/images/parcours-default.webp"}
               title={parcoursInfos?.title ?? ""}
@@ -310,6 +323,14 @@ const ParcoursView = () => {
       ) : (
         <Error404 />
       )}
+      {publication.isModalOpen ? (
+        <PublishParcoursModal
+          isSubmitting={publication.isPublishing}
+          hasNoVisibleCourse={publication.hasNoVisibleCourse}
+          onConfirm={publication.confirm}
+          onCancel={publication.cancel}
+        />
+      ) : null}
       {followUpForm.isMissing && (
         <FollowUpFormMissingModal
           onCancel={followUpForm.close}

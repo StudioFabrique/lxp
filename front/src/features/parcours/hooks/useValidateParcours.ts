@@ -6,13 +6,15 @@ import { useParcoursSkills } from "./useParcoursSkills";
 import { useParcoursGroupsQuery } from "./useParcoursGroupsQuery";
 import { useParcoursModules } from "./useParcoursModules";
 
-const useValidateParcours = () => {
+/** `enabled: false` évite de lire les groupes pour qui ne peut pas publier. */
+const useValidateParcours = (enabled = true) => {
   const { id } = useParams();
   const { data: parcours } = useParcoursQuery(id ? Number(id) : undefined);
   const parcoursId = id ? Number(id) : 0;
   const { skills } = useParcoursSkills(parcoursId);
   const { modules } = useParcoursModules(parcoursId);
-  const { data: groups = [] } = useParcoursGroupsQuery(parcoursId);
+  const { data: groups = [], isPending: areGroupsPending } =
+    useParcoursGroupsQuery(parcoursId, enabled);
 
   const validateParcours = useCallback(() => {
     return testParcoursStep({
@@ -30,7 +32,8 @@ const useValidateParcours = () => {
     });
   }, [groups, modules, parcours, skills]);
 
-  return { validateParcours };
+  // Valider avant la fin des lectures signalerait des manques qui n'en sont pas.
+  return { validateParcours, isReady: !areGroupsPending };
 };
 
 export default useValidateParcours;
