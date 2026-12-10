@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { LoaderCircle, Plus, Trash2, UserPlus, UserRound } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Plus, UserPlus } from "lucide-react";
 
 import defaultModuleImage from "../../../../../assets/images/module-default-thumb.png";
 import HierarchicalListCard from "../../../../../components/UI/hierarchical-list-card/HierarchicalListCard";
@@ -11,9 +11,11 @@ import { normalizeImageSource } from "../../../../../utils/images/image-source";
 import { getMissingModuleRequirements } from "../../../helpers/parcours-steps-validation";
 import type { ModuleData } from "../../../interfaces/new-module";
 import ModuleIncompleteBadge from "./ModuleIncompleteBadge";
+import RemovableModuleItem from "./RemovableModuleItem";
+import RemoveModuleItemModal from "./RemoveModuleItemModal";
 import "./ModuleCard.css";
 import { useRoleLabels } from "../../../../role/hooks/useRoleLabels";
-import { formatNumber } from "../../../../../utils/helpers/format-number";
+import { AvatarSmall } from "../../../../../components/avatar/AvatarSmall";
 
 type ModuleCardProps = {
   module: ModuleData;
@@ -45,6 +47,11 @@ export default function ModuleCard({
   onRemoveSkill,
 }: Readonly<ModuleCardProps>) {
   const { teamLabel } = useRoleLabels();
+  const [pendingRemoval, setPendingRemoval] = useState<{
+    title: string;
+    message: string;
+    confirm: () => void;
+  } | null>(null);
   const missingRequirements = getMissingModuleRequirements(
     {
       duration: module.duration,
@@ -54,6 +61,12 @@ export default function ModuleCard({
     teamLabel,
   );
   const isIncomplete = missingRequirements.length > 0;
+  const assignContactsLabel = `Affecter les membres « ${teamLabel} »`;
+  // L'accord ne vaut que pour le libellé par défaut : un libellé personnalisé est cité.
+  const teamHeading =
+    teamLabel === "Équipe pédagogique"
+      ? "Équipe pédagogique affectée"
+      : `Membres « ${teamLabel} » affectés`;
 
   return (
     <article
@@ -90,153 +103,182 @@ export default function ModuleCard({
           module.duration ? `${module.duration} heure(s)` : undefined
         }
         action={headerAction}
-        items={module.contacts.map((contact) => {
-          const contactName = getContactFullName(contact);
-
-          return {
-            id: contact.id ?? contact.idMdb,
-            title: contactName,
-            icon: <UserRound strokeWidth="1.5" />,
-            action:
-              onRemoveContact && typeof contact.id === "number"
-                ? (dismissOverflow) => (
-                    <PermissionGuard action="update" object="module">
-                      <button
-                        type="button"
-                        className="btn btn-square btn-sm btn-ghost text-error tooltip tooltip-left"
-                        data-tip={
-                          contact.id === lockedContactId
-                            ? "Cette affectation est requise"
-                            : `Retirer le membre « ${teamLabel} »`
-                        }
-                        aria-label={`Retirer le membre « ${teamLabel} » ${contactName} du module ${module.title}`}
-                        disabled={
-                          isRemovingContact || contact.id === lockedContactId
-                        }
-                        onClick={() => {
-                          dismissOverflow();
-                          onRemoveContact(contact.id!);
-                        }}
-                      >
-                        {removingContactId === contact.id ? (
-                          <LoaderCircle className="size-[1.2em] animate-spin" />
-                        ) : (
-                          <Trash2 className="size-[1.2em]" />
-                        )}
-                      </button>
-                    </PermissionGuard>
-                  )
-                : undefined,
-          };
-        })}
-        maxItemsShown={3}
-        emptyMessage={`Aucun membre « ${teamLabel} » affecté`}
-        moreItemsLabel={(count) => `Afficher plus de membres (${formatNumber(count)})`}
-        overflowTitle={`Autres membres de ${module.title}`}
-        footerAtBottom
-        footerClassName="py-2"
-        hideLastItemDivider
+        // Les compétences suivent l'équipe, sans être repoussées en bas de la carte.
+        footerClassName="justify-start py-2"
         footer={
           <div className="flex w-full flex-col gap-3 px-4">
-            {module.skills.length > 0 && (
+            {module.skills.length > 0 || onAssignSkills ? (
               <div className="border-t border-base-300 pt-3">
                 <p className="mb-2 text-xs font-semibold tracking-wide text-base-content/55">
                   Compétences
                 </p>
 
                 <div className="flex flex-wrap gap-2">
-                  {module.skills.map((skill, index) => {
-                    const canRemove =
-                      onRemoveSkill && typeof skill.id === "number";
-
-                    return (
-                      <div
-                        key={skill.id ?? `${skill.description}-${index}`}
-                        className={cn("tooltip tooltip-top relative", {
-                          "group/skill": canRemove,
-                        })}
-                        data-tip={skill.description}
-                      >
-                        <div className="flex size-10 items-center justify-center rounded-lg bg-secondary/10 p-1.5">
-                          {skill.badge ? (
-                            <img
-                              src={skill.badge}
-                              alt=""
-                              className="size-full object-contain"
-                            />
-                          ) : (
-                            <span
-                              className="size-6 text-primary"
-                              aria-hidden="true"
-                            >
-                              <TrophyIcon />
-                            </span>
-                          )}
-                          <span className="sr-only">{skill.description}</span>
-                        </div>
-                        {canRemove ? (
-                          <PermissionGuard action="update" object="module">
-                            <button
-                              type="button"
-                              className={cn(
-                                "absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-base-100/60 text-error opacity-0 backdrop-blur-sm transition-opacity group-hover/skill:opacity-100 focus-visible:opacity-100",
-                                {
-                                  "opacity-100": removingSkillId === skill.id,
-                                },
-                              )}
-                              aria-label={`Retirer la compétence ${skill.description} du module ${module.title}`}
-                              disabled={isRemovingSkill}
-                              onClick={() => onRemoveSkill(skill.id!)}
-                            >
-                              {removingSkillId === skill.id ? (
-                                <LoaderCircle className="size-5 animate-spin" />
-                              ) : (
-                                <Trash2 className="size-5" />
-                              )}
-                            </button>
-                          </PermissionGuard>
-                        ) : null}
+                  {module.skills.map((skill, index) => (
+                    <RemovableModuleItem
+                      key={skill.id ?? `${skill.description}-${index}`}
+                      tooltip={skill.description}
+                      removeLabel={`Retirer la compétence ${skill.description} du module ${module.title}`}
+                      isRemoving={removingSkillId === skill.id}
+                      disabled={isRemovingSkill}
+                      onRemove={
+                        onRemoveSkill && typeof skill.id === "number"
+                          ? () =>
+                              setPendingRemoval({
+                                title: "Retirer la compétence",
+                                message: `Voulez-vous retirer la compétence « ${skill.description} » du module « ${module.title} » ?`,
+                                confirm: () => onRemoveSkill(skill.id!),
+                              })
+                          : undefined
+                      }
+                    >
+                      <div className="flex size-10 items-center justify-center rounded-lg bg-secondary/10 p-1.5">
+                        {skill.badge ? (
+                          <img
+                            src={skill.badge}
+                            alt=""
+                            className="size-full object-contain"
+                          />
+                        ) : (
+                          <span
+                            className="size-6 text-primary"
+                            aria-hidden="true"
+                          >
+                            <TrophyIcon />
+                          </span>
+                        )}
+                        <span className="sr-only">{skill.description}</span>
                       </div>
-                    );
-                  })}
+                    </RemovableModuleItem>
+                  ))}
+                  {module.skills.length > 0 && onAssignSkills ? (
+                    <PermissionGuard action="update" object="module">
+                      <button
+                        type="button"
+                        className="btn btn-square btn-outline btn-primary border-dashed tooltip tooltip-top"
+                        data-tip="Ajouter des compétences"
+                        aria-label={`Ajouter des compétences au module ${module.title}`}
+                        disabled={isRemovingSkill}
+                        onClick={() => onAssignSkills(module)}
+                      >
+                        <Plus className="size-4" aria-hidden="true" />
+                      </button>
+                    </PermissionGuard>
+                  ) : null}
                 </div>
+                {module.skills.length === 0 && onAssignSkills ? (
+                  <PermissionGuard action="update" object="module">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline btn-primary h-auto min-h-10 w-full py-2"
+                      aria-label={`Ajouter des compétences au module ${module.title}`}
+                      disabled={isRemovingSkill}
+                      onClick={() => onAssignSkills(module)}
+                    >
+                      <Plus className="size-4 shrink-0" aria-hidden="true" />
+                      Ajouter des compétences
+                    </button>
+                  </PermissionGuard>
+                ) : null}
               </div>
-            )}
-
-            <div className="flex flex-col gap-4 mt-4">
-              {onAssignContacts ? (
-                <PermissionGuard action="update" object="module">
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-ghost h-auto min-h-8 w-full justify-start gap-2 whitespace-normal px-3 py-2 text-left text-primary"
-                    aria-label={`Affecter les membres « ${teamLabel} » au module ${module.title}`}
-                    disabled={isRemovingContact}
-                    onClick={() => onAssignContacts(module)}
-                  >
-                    <UserPlus className="size-4 shrink-0" />
-                    Affecter les membres « {teamLabel} »
-                  </button>
-                </PermissionGuard>
-              ) : null}
-
-              {onAssignSkills ? (
-                <PermissionGuard action="update" object="module">
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-ghost h-auto min-h-8 w-full justify-start gap-2 whitespace-normal px-3 py-2 text-left text-primary"
-                    aria-label={`Ajouter des compétences au module ${module.title}`}
-                    disabled={isRemovingSkill}
-                    onClick={() => onAssignSkills(module)}
-                  >
-                    <Plus className="size-4 shrink-0" />
-                    Ajouter des compétences
-                  </button>
-                </PermissionGuard>
-              ) : null}
-            </div>
+            ) : null}
           </div>
         }
-      />
+      >
+        <p className="text-xs font-semibold tracking-wide text-base-content/55">
+          {teamHeading}
+        </p>
+        {module.contacts.length === 0 ? (
+          onAssignContacts ? (
+            <PermissionGuard action="update" object="module">
+              <button
+                type="button"
+                className="btn btn-sm btn-outline btn-primary mt-2 h-auto min-h-10 w-full py-2"
+                aria-label={`${assignContactsLabel} au module ${module.title}`}
+                disabled={isRemovingContact}
+                onClick={() => onAssignContacts(module)}
+              >
+                <UserPlus className="size-4 shrink-0" aria-hidden="true" />
+                Affecter les membres
+              </button>
+            </PermissionGuard>
+          ) : (
+            <p className="mt-2 text-sm text-base-content/80">
+              Aucun membre affecté
+            </p>
+          )
+        ) : (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {module.contacts.map((contact) => {
+              const contactName = getContactFullName(contact);
+              const isLocked = contact.id === lockedContactId;
+              const canRemove =
+                onRemoveContact && typeof contact.id === "number" && !isLocked;
+
+              return (
+                <RemovableModuleItem
+                  key={contact.id ?? contact.idMdb}
+                  tooltip={
+                    isLocked
+                      ? `${contactName} (affectation requise)`
+                      : contactName
+                  }
+                  removeLabel={`Retirer le membre « ${teamLabel} » ${contactName} du module ${module.title}`}
+                  isRemoving={removingContactId === contact.id}
+                  disabled={isRemovingContact}
+                  overlayClassName="rounded-full"
+                  onRemove={
+                    canRemove
+                      ? () =>
+                          setPendingRemoval({
+                            title: `Retirer le membre « ${teamLabel} »`,
+                            message: `Voulez-vous retirer ${contactName} du module « ${module.title} » ?`,
+                            confirm: () => onRemoveContact(contact.id!),
+                          })
+                      : undefined
+                  }
+                >
+                  <AvatarSmall
+                    user={{
+                      firstname: contact.firstname,
+                      lastname: contact.lastname,
+                      avatar: contact.avatar ?? undefined,
+                    }}
+                    noImgClassName="flex size-10 select-none items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-content"
+                    imgClassName="size-10 rounded-full object-cover"
+                  />
+                  <span className="sr-only">{contactName}</span>
+                </RemovableModuleItem>
+              );
+            })}
+            {onAssignContacts ? (
+              <PermissionGuard action="update" object="module">
+                <button
+                  type="button"
+                  className="btn btn-circle btn-outline btn-primary border-dashed tooltip tooltip-top"
+                  data-tip={assignContactsLabel}
+                  aria-label={`${assignContactsLabel} au module ${module.title}`}
+                  disabled={isRemovingContact}
+                  onClick={() => onAssignContacts(module)}
+                >
+                  <UserPlus className="size-4" aria-hidden="true" />
+                </button>
+              </PermissionGuard>
+            ) : null}
+          </div>
+        )}
+      </HierarchicalListCard>
+      {pendingRemoval ? (
+        <RemoveModuleItemModal
+          title={pendingRemoval.title}
+          message={pendingRemoval.message}
+          onCancel={() => setPendingRemoval(null)}
+          onConfirm={() => {
+            pendingRemoval.confirm();
+            setPendingRemoval(null);
+          }}
+        />
+      ) : null}
     </article>
   );
 }
