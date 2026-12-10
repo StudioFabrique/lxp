@@ -10,6 +10,7 @@ const dashboardState = vi.hoisted(() => ({
   onboardingRequired: false,
   shouldAutoRedirect: false,
   hasFollowUp: false,
+  isLoadingLastLessons: false,
 }));
 
 vi.mock("../hooks/use-student-dashboard", () => ({
@@ -19,6 +20,7 @@ vi.mock("../hooks/use-student-dashboard", () => ({
     lastLesson: undefined,
     remainingLessons: [],
     hasLastLessons: false,
+    isLoadingLastLessons: dashboardState.isLoadingLastLessons,
     learningContext: {
       isLoading: false,
       isError: false,
@@ -42,6 +44,7 @@ vi.mock("../../follow-up-form/usePendingFollowUp", () => ({
   usePendingFollowUp: () => ({
     form: dashboardState.hasFollowUp ? { formId: 1 } : null,
     isError: false,
+    isLoading: false,
     retry: vi.fn(),
   }),
 }));
@@ -60,6 +63,7 @@ describe("StudentDashboard", () => {
     dashboardState.onboardingRequired = false;
     dashboardState.shouldAutoRedirect = false;
     dashboardState.hasFollowUp = false;
+    dashboardState.isLoadingLastLessons = false;
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -104,6 +108,20 @@ describe("StudentDashboard", () => {
 
     expect(container.querySelector(".grid")).not.toBeNull();
     expect(container.querySelector('a[href="/student/onboarding"]')).toBeNull();
+  });
+
+  it("affiche un squelette tant que les dernières leçons chargent", () => {
+    dashboardState.isLoadingLastLessons = true;
+    act(() =>
+      root.render(
+        <MemoryRouter>
+          <StudentDashboard />
+        </MemoryRouter>,
+      ),
+    );
+
+    expect(container.querySelector('[aria-label="Chargement de votre reprise"]')).not.toBeNull();
+    expect(container.textContent).not.toContain("Reprise du parcours");
   });
 
   it("remplace la reprise par le formulaire de suivi à remplir", () => {

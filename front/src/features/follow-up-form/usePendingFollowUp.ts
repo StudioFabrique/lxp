@@ -11,6 +11,7 @@ export function usePendingFollowUp(enabled: boolean) {
   return {
     form: query.data?.[0] ?? null,
     isError: query.isError,
+    isLoading: query.isLoading,
     retry: () => void query.refetch(),
   };
 }

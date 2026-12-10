@@ -24,6 +24,7 @@ const StudentDashboard = () => {
     lastLesson,
     remainingLessons,
     hasLastLessons,
+    isLoadingLastLessons,
     learningContext,
   } = useStudentDashboard();
 
@@ -34,6 +35,9 @@ const StudentDashboard = () => {
     learningContext.data?.hasAvailableContent === true &&
     learningContext.data.onboardingRequired &&
     !learningContext.data.shouldAutoRedirect;
+
+  // Tant qu'on ignore quoi reprendre, ne pas montrer une carte qui serait aussitôt remplacée.
+  const isLoadingResume = isLoadingLastLessons || followUp.isLoading;
 
   if (learningContext.isLoading) {
     return (
@@ -92,15 +96,23 @@ const StudentDashboard = () => {
               onRetry={followUp.retry}
             />
           ) : null}
-          {/* Un formulaire de suivi à remplir prend la place de la reprise. */}
-          {followUp.form ? <FollowUpHero form={followUp.form} /> : null}
-          {hasLastLessons && lastLesson ? (
+          {isLoadingResume ? (
+            <div role="status" aria-label="Chargement de votre reprise">
+              <div className="skeleton h-80 w-full rounded-xl" aria-hidden="true" />
+            </div>
+          ) : (
             <>
-              {followUp.form ? null : <ResumeActivity lastLesson={lastLesson} />}
-              <ResumeActivities lastLessons={remainingLessons} />
+              {/* Un formulaire de suivi à remplir prend la place de la reprise. */}
+              {followUp.form ? <FollowUpHero form={followUp.form} /> : null}
+              {hasLastLessons && lastLesson ? (
+                <>
+                  {followUp.form ? null : <ResumeActivity lastLesson={lastLesson} />}
+                  <ResumeActivities lastLessons={remainingLessons} />
+                </>
+              ) : followUp.form ? null : (
+                <ResumeParcours />
+              )}
             </>
-          ) : followUp.form ? null : (
-            <ResumeParcours />
           )}
           <StudentTimeline />
         </div>
