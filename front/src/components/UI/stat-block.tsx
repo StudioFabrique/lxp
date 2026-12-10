@@ -22,6 +22,7 @@ type StatBlockProps = PropsWithChildren<{
 /**
  * Bloc de statistique commun à toute l'application : libellé à gauche, chiffre à droite.
  * Sa hauteur suit son contenu, sans minimum : un vide sous le chiffre n'aurait aucun rôle.
+ * Étiré par un voisin plus haut, il reste centré verticalement.
  * `children` vient sous le chiffre (appel à l'action, par exemple).
  */
 export default function StatBlock({
@@ -36,7 +37,7 @@ export default function StatBlock({
   children,
 }: Readonly<StatBlockProps>) {
   return (
-    <BoxWrapper className={cn("gap-2 p-4 font-bold text-primary", className)}>
+    <BoxWrapper className={cn("justify-center gap-2 p-4 font-bold text-primary", className)}>
       <div
         aria-hidden={hideContentFromAssistiveTech || undefined}
         className="flex items-center justify-between gap-4"

@@ -1,3 +1,4 @@
+import { User } from "lucide-react";
 import HierarchicalListCard from "../../../components/UI/hierarchical-list-card/HierarchicalListCard";
 import { toTitleCase } from "../../../utils/helpers/text-helpers";
 import type { DropoutStudent } from "../api/dashboardIA.api";
@@ -24,6 +25,7 @@ export default function StudentAnalysisCard({
     <HierarchicalListCard
       label="Apprenant"
       title={name}
+      titleIcon={<User className="size-5 text-primary" />}
       truncateTitle
       action={<StudentStatusBadge student={student} />}
       to={`/admin/user/data/${student.userId}`}

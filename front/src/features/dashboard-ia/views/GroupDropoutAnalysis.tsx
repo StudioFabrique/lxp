@@ -1,4 +1,6 @@
 import { isAxiosError } from "axios";
+import toast from "react-hot-toast";
+import { isDemoBlockedError } from "../../../lib/axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CalendarDays,
@@ -18,6 +20,11 @@ import { groupAnalysisNameLines } from "../helpers/group-analysis-name";
 import StudentAnalysisCard from "../components/StudentAnalysisCard";
 import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
+/** En démonstration, le client HTTP annonce déjà le refus : pas de second message. */
+const notifyFailure = (error: unknown, message: string) => {
+  if (!isDemoBlockedError(error)) toast.error(message);
+};
+
 export default function GroupDropoutAnalysis() {
   const { groupId } = useParams();
   const location = useLocation();
@@ -31,7 +38,7 @@ export default function GroupDropoutAnalysis() {
   });
   const summary = query.data;
   const nameLines = groupAnalysisNameLines(
-    summary?.name ?? groupName ?? "Analyse du décrochage",
+    summary?.name ?? groupName ?? "",
   );
   const review = useMutation({
     mutationFn: () =>
@@ -43,6 +50,8 @@ export default function GroupDropoutAnalysis() {
       );
       await queryClient.invalidateQueries({ queryKey: ["dropout-summaries"] });
     },
+    onError: (error) =>
+      notifyFailure(error, "Impossible de prendre en compte cette alerte."),
   });
   const saveAlerts = useMutation({
     mutationFn: (disabledStudentIds: string[]) =>
@@ -64,6 +73,8 @@ export default function GroupDropoutAnalysis() {
         queryClient.invalidateQueries({ queryKey: ["dropout-group", groupId] }),
       ]);
     },
+    onError: (error) =>
+      notifyFailure(error, "Impossible d’enregistrer les alertes des apprenants."),
   });
   // La liste complète est envoyée : un seul enregistrement à la fois évite
   // qu'un second clic écrase le premier.
@@ -79,8 +90,13 @@ export default function GroupDropoutAnalysis() {
     <PageWrapper as="main">
       <Header
         icon={ChartNoAxesCombined}
-        title={nameLines[0]}
-        description={nameLines.slice(1).join(" / ")}
+        // Tant que le nom n'est pas chargé, le titre s'arrête avant le groupe.
+        title={
+          nameLines.length
+            ? `Analyse IA pour le groupe ${nameLines.join(" / ")}`
+            : "Analyse IA"
+        }
+        description="Repérez les apprenants à risque de décrochage d'après leur dernière analyse"
       >
         <Link to="/admin/group" className="btn btn-outline md:w-32 normal-case">
           Retour
@@ -104,18 +120,8 @@ export default function GroupDropoutAnalysis() {
             </button>
           ))}
       </Header>
-      {review.isError && (
-        <p role="alert" className="w-full text-sm text-error">
-          Impossible de prendre en compte cette alerte.
-        </p>
-      )}
-      {saveAlerts.isError && (
-        <p role="alert" className="w-full text-sm text-error">
-          Impossible d’enregistrer les alertes des apprenants.
-        </p>
-      )}
       <section
-        className="flex w-full flex-col gap-8"
+        className="flex w-full flex-col gap-4"
         aria-label="Analyse IA du groupe"
       >
         {query.isPending ? (
@@ -144,13 +150,13 @@ export default function GroupDropoutAnalysis() {
               />
               <StatBlock
                 icon={<CalendarDays className="size-6 text-primary" aria-hidden="true" />}
-                label="Date de la dernière analyse"
+                label="Dernière analyse"
                 value={new Date(summary.completedAt).toLocaleString("fr-FR")}
                 valueClassName="text-base lg:text-lg"
               />
             </div>
             <div className="flex flex-col gap-4">
-              <h2 className="text-xl font-semibold">Apprenants concernés</h2>
+              <h2 className="sr-only">Apprenants concernés</h2>
               {summary.students.length ? (
                 <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 xl:grid-cols-3">
                   {summary.students.map((student) => (
