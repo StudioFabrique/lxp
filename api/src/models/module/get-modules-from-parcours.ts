@@ -45,12 +45,15 @@ async function getModulesFromParcours(
     .first();
 
   if (!parcours) throw { statusCode: 404, message: "Parcours introuvable." };
-  const namedContacts = await enrichContactsWithNames([
-    ...parcours.contacts.map(({ contact }) => contact),
-    ...parcours.modules.flatMap(({ contacts }) =>
-      contacts.map(({ contact }) => contact),
-    ),
-  ]);
+  const namedContacts = await enrichContactsWithNames(
+    [
+      ...parcours.contacts.map(({ contact }) => contact),
+      ...parcours.modules.flatMap(({ contacts }) =>
+        contacts.map(({ contact }) => contact),
+      ),
+    ],
+    { withAvatar: true },
+  );
   const contactsByMongoId = new Map(
     namedContacts.map((contact) => [contact.idMdb, contact]),
   );
