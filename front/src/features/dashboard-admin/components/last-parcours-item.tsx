@@ -1,4 +1,3 @@
-import { Link } from "react-router";
 import type { FormationParcoursSummary } from "../interfaces/parcours-summary";
 import { Edit3, Plus } from "lucide-react";
 import { cn } from "../../../utils/cn";
@@ -43,7 +42,9 @@ type LastParcoursItemProps = {
   onExportParcours?: (
     parcours: FormationParcoursSummary["parcours"][number],
   ) => void;
-  exportingParcoursId?: number | null;
+  onUseParcoursAsTemplate?: (
+    parcours: FormationParcoursSummary["parcours"][number],
+  ) => void;
   fullWidth?: boolean;
   disableHoverScale?: boolean;
 };
@@ -59,7 +60,7 @@ const LastParcoursItem = ({
   onEditFormation,
   onDeleteParcours,
   onExportParcours,
-  exportingParcoursId = null,
+  onUseParcoursAsTemplate,
   fullWidth,
   disableHoverScale = false,
 }: LastParcoursItemProps) => {
@@ -84,6 +85,8 @@ const LastParcoursItem = ({
           alt: `Illustration du parcours ${item.title}`,
         },
         to: `/${baseRoute}/parcours/view/${item.id}`,
+        // Côté administration, la ligne cliquable suffit : pas de bouton d'ouverture en plus.
+        hideLinkAction: baseRoute === "admin",
         ariaLabel: `Prévisualiser le parcours ${item.title}`,
         action:
           isManagementView && baseRoute === "admin" && onDeleteParcours ? (
@@ -95,21 +98,24 @@ const LastParcoursItem = ({
                   dismissOverflow();
                   onDeleteParcours(parcours);
                 }}
-                onExport={onExportParcours}
-                isExporting={exportingParcoursId === item.id}
+                onExport={
+                  onExportParcours
+                    ? (parcours) => {
+                        dismissOverflow();
+                        onExportParcours(parcours);
+                      }
+                    : undefined
+                }
+                onUseAsTemplate={
+                  onUseParcoursAsTemplate
+                    ? (parcours) => {
+                        dismissOverflow();
+                        onUseParcoursAsTemplate(parcours);
+                      }
+                    : undefined
+                }
               />
             )
-          ) : baseRoute === "admin" && item.canManage !== false ? (
-            <PermissionGuard action="update" object="parcours">
-              <Link
-                className="btn btn-square btn-sm btn-ghost tooltip tooltip-left"
-                data-tip="Modifier le parcours"
-                to={`/admin/parcours/edit/${item.id}`}
-                aria-label={`Modifier le parcours ${item.title}`}
-              >
-                <Edit3 className="size-[1.2em]" />
-              </Link>
-            </PermissionGuard>
           ) : undefined,
       }))}
       action={

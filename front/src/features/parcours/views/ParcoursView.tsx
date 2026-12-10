@@ -1,8 +1,7 @@
 import { formatTitle } from "../../../utils/helpers/text-helpers";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { Fragment, useContext, useEffect, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import toast from "react-hot-toast";
+import { useQuery } from "@tanstack/react-query";
 import FadeWrapper from "../../../../src/components/wrappers/FadeWrapper";
 import Loader from "../../../../src/components/loaders/Loader";
 import Error404 from "../../../components/error404";
@@ -20,16 +19,14 @@ import ImageHeader from "../../../../src/components/image-header/image-header";
 import {
   ChartNoAxesCombined,
   ClipboardList,
-  Download,
   Edit,
   GraduationCap,
   Play,
   RocketIcon,
 } from "lucide-react";
-import FollowUpFormMissingModal from "../../follow-up-form/components/FollowUpFormMissingModal";
-import { useFollowUpFormShortcut } from "../../follow-up-form/useFollowUpFormShortcut";
 import { useParcoursFollowUp } from "../../follow-up-form/useParcoursFollowUp";
 import useParcoursView from "../hooks/useParcoursView";
+import { useParcoursQuickActions } from "../hooks/useParcoursQuickActions";
 import { usePublishParcours } from "../hooks/usePublishParcours";
 import ParcoursDraftNotice from "../components/display/parcours-draft-notice";
 import PublishParcoursModal from "../components/edit/preview/PublishParcoursModal";
@@ -40,7 +37,6 @@ import PermissionGuard from "../../../components/guards/PermissionGuard";
 import { AuthContext } from "../../../store/AuthProvider";
 import { hasRoleRank } from "../../../utils/helpers/user-role";
 import { AbilityContext } from "../../../rbac/AbilityProvider";
-import { parcoursApi } from "../api/parcours.api";
 import { cn } from "../../../utils/cn";
 import { useDemoMode } from "../../../store/DemoContext";
 import {
@@ -104,43 +100,16 @@ const ParcoursView = () => {
   const canPublish = isDraft && hasRoleRank(user, [0, 1]);
   const publication = usePublishParcours(canPublish);
 
-  const followUpForm = useFollowUpFormShortcut(Number(id));
   const satisfactionFormId = useParcoursFollowUp(
     Number(id),
     currentRoute[0] === "student" && !demoMode,
   );
 
-  const exportParcoursMutation = useMutation({
-    mutationFn: () => parcoursApi.mutations.exportParcours(Number(id)),
-    onSuccess: ({ archive, contentDisposition }) => {
-      const encodedFilename = contentDisposition?.match(
-        /filename\*=UTF-8''([^;]+)/i,
-      )?.[1];
-      const plainFilename = contentDisposition?.match(
-        /filename="?([^";]+)"?/i,
-      )?.[1];
-      const fallbackFilename = `${
-        parcoursInfos?.title
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .replace(/[^a-zA-Z0-9]+/g, "-")
-          .replace(/^-|-$/g, "")
-          .toLowerCase() || "parcours"
-      }.zip`;
-      const filename = encodedFilename
-        ? decodeURIComponent(encodedFilename)
-        : plainFilename || fallbackFilename;
-      const url = URL.createObjectURL(archive);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-      toast.success("Archive du parcours téléchargée.");
-    },
-    onError: () => toast.error("Le parcours n'a pas pu être exporté."),
+  const quickActions = useParcoursQuickActions({
+    parcoursId: Number(id),
+    title: parcoursInfos?.title ?? "",
+    formationId: parcours.formation?.id,
+    canManage: parcours.canManage !== false,
   });
 
   const handleClickResume = () => {
@@ -193,21 +162,7 @@ const ParcoursView = () => {
                 icon: Edit,
                 to: `/admin/parcours/edit/${id}`,
               },
-              {
-                label: "Exporter (.zip)",
-                icon: Download,
-                onSelect: () => exportParcoursMutation.mutate(),
-                permission: { action: "read", object: "parcours" },
-                hidden: !hasRoleRank(user, [0, 1]),
-                pending: exportParcoursMutation.isPending,
-              },
-              {
-                label: "Gérer le formulaire de suivi",
-                icon: ClipboardList,
-                onSelect: followUpForm.open,
-                hidden: !hasRoleRank(user, [0, 1]),
-                pending: followUpForm.isPending,
-              },
+              ...quickActions.actions,
             ]}
           />
         ) : satisfactionFormId !== null ? (
@@ -331,12 +286,7 @@ const ParcoursView = () => {
           onCancel={publication.cancel}
         />
       ) : null}
-      {followUpForm.isMissing && (
-        <FollowUpFormMissingModal
-          onCancel={followUpForm.close}
-          onConfirm={followUpForm.create}
-        />
-      )}
+      {canEditParcours ? quickActions.modals : null}
     </PageWrapper>
   );
 };

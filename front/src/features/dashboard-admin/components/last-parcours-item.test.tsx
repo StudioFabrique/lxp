@@ -64,18 +64,10 @@ describe("LastParcoursItem", () => {
 
     expect(markup).not.toContain("parcours-actions-11");
     expect(markup).toContain("Prévisualiser le parcours Parcours test");
-    expect(markup).toContain(
-      'aria-label="Modifier le parcours Parcours test"',
-    );
-    expect(markup).toContain('/admin/parcours/edit/11');
+    expect(markup).not.toContain("Modifier le parcours");
+    expect(markup).not.toContain("/admin/parcours/edit/11");
+    expect(markup).not.toContain("btn-square");
     expect(markup).toContain("min-h-52");
-  });
-
-  it("limite le tooltip au bouton d'édition", () => {
-    const markup = renderCard();
-
-    expect(markup).not.toContain('data-tip="Parcours test"');
-    expect(markup).toContain('data-tip="Modifier le parcours"');
   });
 
   it("transmet la formation au bouton d'ajout", async () => {
