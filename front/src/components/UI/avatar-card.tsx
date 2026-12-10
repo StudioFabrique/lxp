@@ -37,15 +37,17 @@ export default function AvatarCard({
   return (
     <>
       <span className="text-xs flex items-start gap-x-4">
-        <AvatarSmall
-          user={{
-            avatar: avatarSrc ?? undefined,
-            firstname,
-            lastname: lastname.join(" "),
-          }}
-          noImgClassName="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-content"
-          imgClassName="size-12 shrink-0 rounded-full object-cover"
-        />
+        {/* Couleurs par défaut de l'avatar, communes aux listes et lisibles sur tous les thèmes. */}
+        <span className="shrink-0">
+          <AvatarSmall
+            user={{
+              avatar: avatarSrc ?? undefined,
+              firstname,
+              lastname: lastname.join(" "),
+            }}
+            size={12}
+          />
+        </span>
         <div className="h-5/6 flex-1 flex flex-col gap-y-2">
           <h2 className="font-bold capitalize">
             {username}

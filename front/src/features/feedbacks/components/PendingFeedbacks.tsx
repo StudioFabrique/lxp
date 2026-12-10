@@ -8,15 +8,30 @@ import AvatarCard from "../../../components/UI/avatar-card";
 import Modal from "../../../components/UI/modal/modal";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
+import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
+import TablePagination from "../../../components/table/TablePagination";
+import { formatNumber } from "../../../utils/helpers/format-number";
+import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 import { MessageSquare } from "lucide-react";
+
+/** Trois rangées de trois cartes. */
+const FEEDBACKS_PER_PAGE = 9;
 
 export default function PendingFeedbacks() {
   const { socket } = useContext(AuthContext);
-  const { data, isPending, isError } = usePendingFeedbacks();
+  const { data, isPending, isError, error, refetch } = usePendingFeedbacks();
   const feedbacks = data?.response ?? [];
 
   const [feedbackToReview, setFeedbackToReview] = useState<StudentFeedback | null>(null);
   const [reviewMessage, setReviewMessage] = useState("");
+  const [page, setPage] = useState(1);
+  const maxPage = Math.max(1, Math.ceil(feedbacks.length / FEEDBACKS_PER_PAGE));
+  // Un feedback traité disparaît de la liste : la dernière page peut se vider.
+  const currentPage = Math.min(page, maxPage);
+  const visibleFeedbacks = feedbacks.slice(
+    (currentPage - 1) * FEEDBACKS_PER_PAGE,
+    currentPage * FEEDBACKS_PER_PAGE,
+  );
 
   const reviewFeedback = (_studentId: string, feedbackId: string) => {
     const feedback = feedbacks.find((item) => item._id === feedbackId);
@@ -38,17 +53,20 @@ export default function PendingFeedbacks() {
   };
 
   return (
-    <div className="flex flex-col gap-y-2 w-full">
-      <h2 className="font-bold">À traiter</h2>
+    <section className="flex w-full flex-col gap-4" aria-label="Feedbacks à traiter">
       {isPending ? (
         <LoadingSkeleton variant="rows" label="Chargement des feedbacks" />
       ) : isError ? (
-        <p role="alert">Impossible de charger les feedbacks à traiter.</p>
+        <ErrorStatePlaceholder
+          title="Impossible de charger les feedbacks à traiter"
+          description={getApiErrorMessage(error, "Réessayez dans un instant.")}
+          onRetry={() => void refetch()}
+        />
       ) : feedbacks.length > 0 ? (
-        <ul className="flex flex-col gap-y-2">
-          {feedbacks.map((item) => (
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          {visibleFeedbacks.map((item) => (
             <li key={item._id}>
-              <BoxWrapper>
+              <BoxWrapper className="justify-between">
                 <AvatarCard
                   _id={item._id}
                   avatarSrc={item.avatar}
@@ -67,6 +85,17 @@ export default function PendingFeedbacks() {
       ) : (
         <EmptyStatePlaceholder compact icon={MessageSquare} title="Aucun feedback à traiter" />
       )}
+      {feedbacks.length > FEEDBACKS_PER_PAGE ? (
+        <TablePagination
+          leftText={`À traiter : ${formatNumber(feedbacks.length)}`}
+          currentPage={currentPage}
+          maxPage={maxPage}
+          scrollToTopOnChange={false}
+          onSetCurrentPage={setPage}
+          onSetPreviousPage={() => setPage(Math.max(1, currentPage - 1))}
+          onSetNextPage={() => setPage(Math.min(maxPage, currentPage + 1))}
+        />
+      ) : null}
       {feedbackToReview && (
         <Modal
           title={`Reviewer le feedback de ${feedbackToReview.name}`}
@@ -90,6 +119,6 @@ export default function PendingFeedbacks() {
           </label>
         </Modal>
       )}
-    </div>
+    </section>
   );
 }
