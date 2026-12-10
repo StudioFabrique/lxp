@@ -165,7 +165,8 @@ describe("assistant virtuel de l'application", () => {
         expect(bubble()).not.toContain("1 / 1");
         expect(document.activeElement).toBe(button);
         expect(document.body.textContent).not.toContain("Terminer");
-        await act(async () => { findButton("Quitter le tutoriel").click(); });
+        expect(document.querySelector('button[aria-label="Quitter le tutoriel"]')).toBeNull();
+        await act(async () => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); });
         expect(document.querySelector("[data-chatbot-bubble]")).toBeNull();
       });
 
@@ -203,7 +204,7 @@ describe("assistant virtuel de l'application", () => {
         await render(true);
         addFirstFormationButton();
         await flush();
-        await act(async () => { findButton("Quitter le tutoriel").click(); });
+        await act(async () => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); });
         document.querySelector("[data-chatbot-target]")?.remove();
         await flush();
         addFirstFormationButton();
