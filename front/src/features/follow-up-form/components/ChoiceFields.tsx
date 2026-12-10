@@ -3,6 +3,7 @@ import { useFieldArray, useFormContext } from "react-hook-form";
 import { cn } from "../../../utils/cn";
 import { formatNumber } from "../../../utils/helpers/format-number";
 import { followUpLimits, type FollowUpFormValues } from "../follow-up-form.schema";
+import ModifiedIndicator from "../../../components/form/ModifiedIndicator";
 
 const ChoiceFields = ({ questionIndex }: { questionIndex: number }) => {
   const {
@@ -17,7 +18,7 @@ const ChoiceFields = ({ questionIndex }: { questionIndex: number }) => {
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-2 text-sm font-bold">Choix proposés</legend>
+      <legend className="mb-2 text-sm font-bold">Choix proposés *<ModifiedIndicator name={`questions.${questionIndex}.choices`} /></legend>
       <div className="flex flex-col gap-3">
         {fields.map((field, index) => {
           const error = errors.questions?.[questionIndex]?.choices?.[index]?.value;

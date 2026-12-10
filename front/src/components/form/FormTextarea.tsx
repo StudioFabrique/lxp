@@ -6,6 +6,7 @@ import {
   UseFormRegister,
 } from "react-hook-form";
 import { cn } from "../../utils/cn";
+import ModifiedIndicator from "./ModifiedIndicator";
 
 interface FormTextareaProps<TFieldValues extends FieldValues> {
   label: string;
@@ -31,6 +32,7 @@ const FormTextarea = <TFieldValues extends FieldValues,>({
     <div className="flex flex-col gap-y-2 w-full">
       <label htmlFor={fieldId} className="text-sm font-bold">
         {label}
+        <ModifiedIndicator name={name} />
       </label>
       <textarea
         {...register(name)}

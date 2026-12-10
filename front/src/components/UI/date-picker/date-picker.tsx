@@ -1,6 +1,6 @@
 import * as Popover from "@radix-ui/react-popover";
 import { CalendarDays, ChevronDown } from "lucide-react";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { DayPicker, type Matcher } from "react-day-picker";
 import { fr } from "react-day-picker/locale";
 import "react-day-picker/style.css";
@@ -16,6 +16,8 @@ type Props = {
   id?: string;
   name?: string;
   label?: string;
+  /** Complément affiché à droite du libellé (point de modification). */
+  labelAddon?: ReactNode;
   disabled?: boolean;
   min?: string;
   max?: string;
@@ -45,6 +47,7 @@ const DatePicker = ({
   id,
   name,
   label,
+  labelAddon,
   disabled = false,
   min,
   max,
@@ -98,6 +101,7 @@ const DatePicker = ({
       {label && (
         <label htmlFor={triggerId} className="text-sm font-medium">
           {label}
+          {labelAddon}
         </label>
       )}
 

@@ -55,6 +55,7 @@ export default function AssignModuleContactsModal({
       onLeftClick={onClose}
       onRightClick={() => void onSubmit(selectedContactIds)}
       rightDisabled={selectedContactIds.length === 0}
+      rightDisabledReason={"Sélectionnez au moins un membre"}
       isSubmitting={isSubmitting}
       modalBoxStyle="w-11/12 max-w-xl"
       dialogAdditionalClass="z-40"

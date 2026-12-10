@@ -25,6 +25,7 @@ import TableActionsButtons from "../../../components/table/TableActionsButtons";
 import TableActionsModal from "../../../components/table/TableActionsModal";
 import { cn } from "../../../utils/cn";
 import { formatNumber } from "../../../utils/helpers/format-number";
+import { NO_CHANGES_REASON } from "../../../components/form/save-block-reasons";
 
 const TagsHome = () => {
   const navigate = useNavigate();
@@ -116,10 +117,12 @@ const TagsHome = () => {
             btn?.click();
           }}
           isSubmitting={isSubmitting}
-          rightDisabled={!editId && !canSubmitTags}
+          rightDisabled={!canSubmitTags}
+rightDisabledReason={editId ? NO_CHANGES_REASON : "Ajoutez au moins un tag"}
         >
           {editId ? (
             <TagsHomeEditing
+              onCanSubmitChange={setCanSubmitTags}
               tag={
                 data.find((t) => t.id === +editId) ?? {
                   id: +editId,

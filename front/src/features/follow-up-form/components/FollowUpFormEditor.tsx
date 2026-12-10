@@ -19,6 +19,13 @@ import type {
 } from "../follow-up-form.types";
 import QuestionFields from "./QuestionFields";
 import SendDelayField from "./SendDelayField";
+import ModifiedFieldsProvider from "../../../components/form/ModifiedFieldsProvider";
+import { useHasFormChanges } from "../../../components/form/useHasFormChanges";
+import DisabledReason from "../../../components/UI/disabled-reason";
+import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../components/form/save-block-reasons";
+import { sendDelayLabels, type SendDelay } from "../send-delay";
+import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
 
 type Props = {
   parcours: FollowUpFormParcours;
@@ -43,6 +50,7 @@ const FollowUpFormEditor = ({
     resolver: zodResolver(followUpFormSchema),
     defaultValues,
   });
+  const hasChanges = useHasFormChanges(form.control);
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "questions",
@@ -50,12 +58,28 @@ const FollowUpFormEditor = ({
 
   return (
     <FormProvider {...form}>
+      <ModifiedFieldsProvider control={form.control} enabled={permission === "update"}>
       <form
         id={formId}
         className="flex flex-col gap-4"
         noValidate
-        onSubmit={form.handleSubmit((values) => {
-          if (!isSaving) onSubmit(toPayload(values));
+        onSubmit={form.handleSubmit(async (values) => {
+          if (isSaving) return;
+          if (permission === "update") {
+            const changes = describeChanges(
+              form.formState.defaultValues,
+              values,
+              {
+                sendDelay: {
+                  label: "Délai d'envoi",
+                  format: (value) => sendDelayLabels[value as SendDelay],
+                },
+                questions: "Questions",
+              },
+            );
+            if (!(await confirmChanges(changes))) return;
+          }
+          onSubmit(toPayload(values));
         })}
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
@@ -97,13 +121,16 @@ const FollowUpFormEditor = ({
         }
         endActions={
           <PermissionGuard action={permission} object="parcours">
-            <button type="submit" form={formId} className="btn btn-primary" disabled={isSaving}>
+            <DisabledReason reason={hasChanges ? undefined : permission === "update" ? NO_CHANGES_REASON : EMPTY_FORM_REASON} position="left">
+<button type="submit" form={formId} className="btn btn-primary" disabled={isSaving || !hasChanges}>
               {isSaving && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
               {submitLabel}
             </button>
+</DisabledReason>
           </PermissionGuard>
         }
       />
+      </ModifiedFieldsProvider>
     </FormProvider>
   );
 };

@@ -23,6 +23,8 @@ import activityIconType from "../../../utils/helpers/activity-icon-type";
 import { cn } from "../../../utils/cn";
 import { formatNumber } from "../../../utils/helpers/format-number";
 import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
+import ModifiedFieldsProvider from "../../../components/form/ModifiedFieldsProvider";
+import { NO_CHANGES_REASON } from "../../../components/form/save-block-reasons";
 
 export default function ResourceAdd({
   readOnly = false,
@@ -42,6 +44,10 @@ export default function ResourceAdd({
     (activity) => activity.id === state.previewActivity?.id,
   );
   const form = (
+    <ModifiedFieldsProvider
+      control={state.control}
+      enabled={state.mode === "update"}
+    >
     <ResourceForm
       mode={state.mode}
       data={state.data}
@@ -53,7 +59,9 @@ export default function ResourceAdd({
       onTagError={state.setTagError}
       onSetFile={state.setFile}
       showSubmitButton={!showSettings}
+        hasChanges={state.hasChanges}
     />
+    </ModifiedFieldsProvider>
   );
 
   return (
@@ -245,6 +253,8 @@ export default function ResourceAdd({
           onLeftClick={() => setShowSettings(false)}
           rightLabel="Mettre à jour la ressource"
           onRightClick={state.handleSubmitForm}
+          rightDisabled={!state.hasChanges}
+rightDisabledReason={NO_CHANGES_REASON}
           isSubmitting={state.isSubmitting}
           actionsClassName="w-full justify-between"
           rightClassName="btn-primary text-primary-content"

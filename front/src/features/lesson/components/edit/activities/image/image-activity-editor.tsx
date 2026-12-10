@@ -9,6 +9,8 @@ import { ACTIVITIES } from "../../../../../../config/urls";
 import DialogImages from "../../../../../mediatheque/components/dialog-images";
 import useEditImageActivity from "./use-edit-image-activity";
 import ActivityHeader from "../activity-header";
+import DisabledReason from "../../../../../../components/UI/disabled-reason";
+import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../../../../components/form/save-block-reasons";
 
 type Props = {
   activity?: Activity;
@@ -30,6 +32,7 @@ export default function ImageActivityEditor({
   const {
     watch,
     errors,
+    hasChanges,
     handleSubmit,
     isLoading,
     reset,
@@ -111,11 +114,14 @@ export default function ImageActivityEditor({
             <button type="button" className="btn btn-secondary" onClick={() => reset()}>
               Réinitialiser
             </button>
-            <SubmitButton
+            <DisabledReason reason={hasChanges ? undefined : activity ? NO_CHANGES_REASON : EMPTY_FORM_REASON} position="left">
+<SubmitButton
+              isDisabled={!hasChanges}
               label="Sauvegarder"
               isLoading={isLoading}
               loadingLabel="En cours..."
             />
+</DisabledReason>
           </div>
         </form>
       </span>

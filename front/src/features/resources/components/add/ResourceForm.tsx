@@ -14,6 +14,9 @@ import {
   partitionTagInput,
   splitTagNames,
 } from "../../../tags/helpers/tag-selection";
+import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
+import DisabledReason from "../../../../components/UI/disabled-reason";
+import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../../components/form/save-block-reasons";
 
 type Props = {
   mode: "create" | "update";
@@ -30,6 +33,7 @@ type Props = {
   onTagError: (tagError: boolean) => void;
   onSetFile: (file: File | null) => void;
   showSubmitButton?: boolean;
+  hasChanges?: boolean;
 };
 
 let i = 0;
@@ -45,6 +49,7 @@ export default function ResourceForm({
   onTagError,
   onSetFile,
   showSubmitButton = true,
+  hasChanges = true,
 }: Readonly<Props>) {
   const [inputTag, setInputTag] = useState<string>("");
   const { handleSelectedFile } = useImageUpload(5000000, onSetFile);
@@ -106,12 +111,15 @@ export default function ResourceForm({
       <form className="flex flex-col gap-y-4 mt-4" onSubmit={onSubmit}>
         <FormInput
           placeholder="Titre de la ressource"
-          label="Titre"
+          label="Titre *"
           name="title"
           register={data.register}
           error={data.errors.title}
         />
-        <label>Tags</label>
+        <label>
+          Tags
+          <ModifiedIndicator name="tags" />
+        </label>
         <span className="flex items-center gap-x-2 w-full">
           <input
             className={style}
@@ -141,11 +149,15 @@ export default function ResourceForm({
           register={data.register}
           error={data.errors.description}
         />
-        <FormUploadImage onSetFile={handleSelectedFile} />
+        <div className="flex items-center">
+          <FormUploadImage onSetFile={handleSelectedFile} />
+          <ModifiedIndicator name="file" />
+        </div>
         {showSubmitButton && (
           <div className="w-full flex justify-end">
-            <button
-              disabled={isLoading}
+            <DisabledReason reason={hasChanges ? undefined : mode === "update" ? NO_CHANGES_REASON : EMPTY_FORM_REASON} position="left">
+<button
+              disabled={isLoading || !hasChanges}
               className="btn btn-primary"
               type="submit"
             >
@@ -160,6 +172,7 @@ export default function ResourceForm({
                 "Mettre à jour la ressource"
               )}
             </button>
+</DisabledReason>
           </div>
         )}
       </form>

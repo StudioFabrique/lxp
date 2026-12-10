@@ -9,6 +9,7 @@ import { showFormErrors } from "../../../../components/form/form-errors";
 import type Tag from "../../../../utils/interfaces/tag";
 import CourseContentImport from "./course-content-import";
 import type { CourseContentValues } from "./course-form.types";
+import DisabledReason from "../../../../components/UI/disabled-reason";
 
 type Props = {
   /** Tags du module, proposés pour rechercher du contenu existant. */
@@ -80,7 +81,8 @@ export default function CourseContentModal({
           <button type="button" className="btn btn-ghost" onClick={onClose} disabled={isSubmitting}>
             Passer
           </button>
-          <button
+          <DisabledReason reason={selectedContents.length > 0 ? undefined : "Sélectionnez au moins un contenu"} position="left">
+<button
             type="submit"
             form="course-content-form"
             className="btn btn-primary"
@@ -89,6 +91,7 @@ export default function CourseContentModal({
             {isSubmitting && <LoaderCircle className="size-4 animate-spin" />}
             Importer le contenu
           </button>
+</DisabledReason>
         </div>
       </div>
     </dialog>,

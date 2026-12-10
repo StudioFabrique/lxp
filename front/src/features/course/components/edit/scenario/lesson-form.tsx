@@ -6,6 +6,7 @@ import Tag from "../../../../../../src/utils/interfaces/tag";
 import LessonTags from "./lesson-tag";
 import TagItem from "../../../../../components/UI/tag-item/tag-item";
 import { cn } from "../../../../../utils/cn";
+import ModifiedIndicator from "../../../../../components/form/ModifiedIndicator";
 
 interface LessonFormProps {
   children: ReactNode;
@@ -35,7 +36,7 @@ const LessonForm = React.forwardRef<HTMLInputElement, LessonFormProps>(
       >
         <div className="flex flex-col gap-y-4">
           <label className="font-bold" htmlFor="title">
-            Titre du contenu *
+            Titre du contenu *<ModifiedIndicator name="title" />
           </label>
           <input
             className={setInputStyle(Boolean(errors.title))}
@@ -49,7 +50,7 @@ const LessonForm = React.forwardRef<HTMLInputElement, LessonFormProps>(
 
         <div className="flex flex-col gap-y-4">
           <label className="font-bold" htmlFor="description">
-            Description <span className="font-normal opacity-60">(optionnelle)</span>
+            Description <span className="font-normal opacity-60">(optionnelle)</span><ModifiedIndicator name="description" />
           </label>
           <textarea
             className={setAreaStyle(Boolean(errors.description))}
@@ -61,7 +62,7 @@ const LessonForm = React.forwardRef<HTMLInputElement, LessonFormProps>(
 
         <div className="w-full flex flex-col gap-y-4">
           <span className="w-full flex justify-between items-center gap-x-2">
-            <p className="flex-1 font-bold">Tag *</p>
+            <p className="flex-1 font-bold">Tag *<ModifiedIndicator name="tagId" format={(id) => props.tags?.find((tag) => tag.id === id)?.name} /></p>
             <div>
               <LessonTags list={props.tags} onAddItems={props.onSetTag} />
             </div>
@@ -76,7 +77,7 @@ const LessonForm = React.forwardRef<HTMLInputElement, LessonFormProps>(
         </div>
 
         <div className="flex flex-col gap-y-4">
-          <h2>Modalité</h2>
+          <h2>Modalité *<ModifiedIndicator name="modalite" /></h2>
           <span className="w-full grid grid-cols-3 gap-4">
             <label
               className="w-full flex gap-x-4 items-center border border-base-300/50 bg-base-300/50 rounded-md p-2"

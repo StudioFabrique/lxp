@@ -29,6 +29,7 @@ import EmailTemplateSettings, {
   type EmailTemplateId,
 } from "./email-template-settings";
 import { cn } from "../../../utils/cn";
+import { storeThemePreference } from "../../../utils/helpers/store-theme-preference";
 import RoleLabelsSettings from "./role-labels-settings";
 import { profileKeys } from "../api/profile.keys";
 import {
@@ -36,6 +37,12 @@ import {
   type RoleLabels,
 } from "../../role/helpers/role-labels";
 import { formatNumber } from "../../../utils/helpers/format-number";
+import ModifiedIndicator from "../../../components/form/ModifiedIndicator";
+import DisabledReason from "../../../components/UI/disabled-reason";
+import { NO_CHANGES_REASON } from "../../../components/form/save-block-reasons";
+import { emailTemplates } from "./email-template-settings.utils";
+import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
 
 const emptySettings: InstanceSettings = {
   name: "",
@@ -152,6 +159,41 @@ export default function InstanceGeneralSettings() {
     setBackgroundColor,
   ]);
 
+  // Les cartes du bas s'enregistrent à part, avec les valeurs déjà enregistrées :
+  // elles attendent que les modifications du haut de page le soient.
+  const hasUnsavedChanges =
+    !isLoading &&
+    (name !== initialSettings.name ||
+      website !== initialSettings.website ||
+      backgroundColor.toLowerCase() !== initialBackgroundColor.toLowerCase() ||
+      enabledThemes.length !== initialSettings.enabledThemes.length ||
+      enabledThemes.some(
+        (theme) => !initialSettings.enabledThemes.includes(theme),
+      ) ||
+      logo.file !== null ||
+      deleteLogo);
+  const blockedReason = hasUnsavedChanges
+    ? "Veuillez sauvegarder vos changements apportés plus haut"
+    : undefined;
+
+  // Un thème appliqué avant d'être enregistré n'a pas été mémorisé : sans cela,
+  // le rechargement qui suit la sauvegarde reviendrait à l'ancien thème.
+  const keepAppliedTheme = (savedThemes: readonly string[]) => {
+    const applied = document.documentElement.getAttribute("data-theme");
+    if (
+      !applied ||
+      !savedThemes.includes(applied) ||
+      availableLightThemes.includes(applied) ||
+      availableDarkThemes.includes(applied)
+    ) {
+      return;
+    }
+    storeThemePreference(
+      applied,
+      lightThemes.some((theme) => theme === applied) ? "light" : "dark",
+    );
+  };
+
   const save = async (
     scope: "general" | "email" | "roles",
     roleLabels?: RoleLabels,
@@ -179,6 +221,39 @@ export default function InstanceGeneralSettings() {
       scope === "general"
         ? instanceIdentitySchema.parse(identityForm.getValues())
         : { ...initialSettings, color: initialBackgroundColor };
+    if (scope === "general") {
+      const themeNames = {
+        label: "Thèmes accessibles",
+        format: (value: unknown) =>
+          (value as string[]).map((theme) => themeLabels[theme] ?? theme).join(", "),
+      };
+      const changes = describeChanges(
+        { ...initialSettings, color: initialBackgroundColor },
+        { ...identity, enabledThemes },
+        {
+          name: "Nom de l’organisme",
+          website: "Site internet",
+          color: "Couleur de fond du logo",
+          enabledThemes: themeNames,
+        },
+      );
+      if (logo.file) changes.push({ label: "Nouveau logo" });
+      if (deleteLogo) changes.push({ label: "Suppression du logo" });
+      if (!(await confirmChanges(changes))) return false;
+    } else if (scope === "email") {
+      const changes = describeChanges(
+        initialSettings,
+        { emailTemplate: draftEmailTemplate },
+        {
+          emailTemplate: {
+            label: "Template de l’e-mail",
+            format: (id) =>
+              emailTemplates.find((template) => template.id === id)?.name,
+          },
+        },
+      );
+      if (!(await confirmChanges(changes))) return false;
+    }
     setIsSaving(true);
     try {
       const payload = new FormData();
@@ -219,6 +294,7 @@ export default function InstanceGeneralSettings() {
         });
         toast.success("Les noms des rôles ont été mis à jour.");
       } else {
+        keepAppliedTheme(updatedSettings.enabledThemes);
         window.location.reload();
       }
       return true;
@@ -309,16 +385,18 @@ export default function InstanceGeneralSettings() {
         description="Personnalisez l’identité et l’accueil de votre organisme."
         icon={Settings}
       >
-        <button
+        <DisabledReason reason={!isLoading && !hasUnsavedChanges ? NO_CHANGES_REASON : undefined} position="left">
+<button
           type="button"
           className="btn btn-primary min-w-32 normal-case"
           data-chatbot-target="instance-save"
-          disabled={isLoading || isSaving}
+          disabled={isLoading || isSaving || !hasUnsavedChanges}
           onClick={() => void save("general")}
         >
           {isSaving && <LoaderCircle className="h-4 w-4 animate-spin" />}
           {isSaving ? "Sauvegarde…" : "Tout sauvegarder"}
         </button>
+</DisabledReason>
       </Header>
       <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
         <BoxWrapper className="h-auto gap-6 overflow-visible">
@@ -342,7 +420,10 @@ export default function InstanceGeneralSettings() {
               className="flex flex-col gap-6"
             >
               <label className="flex flex-col gap-2">
-                <span className="text-sm font-bold">Nom de l’organisme</span>
+                <span className="text-sm font-bold">
+                  Nom de l’organisme *
+                  <ModifiedIndicator when={!isLoading && name !== initialSettings.name} previous={initialSettings.name} />
+                </span>
                 <input
                   className="input input-bordered w-full max-w-xl focus:outline-none"
                   value={settings.name}
@@ -357,6 +438,7 @@ export default function InstanceGeneralSettings() {
                   <span className="font-normal text-base-content/60">
                     (optionnel)
                   </span>
+                  <ModifiedIndicator when={!isLoading && website !== initialSettings.website} previous={initialSettings.website} />
                 </span>
                 <input
                   type="text"
@@ -409,6 +491,16 @@ export default function InstanceGeneralSettings() {
                       : undefined
                   }
                   helpText="JPG ou PNG, 500 Ko maximum"
+                  labelAddon={
+                    <ModifiedIndicator
+                      when={
+                        logo.file !== null ||
+                        deleteLogo ||
+                        backgroundColor.toLowerCase() !==
+                          initialBackgroundColor.toLowerCase()
+                      }
+                    />
+                  }
                 />
               </div>
             </fieldset>
@@ -449,7 +541,20 @@ export default function InstanceGeneralSettings() {
                 return (
                   <section key={mode}>
                     <div className="mb-3 flex items-center justify-between gap-3">
-                      <h3 className="text-sm font-bold">{label}</h3>
+                      <h3 className="text-sm font-bold">
+                        {label} *
+                        <ModifiedIndicator
+                          previous={themeList.filter((theme) => initialSettings.enabledThemes.includes(theme)).map((theme) => themeLabels[theme] ?? theme)}
+                          when={
+                            !isLoading &&
+                            themeList.some(
+                              (theme) =>
+                                settings.enabledThemes.includes(theme) !==
+                                initialSettings.enabledThemes.includes(theme),
+                            )
+                          }
+                        />
+                      </h3>
                       <span className="badge badge-ghost text-xs">
                         {formatNumber(enabledThemes.length)} actifs
                       </span>
@@ -617,6 +722,7 @@ export default function InstanceGeneralSettings() {
         </BoxWrapper>
       </div>
       <EmailTemplateSettings
+        blockedReason={blockedReason}
         selectedTemplate={settings.emailTemplate}
         draftTemplate={draftEmailTemplate}
         instanceName={settings.name}
@@ -636,6 +742,7 @@ export default function InstanceGeneralSettings() {
         onSendTest={() => void sendTestEmail()}
       />
       <RoleLabelsSettings
+        blockedReason={blockedReason}
         labels={resolveRoleLabels(settings.roleLabels)}
         disabled={isLoading || isSaving}
         onSave={(labels) => save("roles", labels)}

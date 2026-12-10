@@ -53,6 +53,7 @@ export default function AssignModuleSkillsModal({
       onLeftClick={onClose}
       onRightClick={() => void onSubmit(selectedSkillIds)}
       rightDisabled={selectedSkillIds.length === 0}
+      rightDisabledReason={"Sélectionnez au moins une compétence"}
       isSubmitting={isSubmitting}
       modalBoxStyle="w-11/12 max-w-xl"
       dialogAdditionalClass="z-40"

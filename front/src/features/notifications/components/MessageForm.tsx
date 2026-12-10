@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useEffect } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
@@ -28,8 +28,15 @@ import MessagePreview from "./MessagePreview";
 import PreviewRecipients from "./PreviewRecipients";
 import RecipientsDrawer from "./RecipientsDrawer";
 import TemplateLibraryModal from "./TemplateLibraryModal";
+import { useHasFormChanges } from "../../../components/form/useHasFormChanges";
 
-const MessageForm = ({ groups }: { groups: TargetGroup[] }) => {
+type Props = {
+  groups: TargetGroup[];
+  /** Le bouton d'envoi est hors du formulaire : il attend une première saisie. */
+  onHasChanges?: (hasChanges: boolean) => void;
+};
+
+const MessageForm = ({ groups, onHasChanges }: Props) => {
   const navigate = useNavigate();
   const formRef = useRef<HTMLFormElement>(null);
   // Le message occupe la hauteur restante de la page.
@@ -72,6 +79,11 @@ const MessageForm = ({ groups }: { groups: TargetGroup[] }) => {
       toast.error(getApiErrorMessage(error, "Le message n'a pas pu être envoyé."));
     },
   });
+
+  const hasChanges = useHasFormChanges(form.control);
+  useEffect(() => {
+    onHasChanges?.(hasChanges);
+  }, [hasChanges, onHasChanges]);
 
   return (
     <FormProvider {...form}>

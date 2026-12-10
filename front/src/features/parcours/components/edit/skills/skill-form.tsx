@@ -10,6 +10,10 @@ import DrawerFormButtons from "../../../../../components/UI/drawer-form-buttons/
 import BoxWrapper from "../../../../../../src/components/wrappers/BoxWrapper";
 import BadgeList from "./badge/badge-list.component";
 import { cn } from "../../../../../utils/cn";
+import { useHasFormChanges } from "../../../../../components/form/useHasFormChanges";
+import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../../../components/form/save-block-reasons";
+import { confirmChanges } from "../../../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../../../components/UI/changes-confirmation/describe-changes";
 
 type Props = {
   skill?: Skill;
@@ -24,6 +28,9 @@ const SkillForm: FC<Props> = ({ skill, onSubmit, onCloseDrawer }) => {
     resolver: zodResolver(descriptionFormSchema),
     defaultValues: { description: skill?.description ?? "" },
   });
+  const hasFormChanges = useHasFormChanges(form.control);
+  const hasChanges =
+    hasFormChanges || Boolean(badge && badge.image !== skill?.badge);
   const error = Boolean(form.formState.errors.description);
 
   /**
@@ -54,7 +61,16 @@ const SkillForm: FC<Props> = ({ skill, onSubmit, onCloseDrawer }) => {
    * soumet la nouvelle compétence, reset le formulaire et ferme le drawer
    * @param event FormEvent
    */
-  const handleSubmit = form.handleSubmit((values) => {
+  const handleSubmit = form.handleSubmit(async (values) => {
+    if (skill) {
+      const changes = describeChanges(form.formState.defaultValues, values, {
+        description: "Description de la compétence",
+      });
+      if (badge && badge.image !== skill.badge) {
+        changes.push({ label: "Badge" });
+      }
+      if (!(await confirmChanges(changes))) return;
+    }
     onSubmit({
       id: skill?.id,
       description: values.description,
@@ -81,7 +97,7 @@ const SkillForm: FC<Props> = ({ skill, onSubmit, onCloseDrawer }) => {
         <BoxWrapper>
           <BadgeList badgeProp={skill?.badge} onSubmitBadge={addBadge} />
         </BoxWrapper>
-        <DrawerFormButtons onCancel={handleCancel} />
+        <DrawerFormButtons onCancel={handleCancel} disabled={!hasChanges} disabledReason={skill ? NO_CHANGES_REASON : EMPTY_FORM_REASON} />
       </form>
     </div>
   );

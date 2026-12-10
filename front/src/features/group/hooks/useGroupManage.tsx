@@ -83,6 +83,16 @@ function useGroupManage() {
   }, [draft.activeStudentIds, draftStudentIds, draftUsers, existingGroup?.users]);
   const usersToAdd = managedUsers ?? initialUsers;
 
+  const savedUsers = existingGroup?.users ?? [];
+  const hasUserChanges =
+    usersToAdd.length !== savedUsers.length ||
+    usersToAdd.some(
+      (user) =>
+        !savedUsers.some(
+          (saved) => saved._id === user._id && saved.isActive === user.isActive,
+        ),
+    );
+
   const handleNavigateAfterSubmit = useCallback(() => {
     if (fromParcours) {
       void queryClient.invalidateQueries({
@@ -208,6 +218,7 @@ function useGroupManage() {
     existingGroup,
     isEditing: Boolean(id),
     usersToAdd,
+    hasUserChanges,
     isLoading: isLoading || isLoadingDraftUsers || mutation.isPending,
     isEmptyGroupWarningOpen: pendingEmptySubmit !== null,
     onConfirmEmptyGroup: handleConfirmEmptySubmit,

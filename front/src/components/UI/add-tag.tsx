@@ -2,6 +2,7 @@ import React, { ChangeEvent } from "react";
 import QuestionMarkTooltip from "./question-mark-tooltip/question-mark-tooltip";
 import { HelpCircle } from "lucide-react";
 import { cn } from "../../utils/cn";
+import ModifiedIndicator from "../form/ModifiedIndicator";
 
 interface AddTagProps {
   tag: string;
@@ -24,7 +25,10 @@ export default function AddTag(props: Readonly<AddTagProps>) {
       className="flex flex-col items-start w-full gap-y-2"
       onSubmit={handleTagSubmit}
     >
-      <label>{props.required ? "Tags *" : "Tags"}</label>
+      <label>
+        {props.required ? "Tags *" : "Tags"}
+        <ModifiedIndicator name="tags" />
+      </label>
       <span className="flex items-center gap-x-2 w-full">
         <input
           className={cn("input input-sm focus:outline-none w-full", props.error && "input-error")}

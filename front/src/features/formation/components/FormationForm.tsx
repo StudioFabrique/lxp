@@ -3,6 +3,9 @@ import { LoaderCircle, Trash2 } from "lucide-react";
 import AddTag from "../../../components/UI/add-tag";
 import TagsList from "../../../components/tags/TagsList";
 import { cn } from "../../../utils/cn";
+import ModifiedIndicator from "../../../components/form/ModifiedIndicator";
+import DisabledReason from "../../../components/UI/disabled-reason";
+import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../components/form/save-block-reasons";
 
 type Props = {
   title: string;
@@ -19,6 +22,7 @@ type Props = {
   onTagSubmit: (e: React.FormEvent) => void;
   onRemoveTag: (id: number) => void;
   isEditing: boolean;
+  hasChanges?: boolean;
   isPending: boolean;
   isDeleting?: boolean;
   deleteDisabled?: boolean;
@@ -38,7 +42,7 @@ const FormationForm = ({
   tagInput, onTagInput,
   currentTags,
   onTagSubmit, onRemoveTag,
-  isEditing, isPending, isDeleting = false, deleteDisabled = false,
+  isEditing, hasChanges = true, isPending, isDeleting = false, deleteDisabled = false,
   onSubmit, onCancel, onDelete, alternativeCreation,
 }: Props) => {
   const formId = useId();
@@ -49,7 +53,7 @@ const FormationForm = ({
     >
       <form id={formId} className="flex flex-col gap-y-4" onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>
         <span className="flex flex-col gap-y-2">
-          <label>Formation *</label>
+          <label>Formation *<ModifiedIndicator name="title" /></label>
           <input
             className="input input-sm input-bordered focus:outline-none w-full"
             type="text"
@@ -61,7 +65,7 @@ const FormationForm = ({
           />
         </span>
         <span className="flex flex-col gap-y-2">
-          <label>Description</label>
+          <label>Description<ModifiedIndicator name="description" /></label>
           <textarea
             className="textarea h-26 w-full p-2"
             placeholder="Description de la formation"
@@ -72,7 +76,7 @@ const FormationForm = ({
           />
         </span>
         <span className="flex flex-col gap-y-2">
-          <label>RNCP</label>
+          <label>RNCP<ModifiedIndicator name="code" /></label>
           <input
             className="input input-sm input-bordered focus:outline-none w-full"
             type="text"
@@ -84,7 +88,7 @@ const FormationForm = ({
           />
         </span>
         <span className="flex flex-col gap-y-2 w-full">
-          <label>Niveau *</label>
+          <label>Niveau *<ModifiedIndicator name="level" /></label>
           <select
             className="select select-bordered focus:outline-none"
             onChange={(e) => onLevel(e.target.value)}
@@ -156,10 +160,11 @@ const FormationForm = ({
         >
           Annuler
         </button>
-        <button
+        <DisabledReason reason={hasChanges ? undefined : isEditing ? NO_CHANGES_REASON : EMPTY_FORM_REASON}>
+<button
           type="submit"
           className="btn btn-primary"
-          disabled={isPending || isDeleting}
+          disabled={isPending || isDeleting || !hasChanges}
           form={formId}
         >
           {isPending ? (
@@ -171,6 +176,7 @@ const FormationForm = ({
             <span>Sauvegarder</span>
           )}
         </button>
+</DisabledReason>
       </div>
     </div>
   </div>

@@ -16,6 +16,11 @@ import type Module from "../../../../../utils/interfaces/module";
 import { useQueryClient } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { parcoursKeys } from "../../../api/parcours.keys";
+import ModifiedIndicator from "../../../../../components/form/ModifiedIndicator";
+import DisabledReason from "../../../../../components/UI/disabled-reason";
+import { NO_CHANGES_REASON } from "../../../../../components/form/save-block-reasons";
+import { confirmChanges } from "../../../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../../../components/UI/changes-confirmation/describe-changes";
 
 interface Props {
   datesParcours: { startDate: Date; endDate: Date };
@@ -68,10 +73,23 @@ const ModuleTimelineDateModal = ({
     );
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (error || !currentModule?.id || isSaving) return;
     const moduleId = currentModule.id;
+    const day = {
+      format: (value: unknown) =>
+        String(value ?? "").split("-").reverse().join("/") || "Vide",
+    };
+    const changes = describeChanges(
+      getInitialTimelineDates(currentModule, datesParcours),
+      datesModule,
+      {
+        minDate: { label: "Date de début", ...day },
+        maxDate: { label: "Date de fin", ...day },
+      },
+    );
+    if (!(await confirmChanges(changes))) return;
 
     void run(async () => {
       try {
@@ -102,6 +120,13 @@ const ModuleTimelineDateModal = ({
   }, [setInitDates]);
 
   if (!currentModule) return null;
+
+  const savedDates = getInitialTimelineDates(currentModule, datesParcours);
+  // Sans dates enregistrées, les dates proposées restent à valider.
+  const isUnchanged =
+    Boolean(currentModule.minDate && currentModule.maxDate) &&
+    datesModule.minDate === savedDates.minDate &&
+    datesModule.maxDate === savedDates.maxDate;
 
   return (
     <dialog
@@ -144,7 +169,8 @@ const ModuleTimelineDateModal = ({
             <div className="flex flex-col gap-4">
               <DatePicker
                 id="minDate"
-                label="Date de début"
+                label="Date de début *"
+                labelAddon={<ModifiedIndicator previous={savedDates.minDate} when={datesModule.minDate !== savedDates.minDate} />}
                 value={datesModule.minDate}
                 min={formatDateToYYYYMMDD(datesParcours.startDate)}
                 max={datesModule.maxDate}
@@ -152,7 +178,8 @@ const ModuleTimelineDateModal = ({
               />
               <DatePicker
                 id="maxDate"
-                label="Date de fin"
+                label="Date de fin *"
+                labelAddon={<ModifiedIndicator previous={savedDates.maxDate} when={datesModule.maxDate !== savedDates.maxDate} />}
                 value={datesModule.maxDate}
                 min={datesModule.minDate}
                 max={formatDateToYYYYMMDD(datesParcours.endDate)}
@@ -170,14 +197,16 @@ const ModuleTimelineDateModal = ({
                   Annuler
                 </button>
               </form>
-              <button
+              <DisabledReason reason={isUnchanged ? NO_CHANGES_REASON : (error ?? undefined)}>
+<button
                 onClick={handleSubmit}
                 className="btn btn-primary text-primary-content"
-                disabled={!!error || isSaving}
+                disabled={isUnchanged || !!error || isSaving}
               >
                 {isSaving && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
                 Sauvegarder
               </button>
+</DisabledReason>
             </div>
           </div>
         </div>

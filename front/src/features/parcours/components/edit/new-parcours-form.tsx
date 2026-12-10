@@ -11,6 +11,7 @@ import FormationCardPicker, {
 import CollapsiblePanel from "../create/CollapsiblePanel";
 import { SELECTION_DELAY_MS } from "../create/selection-delay";
 import { cn } from "../../../../utils/cn";
+import DisabledReason from "../../../../components/UI/disabled-reason";
 
 type Props = {
   formations: FormationChoice[];
@@ -102,7 +103,7 @@ const NewParcoursForm: FC<Props> = ({
             >
               <div className="flex flex-col gap-y-4">
                 <label className="font-bold" htmlFor="title">
-                  Donner un nom au parcours
+                  Donner un nom au parcours *
                 </label>
                 <input
                   ref={(element) => {
@@ -120,13 +121,22 @@ const NewParcoursForm: FC<Props> = ({
                 />
               </div>
               <div className="w-full flex justify-end">
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={!form.formState.isValid}
+                <DisabledReason
+                  reason={
+                    form.formState.isValid
+                      ? undefined
+                      : "Renseignez le nom du parcours"
+                  }
+                  position="left"
                 >
-                  Créer
-                </button>
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={!form.formState.isValid}
+                  >
+                    Créer
+                  </button>
+                </DisabledReason>
               </div>
             </form>
           </CollapsiblePanel>

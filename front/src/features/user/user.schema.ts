@@ -21,7 +21,6 @@ export const userFormSchema = informationSchema.extend({
   city: optionalText,
   postCode: postCodeField,
   phoneNumber: phoneField,
-  description: optionalText,
   birthDate: z.coerce
     .date<Date>()
     .nullable()

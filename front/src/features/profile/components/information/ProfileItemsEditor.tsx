@@ -7,6 +7,7 @@ import type Hobby from "../../../user/interfaces/hobby";
 import type { Link } from "../../../user/interfaces/link";
 import { transformLink } from "../../../user/helpers/link-transform";
 import LinkPreview from "./LinkPreview";
+import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
 
 type Props = {
   hobbies: Hobby[];
@@ -69,6 +70,7 @@ export default function ProfileItemsEditor({
         <div>
           <h3 id="passions-title" className="font-bold">
             Mes passions
+            <ModifiedIndicator name="hobbies" />
           </h3>
           <p className="text-sm text-base-content/60">
             Partagez vos centres d’intérêt.
@@ -132,6 +134,7 @@ export default function ProfileItemsEditor({
         <div>
           <h3 id="links-title" className="font-bold">
             Mes liens
+            <ModifiedIndicator name="links" />
           </h3>
           <p className="text-sm text-base-content/60">
             Ajoutez vos profils ou sites web.

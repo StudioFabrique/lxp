@@ -1,10 +1,12 @@
-import { useState, type PropsWithChildren } from "react";
+import { useState, type PropsWithChildren, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "../../../../utils/cn";
 
 type Props = PropsWithChildren<{
   title: string;
+  /** Complément affiché à droite du titre (point de modification). */
+  titleAddon?: ReactNode;
   /** Aperçu discret du contenu ; indique aussi que la section est facultative. */
   hint?: string;
   /** Ouvre la section d'emblée, par exemple lorsqu'elle contient déjà des valeurs. */
@@ -20,6 +22,7 @@ type Props = PropsWithChildren<{
  */
 const UserFormOptionalSection = ({
   title,
+  titleAddon,
   hint,
   defaultOpen = false,
   hasError = false,
@@ -39,7 +42,10 @@ const UserFormOptionalSection = ({
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 flex-col">
-          <h2 className="text-xl font-bold">{title}</h2>
+          <h2 className="text-xl font-bold">
+            {title}
+            {titleAddon}
+          </h2>
           {hint ? <span className="text-sm text-base-content/70">{hint}</span> : null}
         </span>
         <ChevronDown

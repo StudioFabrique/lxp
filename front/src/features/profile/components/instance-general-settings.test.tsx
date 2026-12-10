@@ -20,6 +20,13 @@ const Wrapped = () => (
   </QueryClientProvider>
 );
 
+const changeName = async (container: HTMLElement) =>
+  act(async () => {
+    const name = container.querySelector("input") as HTMLInputElement;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(name, "Organisme modifié");
+    name.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+
 const baseSettings = { name: "Organisme", website: "https://example.com", setupCompleted: true, hasLogo: false, enabledThemes: [...defaultEnabledThemes], emailTemplate: "minimal" as const };
 
 describe("paramètres de l’instance", () => {
@@ -50,13 +57,73 @@ describe("paramètres de l’instance", () => {
       const saveButtons = Array.from(container.querySelectorAll("button")).filter((button) => button.textContent === "Tout sauvegarder");
       expect(saveButtons).toHaveLength(1);
       expect(container.querySelector('form button[type="submit"]')).toBeNull();
+      expect(saveButtons[0].disabled).toBe(true);
+      expect(container.querySelector('[data-tip="Aucune modification à enregistrer"]')).not.toBeNull();
 
+      await changeName(container);
       await act(async () => { saveButtons[0].click(); });
 
       expect(profileApi.mutations.updateInstanceSettings).toHaveBeenCalledOnce();
       const payload = vi.mocked(profileApi.mutations.updateInstanceSettings).mock.calls[0][0] as FormData;
-      expect(payload.get("name")).toBe("Organisme");
+      expect(payload.get("name")).toBe("Organisme modifié");
       expect(JSON.parse(String(payload.get("enabledThemes")))).toEqual([...defaultEnabledThemes]);
+    } finally { act(() => root.unmount()); container.remove(); }
+  });
+
+  it("conserve après la sauvegarde un thème appliqué avant d’être enregistré", async () => {
+    const enabledThemes = [...defaultEnabledThemes, "coffee"];
+    vi.mocked(profileApi.queries.getInstanceSettings).mockResolvedValue({ ...baseSettings, enabledThemes });
+    vi.mocked(profileApi.mutations.updateInstanceSettings).mockResolvedValue({ ...baseSettings, enabledThemes });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, text: async () => "#ffffff" }));
+    vi.stubGlobal("location", { ...window.location, reload: vi.fn() });
+    localStorage.clear();
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    try {
+      await act(async () => { root.render(<Wrapped />); });
+      await act(async () => { container.querySelector<HTMLButtonElement>('button[aria-label="Appliquer le thème Café"]')?.click(); });
+      expect(localStorage.getItem("darkTheme")).toBeNull();
+      await changeName(container);
+
+      await act(async () => {
+        Array.from(container.querySelectorAll("button")).find((button) => button.textContent === "Tout sauvegarder")?.click();
+      });
+
+      expect(localStorage.getItem("darkTheme")).toBe("coffee");
+      expect(localStorage.getItem("activeTheme")).toBe("dark");
+    } finally {
+      act(() => root.unmount());
+      container.remove();
+      localStorage.clear();
+      document.documentElement.removeAttribute("data-theme");
+    }
+  });
+
+  it("bloque les cartes du bas tant que les modifications du haut ne sont pas enregistrées", async () => {
+    vi.mocked(profileApi.queries.getInstanceSettings).mockResolvedValue(baseSettings);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, text: async () => "#ffffff" }));
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const rolesButton = () => Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.trim() === "Modifier les noms") as HTMLButtonElement;
+    const rename = async (value: string) => act(async () => {
+      const name = container.querySelector("input") as HTMLInputElement;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(name, value);
+      name.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const tooltip = '[data-tip="Veuillez sauvegarder vos changements apportés plus haut"]';
+    try {
+      await act(async () => { root.render(<Wrapped />); });
+      expect(rolesButton().disabled).toBe(false);
+      expect(container.querySelector(tooltip)).toBeNull();
+
+      await rename("Autre nom");
+      expect(rolesButton().disabled).toBe(true);
+      expect(container.querySelector(tooltip)).not.toBeNull();
+
+      await rename("Organisme");
+      expect(rolesButton().disabled).toBe(false);
     } finally { act(() => root.unmount()); container.remove(); }
   });
 

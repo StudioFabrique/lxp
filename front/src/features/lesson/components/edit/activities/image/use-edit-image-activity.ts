@@ -10,6 +10,9 @@ import { showFormErrors } from "../../../../../../components/form/form-errors";
 import { getApiErrorMessage } from "../../../../../../utils/helpers/api-error-message";
 import toast from "react-hot-toast";
 import type SuccessWithMessage from "../../../../../../../src/utils/interfaces/success-with-message";
+import { useHasFormChanges } from "../../../../../../components/form/useHasFormChanges";
+import { confirmChanges } from "../../../../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../../../../components/UI/changes-confirmation/describe-changes";
 
 const useEditImageActivity = (
   activity: Activity | undefined,
@@ -37,6 +40,8 @@ const useEditImageActivity = (
     reset,
   } = form;
 
+  const hasChanges = useHasFormChanges(form.control);
+
   const [file, setFile] = useFormField(form, "file");
   const [showDialog, setShowDialog] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -46,6 +51,21 @@ const useEditImageActivity = (
 
   const handleSubmit = rhfHandleSubmit(async (formValues) => {
     if (isLoading) return;
+    if (activity) {
+      const changes = describeChanges(
+        form.formState.defaultValues,
+        formValues,
+        {
+          title: "Titre",
+          description: "Description",
+        },
+      );
+      const saved = form.formState.defaultValues?.selectedImage;
+      if (formValues.file || formValues.selectedImage !== saved) {
+        changes.push({ label: "Image" });
+      }
+      if (!(await confirmChanges(changes))) return;
+    }
     const dataToSend = {
       title: formValues.title,
       description: formValues.description,
@@ -111,6 +131,7 @@ const useEditImageActivity = (
     watch,
     handleSubmit,
     errors,
+    hasChanges,
     setValue,
     file,
     isLoading,

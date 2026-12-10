@@ -220,7 +220,7 @@ export function StaffAssignment({
                   key={criterion.id}
                   className="grid grid-cols-[1fr_8rem] items-center gap-3 text-sm"
                 >
-                  <span className="text-end mr-10">{criterion.label}</span>
+                  <span className="text-end mr-10">{criterion.label} *</span>
                   <span className="input input-bordered flex items-center gap-1">
                     <input
                       type="number"
@@ -246,7 +246,7 @@ export function StaffAssignment({
             </div>
           ) : (
             <label className="mt-4 flex max-w-xs flex-col gap-2">
-              <span className="text-sm font-semibold">Note</span>
+              <span className="text-sm font-semibold">Note *</span>
               <span className="input input-bordered flex items-center gap-2">
                 <input
                   type="number"

@@ -1,0 +1,80 @@
+import { ArrowRight } from "lucide-react";
+import { useEffect, useRef } from "react";
+import type { Change } from "./describe-changes";
+
+type Props = {
+  changes: Change[];
+  onConfirm: () => void;
+  onCancel: () => void;
+};
+
+export default function ChangesConfirmationModal({
+  changes,
+  onConfirm,
+  onCancel,
+}: Readonly<Props>) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    // `showModal` place la confirmation au-dessus des modales et tiroirs ouverts.
+    if (typeof dialog?.showModal === "function") dialog.showModal();
+    else dialog?.setAttribute("open", "");
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="modal text-base-content"
+      aria-labelledby="changes-confirmation-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onCancel();
+      }}
+    >
+      <div className="modal-box max-w-xl">
+        <h3 id="changes-confirmation-title" className="text-lg font-bold">
+          Confirmer les modifications
+        </h3>
+        <p className="py-4">Les informations suivantes seront enregistrées :</p>
+        <ul className="max-h-[50vh] divide-y divide-base-300 overflow-y-auto rounded-lg border border-base-300 bg-base-200 px-4 text-sm">
+          {changes.map(({ label, before, after }, index) => (
+            <li key={`${label}-${index}`} className="flex flex-col gap-1 py-3">
+              <span className="font-semibold">{label}</span>
+              {before !== undefined && after !== undefined ? (
+                <span className="flex flex-wrap items-center gap-2 break-words">
+                  <span className="min-w-0 text-base-content/60 line-through">
+                    <span className="sr-only">Avant : </span>
+                    {before}
+                  </span>
+                  <ArrowRight
+                    className="size-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0">
+                    <span className="sr-only">Après : </span>
+                    {after}
+                  </span>
+                </span>
+              ) : (
+                <span className="text-base-content/60">Modifié</span>
+              )}
+            </li>
+          ))}
+        </ul>
+        <div className="modal-action">
+          <button
+            type="button"
+            className="btn btn-outline btn-primary"
+            onClick={onCancel}
+          >
+            Annuler
+          </button>
+          <button type="button" className="btn btn-primary" onClick={onConfirm}>
+            Confirmer
+          </button>
+        </div>
+      </div>
+    </dialog>
+  );
+}

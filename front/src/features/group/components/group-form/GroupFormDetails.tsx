@@ -6,6 +6,7 @@ import { ExternalLink } from "lucide-react";
 import { groupApi } from "../../api/group.api";
 import type { GroupFormValues } from "../../group.schema";
 import { formatTitle } from "../../../../utils/helpers/text-helpers";
+import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
 
 const GroupFormDetails = () => {
   const {
@@ -49,7 +50,7 @@ const GroupFormDetails = () => {
 
         <div>
           <label className="flex w-full flex-col gap-2">
-            <span className="text-sm font-semibold">Formation</span>
+            <span className="text-sm font-semibold">Formation<ModifiedIndicator name="formationId" format={(id) => id === 0 ? "Aucune" : formations.find((item) => item.id === id)?.title} /></span>
             <select
               className="select select-sm select-bordered w-full"
               value={formationId}
@@ -72,7 +73,7 @@ const GroupFormDetails = () => {
 
         <div>
           <label className="flex w-full flex-col gap-2">
-            <span className="text-sm font-semibold">Parcours</span>
+            <span className="text-sm font-semibold">Parcours<ModifiedIndicator name="parcoursId" format={(id) => id === 0 ? "Aucun" : parcoursList.find((item) => item.id === id)?.title} /></span>
             <select
               className="select select-sm select-bordered w-full"
               disabled={!formationId || isLoadingParcours}

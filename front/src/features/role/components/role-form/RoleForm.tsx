@@ -16,6 +16,16 @@ import type Role from "../../../../utils/interfaces/role";
 import { roleApi, type RoleFormPayload } from "../../api/role.api";
 import { setInputStyle } from "../../helpers/formClasses";
 import RoleTypeSelector from "./RoleTypeSelector";
+import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
+import ModifiedFieldsProvider from "../../../../components/form/ModifiedFieldsProvider";
+import { useHasFormChanges } from "../../../../components/form/useHasFormChanges";
+import DisabledReason from "../../../../components/UI/disabled-reason";
+import {
+  NO_CHANGES_REASON,
+  EMPTY_FORM_REASON,
+} from "../../../../components/form/save-block-reasons";
+import { confirmChanges } from "../../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../../components/UI/changes-confirmation/describe-changes";
 
 type RoleFormProps = {
   role?: Role;
@@ -24,6 +34,10 @@ type RoleFormProps = {
   onRoleCreated?: () => void;
   onSuccess?: () => void;
 };
+import {
+  DEFAULT_ROLE_LABELS,
+  getRoleLabelForRank,
+} from "../../helpers/role-labels";
 
 const getInitialName = (role?: Role, duplicateFrom?: Role) =>
   role?.role ?? (duplicateFrom ? `${duplicateFrom.role}_copie` : "");
@@ -50,6 +64,7 @@ const RoleForm = ({
       rank: role?.rank ?? duplicateFrom?.rank ?? defaultRoleType,
     },
   });
+  const hasChanges = useHasFormChanges(roleForm.control);
   const [name, setName] = useFormField(roleForm, "name");
   const [label, setLabel] = useFormField(roleForm, "label");
   const [currentRoleType, setCurrentRoleType] = useFormField(roleForm, "rank");
@@ -89,6 +104,7 @@ const RoleForm = ({
     }) => roleApi.mutations.updateRole(id, body),
     onSuccess: (data) => {
       toast.success(data.message);
+      roleForm.reset(roleForm.getValues());
       finishMutation();
     },
     onError: (error) => {
@@ -103,11 +119,25 @@ const RoleForm = ({
     setLabel(name);
   };
 
-  const handleSubmitRole = roleForm.handleSubmit((values) => {
+  const handleSubmitRole = roleForm.handleSubmit(async (values) => {
     if (isRequestLoading) return;
     const body = { role: values.name, label: values.label, rank: values.rank };
 
     if (role) {
+      const changes = describeChanges(
+        roleForm.formState.defaultValues,
+        values,
+        {
+          name: "Nom du rôle",
+          label: "Libellé",
+          rank: {
+            label: "Modèle de rôle",
+            format: (rank) =>
+              getRoleLabelForRank(DEFAULT_ROLE_LABELS, Number(rank), "Root"),
+          },
+        },
+      );
+      if (!(await confirmChanges(changes))) return;
       updateMutation.mutate({ id: role._id, body });
       return;
     }
@@ -127,77 +157,105 @@ const RoleForm = ({
   }, [role?.protection]);
 
   const form = (
-    <form
-      autoComplete="off"
-      className="grid grid-cols-1 w-full min-w-0 gap-5 md:grid-cols-2"
-      onSubmit={handleSubmitRole}
-    >
-      <div className="flex min-w-0 flex-col gap-y-1">
-        <div className="flex items-center gap-2">
-          <label htmlFor={`${formId}-name`}>Nom du rôle</label>
-          <QuestionMarkTooltip tooltipValue="Nom technique utilisé principalement pour les opérations internes de l'application" />
-        </div>
-        <input
-          ref={nameInputRef}
-          type="text"
-          name="name"
-          id={`${formId}-name`}
-          className={setInputStyle(nameHasError)}
-          maxLength={50}
-          onChange={(event) => setName(event.target.value)}
-          value={name}
-          disabled={Boolean(role && role.protection >= 1)}
-        />
-      </div>
-
-      <div className="flex min-w-0 flex-col gap-y-1">
-        <div className="flex items-center gap-2">
-          <label htmlFor={`${formId}-label`}>Libellé</label>
-          <QuestionMarkTooltip
-            tooltipPosition="left"
-            tooltipValue="Nom du rôle visible pour les utilisateurs de l'application"
+    <ModifiedFieldsProvider control={roleForm.control} enabled={Boolean(role)}>
+      <form
+        autoComplete="off"
+        className="grid grid-cols-1 w-full min-w-0 gap-5 md:grid-cols-2"
+        onSubmit={handleSubmitRole}
+      >
+        <div className="flex min-w-0 flex-col gap-y-1">
+          <div className="flex items-center gap-2">
+            <label htmlFor={`${formId}-name`}>
+              Nom du rôle *
+              <ModifiedIndicator name="name" />
+            </label>
+            <QuestionMarkTooltip tooltipValue="Nom technique utilisé principalement pour les opérations internes de l'application" />
+          </div>
+          <input
+            ref={nameInputRef}
+            type="text"
+            name="name"
+            id={`${formId}-name`}
+            className={setInputStyle(nameHasError)}
+            maxLength={50}
+            onChange={(event) => setName(event.target.value)}
+            value={name}
+            disabled={Boolean(role && role.protection >= 1)}
           />
         </div>
-        <input
-          ref={labelInputRef}
-          name="label"
-          id={`${formId}-label`}
-          className={setInputStyle(labelHasError)}
-          maxLength={50}
-          onClick={handleMouseEnterFillLabel}
-          onChange={(event) => setLabel(event.target.value)}
-          value={label}
-        />
-      </div>
 
-      <div className="flex min-w-0 flex-col gap-y-2 md:col-span-2">
-        <div className="flex items-center gap-2">
-          <span id={`${formId}-model-label`}>Modèle de rôle</span>
-          <QuestionMarkTooltip tooltipValue="Affecte un modèle de permissions prédéfinies au rôle actuel" />
+        <div className="flex min-w-0 flex-col gap-y-1">
+          <div className="flex items-center gap-2">
+            <label htmlFor={`${formId}-label`}>
+              Libellé *
+              <ModifiedIndicator name="label" />
+            </label>
+            <QuestionMarkTooltip
+              tooltipPosition="left"
+              tooltipValue="Nom du rôle visible pour les utilisateurs de l'application"
+            />
+          </div>
+          <input
+            ref={labelInputRef}
+            name="label"
+            id={`${formId}-label`}
+            className={setInputStyle(labelHasError)}
+            maxLength={50}
+            onClick={handleMouseEnterFillLabel}
+            onChange={(event) => setLabel(event.target.value)}
+            value={label}
+          />
         </div>
-        <RoleTypeSelector
-          id={`${formId}-model`}
-          currentRoleType={currentRoleType}
-          onSetCurrentRoleType={setCurrentRoleType}
-          editMode={Boolean(role)}
-          disabled={Boolean(duplicateFrom || (role && role.protection >= 1))}
-          minimumRank={actorRank}
-        />
-      </div>
 
-      <div className="flex items-end md:col-span-2 md:justify-end">
-        <button
-          type="submit"
-          className="btn btn-primary text-base-100 w-full md:w-auto"
-          disabled={isRequestLoading}
-        >
-          {role ? "Enregistrer" : duplicateFrom ? "Dupliquer" : "Créer"}
-          {isRequestLoading ? (
-            <LoaderCircle className="size-5 animate-spin" />
-          ) : null}
-        </button>
-      </div>
-    </form>
+        <div className="flex min-w-0 flex-col gap-y-2 md:col-span-2">
+          <div className="flex items-center gap-2">
+            <span id={`${formId}-model-label`}>
+              Modèle de rôle *
+              <ModifiedIndicator
+                name="rank"
+                format={(rank) =>
+                  getRoleLabelForRank(DEFAULT_ROLE_LABELS, Number(rank), "Root")
+                }
+              />
+            </span>
+            <QuestionMarkTooltip tooltipValue="Affecte un modèle de permissions prédéfinies au rôle actuel" />
+          </div>
+          <RoleTypeSelector
+            id={`${formId}-model`}
+            currentRoleType={currentRoleType}
+            onSetCurrentRoleType={setCurrentRoleType}
+            editMode={Boolean(role)}
+            disabled={Boolean(duplicateFrom || (role && role.protection >= 1))}
+            minimumRank={actorRank}
+          />
+        </div>
+
+        <div className="flex items-end md:col-span-2 md:justify-end">
+          <DisabledReason
+            reason={
+              duplicateFrom || hasChanges
+                ? undefined
+                : role
+                  ? NO_CHANGES_REASON
+                  : EMPTY_FORM_REASON
+            }
+            className="w-full md:w-auto"
+          >
+            <button
+              type="submit"
+              className="btn btn-primary text-base-100 w-full md:w-auto"
+              // Une copie est enregistrable telle quelle.
+              disabled={isRequestLoading || (!duplicateFrom && !hasChanges)}
+            >
+              {role ? "Enregistrer" : duplicateFrom ? "Dupliquer" : "Créer"}
+              {isRequestLoading ? (
+                <LoaderCircle className="size-5 animate-spin" />
+              ) : null}
+            </button>
+          </DisabledReason>
+        </div>
+      </form>
+    </ModifiedFieldsProvider>
   );
 
   if (embedded) return form;

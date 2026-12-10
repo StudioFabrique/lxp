@@ -17,6 +17,8 @@ type Props = {
   instanceColor: string;
   instanceLogoUrl?: string;
   disabled?: boolean;
+  /** Renseigné : les actions sont désactivées et cette raison s'affiche au survol. */
+  blockedReason?: string;
   isOpen: boolean;
   isSaving: boolean;
   isSendingTest?: boolean;
@@ -50,12 +52,16 @@ export default function EmailTemplateSettings(props: Props) {
               </p>
             </div>
           </div>
-          <div className="flex shrink-0 justify-end gap-2">
-            {props.onSendTest && <button type="button" className={cn("btn btn-outline btn-primary normal-case", actionButtonClassName)} onClick={props.onSendTest} disabled={props.disabled || props.isSaving || props.isSendingTest}>
+          <div
+            className={cn("flex shrink-0 justify-end gap-2", props.blockedReason && "tooltip tooltip-left")}
+            data-tip={props.blockedReason}
+          >
+            {props.blockedReason && <span className="sr-only">{props.blockedReason}</span>}
+            {props.onSendTest && <button type="button" className={cn("btn btn-outline btn-primary normal-case", actionButtonClassName)} onClick={props.onSendTest} disabled={props.disabled || Boolean(props.blockedReason) || props.isSaving || props.isSendingTest}>
               <Mail className={cn("size-4", props.isSendingTest && "animate-pulse")} aria-hidden="true" />
               <span className={actionLabelClassName}>{props.isSendingTest ? "Envoi…" : "Envoyer un e-mail de test"}</span>
             </button>}
-            <button type="button" className={cn("btn btn-primary normal-case", actionButtonClassName)} onClick={props.onOpen} disabled={props.disabled || props.isSaving}>
+            <button type="button" className={cn("btn btn-primary normal-case", actionButtonClassName)} onClick={props.onOpen} disabled={props.disabled || Boolean(props.blockedReason) || props.isSaving}>
               <Pencil className="size-4" aria-hidden="true" />
               <span className={actionLabelClassName}>Modifier le template</span>
             </button>
@@ -72,6 +78,7 @@ export default function EmailTemplateSettings(props: Props) {
           onRightClick={props.onSave}
           isSubmitting={props.isSaving}
           rightDisabled={props.draftTemplate === props.selectedTemplate}
+rightDisabledReason={"Choisissez un autre template"}
           rightClassName="btn-primary"
           modalBoxStyle="w-11/12 max-w-3xl"
         >

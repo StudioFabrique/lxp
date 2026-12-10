@@ -20,26 +20,49 @@ function useGroupForm({
   const form = useForm<GroupFormValues>({
     resolver: zodResolver(createGroupSchema),
     defaultValues: {
-      name: draft.values.name ?? "",
-      desc: draft.values.desc ?? "",
-      formationId: draft.values.formationId ?? 0,
-      parcoursId: sourceParcoursId ?? draft.values.parcoursId ?? 0,
+      name: "",
+      desc: "",
+      formationId: 0,
+      parcoursId: sourceParcoursId ?? 0,
     },
   });
 
+  const isEditing = Boolean(group);
+  useEffect(() => {
+    if (!isEditing) {
+      // Le brouillon est une saisie : il s'applique par-dessus le formulaire vierge.
+      form.reset(
+        {
+          name: draft.values.name ?? "",
+          desc: draft.values.desc ?? "",
+          formationId: draft.values.formationId ?? 0,
+          parcoursId: sourceParcoursId ?? draft.values.parcoursId ?? 0,
+        },
+        { keepDefaultValues: true },
+      );
+    }
+  }, [draft.values, form, isEditing, sourceParcoursId]);
+
   useEffect(() => {
     if (group) {
-      form.reset({
-        name: draft.values.name ?? group.name ?? "",
-        desc: draft.values.desc ?? group.desc ?? "",
-        formationId:
-          draft.values.formationId ?? group.formationId ?? 0,
-        parcoursId:
-          sourceParcoursId ??
-          draft.values.parcoursId ??
-          group.parcoursId ??
-          0,
-      });
+      const saved = {
+        name: group.name ?? "",
+        desc: group.desc ?? "",
+        formationId: group.formationId ?? 0,
+        parcoursId: group.parcoursId ?? 0,
+      };
+      form.reset(saved);
+      // Le brouillon s'applique par-dessus : ses écarts restent signalés comme modifiés.
+      form.reset(
+        {
+          name: draft.values.name ?? saved.name,
+          desc: draft.values.desc ?? saved.desc,
+          formationId: draft.values.formationId ?? saved.formationId,
+          parcoursId:
+            sourceParcoursId ?? draft.values.parcoursId ?? saved.parcoursId,
+        },
+        { keepDefaultValues: true },
+      );
     }
   }, [draft.values, form, group, sourceParcoursId]);
 

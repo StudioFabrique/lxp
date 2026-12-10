@@ -1,6 +1,7 @@
 import Modal from "../../../../components/UI/modal/modal";
 import useResource from "../../hooks/useResource";
 import ResourceForm from "./ResourceForm";
+import { EMPTY_FORM_REASON } from "../../../../components/form/save-block-reasons";
 
 export default function CreateResourceModal({ onClose }: Readonly<{ onClose: () => void }>) {
   const resource = useResource({ onResourceSaved: onClose });
@@ -14,6 +15,8 @@ export default function CreateResourceModal({ onClose }: Readonly<{ onClose: () 
       }}
       rightLabel="Ajouter la ressource"
       onRightClick={resource.handleSubmitForm}
+      rightDisabled={!resource.hasChanges}
+rightDisabledReason={EMPTY_FORM_REASON}
       isSubmitting={resource.isSubmitting}
       modalBoxStyle="max-w-2xl"
       actionsClassName="w-full justify-between"

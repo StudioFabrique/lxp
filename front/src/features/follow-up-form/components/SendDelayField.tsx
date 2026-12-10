@@ -5,6 +5,7 @@ import RightSideDrawer from "../../../components/UI/right-side-drawer/right-side
 import type { FollowUpFormValues } from "../follow-up-form.schema";
 import { sendDelayLabels } from "../send-delay";
 import SendDelayOptions from "./SendDelayOptions";
+import ModifiedIndicator from "../../../components/form/ModifiedIndicator";
 
 const SendDelayField = ({ endDate }: { endDate: string | null }) => {
   const id = useId();
@@ -23,7 +24,7 @@ const SendDelayField = ({ endDate }: { endDate: string | null }) => {
         <CalendarClock className="size-5" aria-hidden="true" />
         Choisir le délai d'envoi
       </button>
-      <p className="text-xs text-base-content/70">Envoi : {sendDelayLabels[field.value]}</p>
+      <p className="text-xs text-base-content/70">Envoi : {sendDelayLabels[field.value]}<ModifiedIndicator name="sendDelay" format={(value) => sendDelayLabels[value as keyof typeof sendDelayLabels]} /></p>
       <RightSideDrawer
         id={`${id}-send-delay`}
         title="Délai d'envoi"

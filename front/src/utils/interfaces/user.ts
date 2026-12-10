@@ -28,7 +28,6 @@ export default interface User {
   firstname: string;
   lastname: string;
   nickname?: string;
-  description?: string;
   address?: string;
   postCode?: string;
   city?: string;

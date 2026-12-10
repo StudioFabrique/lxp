@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil, UserCog } from "lucide-react";
 import Modal from "../../../components/UI/modal/modal";
 import BoxWrapper from "../../../components/wrappers/BoxWrapper";
+import { cn } from "../../../utils/cn";
 import { showFormErrors } from "../../../components/form/form-errors";
 import RoleLabelsFields from "../../role/components/role-labels/RoleLabelsFields";
 import {
@@ -14,11 +15,17 @@ import {
   type RoleLabelsFormValues,
 } from "../../role/helpers/role-labels";
 import { roleLabelsSchema } from "../../role/role-labels.schema";
+import ModifiedFieldsProvider from "../../../components/form/ModifiedFieldsProvider";
+import { NO_CHANGES_REASON } from "../../../components/form/save-block-reasons";
+import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
 
 type Props = {
   /** Libellés actuellement enregistrés pour l'instance. */
   labels: RoleLabels;
   disabled?: boolean;
+  /** Renseigné : le bouton est désactivé et cette raison s'affiche au survol. */
+  blockedReason?: string;
   /** Enregistre les libellés ; renvoie `true` quand le serveur a confirmé. */
   onSave: (labels: RoleLabels) => Promise<boolean>;
 };
@@ -26,7 +33,12 @@ type Props = {
 const FORM_ID = "instance-role-labels-form";
 
 /** Carte des noms de rôles et modale d'édition, avec le même formulaire que l'onboarding. */
-export default function RoleLabelsSettings({ labels, disabled, onSave }: Readonly<Props>) {
+export default function RoleLabelsSettings({
+  labels,
+  disabled,
+  blockedReason,
+  onSave,
+}: Readonly<Props>) {
   const [isOpen, setIsOpen] = useState(false);
   const form = useForm<RoleLabelsFormValues>({
     resolver: zodResolver(roleLabelsSchema),
@@ -41,6 +53,13 @@ export default function RoleLabelsSettings({ labels, disabled, onSave }: Readonl
   };
 
   const submit = form.handleSubmit(async (submitted) => {
+    const changes = describeChanges(roleLabelsToFormValues(labels), submitted, {
+      admin: "Administration",
+      team: "Accompagnement",
+      student: "Apprentissage",
+      visitor: "Consultation",
+    });
+    if (!(await confirmChanges(changes))) return;
     if (await onSave(formValuesToRoleLabels(submitted))) setIsOpen(false);
   }, showFormErrors);
 
@@ -59,15 +78,21 @@ export default function RoleLabelsSettings({ labels, disabled, onSave }: Readonl
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            className="btn btn-primary ml-auto normal-case"
-            onClick={open}
-            disabled={disabled}
+          <div
+            className={cn("ml-auto flex", blockedReason && "tooltip tooltip-left")}
+            data-tip={blockedReason}
           >
-            <Pencil className="size-4" aria-hidden="true" />
-            Modifier les noms
-          </button>
+            {blockedReason && <span className="sr-only">{blockedReason}</span>}
+            <button
+              type="button"
+              className="btn btn-primary normal-case"
+              onClick={open}
+              disabled={disabled || Boolean(blockedReason)}
+            >
+              <Pencil className="size-4" aria-hidden="true" />
+              Modifier les noms
+            </button>
+          </div>
         </div>
       </BoxWrapper>
 
@@ -81,6 +106,7 @@ export default function RoleLabelsSettings({ labels, disabled, onSave }: Readonl
             onRightClick={submit}
             isSubmitting={isSubmitting}
             rightDisabled={!isDirty}
+rightDisabledReason={NO_CHANGES_REASON}
             rightClassName="btn-primary"
             modalBoxStyle="w-11/12 max-w-3xl"
           >
@@ -88,7 +114,8 @@ export default function RoleLabelsSettings({ labels, disabled, onSave }: Readonl
               Choisissez les noms affichés pour chaque rôle dans la
               plateforme.
             </p>
-            <form
+            <ModifiedFieldsProvider control={form.control}>
+<form
               id={FORM_ID}
               noValidate
               className="mt-4 flex flex-col gap-5"
@@ -100,6 +127,7 @@ export default function RoleLabelsSettings({ labels, disabled, onSave }: Readonl
                 disabled={isSubmitting}
               />
             </form>
+</ModifiedFieldsProvider>
           </Modal>,
           document.body,
         )}

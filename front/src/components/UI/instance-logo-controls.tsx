@@ -1,5 +1,5 @@
 import { Trash2 } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { avatarImageMaxSize } from "../../config/images-sizes";
 import ColorPicker from "./color-picker";
 import InstanceLogoAdvice from "./instance-logo-advice";
@@ -16,6 +16,8 @@ type Props = {
   onRemove?: () => void;
   optional?: boolean;
   helpText: string;
+  /** Complément affiché à droite du libellé (point de modification). */
+  labelAddon?: ReactNode;
 };
 
 export default function InstanceLogoControls({
@@ -27,6 +29,7 @@ export default function InstanceLogoControls({
   onRemove,
   optional = false,
   helpText,
+  labelAddon,
 }: Readonly<Props>) {
   const [hasPreview, setHasPreview] = useState(false);
   const adviceId = useId();
@@ -41,6 +44,7 @@ export default function InstanceLogoControls({
               (facultatif)
             </span>
           )}
+          {labelAddon}
         </span>
         <InstanceLogoAdvice id={adviceId} formatHint={helpText} />
       </div>

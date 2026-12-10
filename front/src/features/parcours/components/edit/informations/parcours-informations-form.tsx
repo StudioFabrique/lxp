@@ -12,6 +12,7 @@ import useAutoSave from "../../../../../../src/hooks/useAutoSave";
 import { useParcoursQuery } from "../../../hooks/useParcoursQuery";
 import { useUpdateParcours } from "../../../hooks/useUpdateParcours";
 import { formatTitle } from "../../../../../utils/helpers/text-helpers";
+import ModifiedFieldsProvider from "../../../../../components/form/ModifiedFieldsProvider";
 
 type Props = {
   parcoursId?: string;
@@ -37,6 +38,7 @@ const ParcoursInformationsForm: FC<Props> = ({
   );
 
   const {
+    control,
     reset,
     register,
     watch,
@@ -80,7 +82,7 @@ const ParcoursInformationsForm: FC<Props> = ({
   useAutoSave(watch, onSave, !readOnly && Boolean(parcoursInfos));
 
   return (
-    <>
+    <ModifiedFieldsProvider control={control}>
       <div>
         {formation && parcoursInfos?.title ? (
           <>
@@ -124,7 +126,7 @@ const ParcoursInformationsForm: FC<Props> = ({
           </>
         ) : null}
       </div>
-    </>
+    </ModifiedFieldsProvider>
   );
 };
 

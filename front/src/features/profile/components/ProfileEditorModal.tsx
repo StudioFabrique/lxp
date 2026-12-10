@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { LoaderCircle, X } from "lucide-react";
 import InformationAndSettings from "./information/information-and-settings";
 import { useLocation } from "react-router";
+import DisabledReason from "../../../components/UI/disabled-reason";
+import { NO_CHANGES_REASON } from "../../../components/form/save-block-reasons";
 
 type Props = { onClose: () => void; onSaved: () => void };
 
@@ -12,6 +14,7 @@ export default function ProfileEditorModal({ onClose, onSaved }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
   // Enregistrement en cours : loader sur « Sauvegarder », boutons et fermeture désactivés.
   const [isSaving, setIsSaving] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -57,6 +60,7 @@ export default function ProfileEditorModal({ onClose, onSaved }: Props) {
             formRef={formRef}
             onSaved={onSaved}
             onSubmittingChange={setIsSaving}
+            onDirtyChange={setIsDirty}
             isStudent={isStudent}
           />
         </div>
@@ -64,15 +68,17 @@ export default function ProfileEditorModal({ onClose, onSaved }: Props) {
           <button type="button" className="btn btn-ghost" onClick={onClose} disabled={isSaving}>
             Annuler
           </button>
-          <button
+          <DisabledReason reason={isDirty ? undefined : NO_CHANGES_REASON} position="left">
+<button
             type="button"
             className="btn btn-primary"
             onClick={() => formRef.current?.requestSubmit()}
-            disabled={isSaving}
+            disabled={isSaving || !isDirty}
           >
             {isSaving && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
             Sauvegarder
           </button>
+</DisabledReason>
         </div>
       </div>
     </dialog>,

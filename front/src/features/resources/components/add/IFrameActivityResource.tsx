@@ -3,6 +3,7 @@ import useResourceIFrame from "../../hooks/useResourceIFrame";
 import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
 import ResourceIFrameForm from "./ResourceIFrameForm";
 import ResourceIFramePreview from "./ResourceIFramePreview";
+import ModifiedFieldsProvider from "../../../../components/form/ModifiedFieldsProvider";
 
 /**
  * Props for IFrameActivityResource component
@@ -32,6 +33,8 @@ type Props = {
  */
 export default function IFrameActivityResource(props: Readonly<Props>) {
   const {
+    control,
+    hasChanges,
     data,
     cleanedUrl,
     handleUrlChange,
@@ -54,16 +57,22 @@ export default function IFrameActivityResource(props: Readonly<Props>) {
 
           {/* Form */}
 
-          <ResourceIFrameForm
-            isLoading={isLoading}
-            setIsLoading={setIsLoading}
-            src={src!}
-            cleanedUrl={cleanedUrl}
-            data={data}
-            onUrlChange={handleUrlChange}
-            onSubmit={handleSubmit}
-            onCancel={props.onCancel}
-          />
+          <ModifiedFieldsProvider
+            control={control}
+            enabled={Boolean(props.activity)}
+          >
+            <ResourceIFrameForm
+              isLoading={isLoading}
+              setIsLoading={setIsLoading}
+              src={src!}
+              cleanedUrl={cleanedUrl}
+              data={data}
+              onUrlChange={handleUrlChange}
+              onSubmit={handleSubmit}
+              onCancel={props.onCancel}
+              hasChanges={hasChanges}
+            />
+          </ModifiedFieldsProvider>
 
           {/* Displays a message when no URL is provided */}
           {!cleanedUrl ? (

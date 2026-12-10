@@ -11,12 +11,19 @@ import TrophyIcon from "../../../../../components/UI/svg/trophy-icon.component";
 import type Skill from "../../../../../utils/interfaces/skill";
 import type { ModuleCreateFormValues } from "../../../parcours.schema";
 import { cn } from "../../../../../utils/cn";
+import ModifiedIndicator from "../../../../../components/form/ModifiedIndicator";
+import DisabledReason from "../../../../../components/UI/disabled-reason";
+import {
+  NO_CHANGES_REASON,
+  EMPTY_FORM_REASON,
+} from "../../../../../components/form/save-block-reasons";
 
 type ModuleFormProps = {
   mode: "create" | "edit";
   register: UseFormRegister<ModuleCreateFormValues>;
   errors: FieldErrors<ModuleCreateFormValues>;
   isSubmitting: boolean;
+  hasChanges?: boolean;
   duplicatedSkills?: Skill[];
   existingImage?: string | null;
   onSetFile: (file: File | null) => void;
@@ -33,6 +40,7 @@ export default function ModuleForm({
   register,
   errors,
   isSubmitting,
+  hasChanges = true,
   duplicatedSkills,
   existingImage,
   onSetFile,
@@ -56,6 +64,9 @@ export default function ModuleForm({
         {mode === "edit"
           ? "Modifier l’image du module"
           : "Image du module (optionnel)"}
+        <ModifiedIndicator
+          when={mode === "edit" && temporaryImage.file !== null}
+        />
       </p>
       <ImageFileUpload
         temporaryImage={temporaryImage}
@@ -171,15 +182,25 @@ export default function ModuleForm({
         >
           Annuler
         </button>
-        <button
-          type="submit"
-          form="module-form"
-          className="btn btn-primary min-w-44"
-          disabled={isSubmitting}
+        <DisabledReason
+          reason={
+            hasChanges
+              ? undefined
+              : mode === "edit"
+                ? NO_CHANGES_REASON
+                : EMPTY_FORM_REASON
+          }
         >
-          {isSubmitting && <LoaderCircle className="size-4 animate-spin" />}
-          {isSubmitting ? "Enregistrement..." : "Enregistrer le module"}
-        </button>
+          <button
+            type="submit"
+            form="module-form"
+            className="btn btn-primary min-w-44"
+            disabled={isSubmitting || !hasChanges}
+          >
+            {isSubmitting && <LoaderCircle className="size-4 animate-spin" />}
+            {isSubmitting ? "Enregistrement..." : "Enregistrer le module"}
+          </button>
+        </DisabledReason>
       </footer>
     </>
   );

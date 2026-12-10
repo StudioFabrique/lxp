@@ -6,6 +6,7 @@ import { formatNumber } from "../../../utils/helpers/format-number";
 import { followUpLimits, type FollowUpFormValues } from "../follow-up-form.schema";
 import QuestionChoicesDrawer from "./QuestionChoicesDrawer";
 import QuestionTypeCards from "./QuestionTypeCards";
+import ModifiedIndicator from "../../../components/form/ModifiedIndicator";
 
 type Props = {
   index: number;
@@ -42,8 +43,8 @@ const QuestionFields = ({ index, isLast, onRemove }: Props) => {
           {formatNumber(index + 1)}
         </span>
         <label htmlFor={id} className="text-lg font-bold text-primary">
-          Question {formatNumber(index + 1)}
-        </label>
+          Question {formatNumber(index + 1)} *
+<ModifiedIndicator name={`questions.${index}`} format={(question) => (question as { label?: string } | undefined)?.label} />        </label>
         {onRemove && (
           <button
             type="button"

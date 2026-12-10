@@ -3,11 +3,14 @@ import BoxWrapper from "../wrappers/BoxWrapper";
 import { getRandomLightColor } from "../../utils/random-tailwind-color";
 import { Trash2 } from "lucide-react";
 import { cn } from "../../utils/cn";
+import ModifiedIndicator from "../form/ModifiedIndicator";
 
 type Props<Item extends { id?: number; _id?: string }> = {
   items: Item[];
   styleOptions: {
     label: string;
+    /** Champ du formulaire, pour signaler que la liste a été modifiée. */
+    fieldName?: string;
     placeholder?: string;
     itemsHasColor?: boolean;
   };
@@ -73,9 +76,12 @@ const ItemsAdder = <Item extends { id?: number; _id?: string }>({
       <div data-testid={testId} className="flex flex-col gap-y-2">
         <label
           htmlFor="hobby"
-          className="text-xl font-bold flex flex-col gap-y-2"
+          className="text-xl font-bold flex items-center"
         >
           {styleOptions.label}
+          {styleOptions.fieldName ? (
+            <ModifiedIndicator name={styleOptions.fieldName} />
+          ) : null}
         </label>
         <input
           onKeyDown={handleClickAdd}

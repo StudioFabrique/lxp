@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { validCourseTimes } from "../../../helpers/course-times";
 import { cn } from "../../../../../utils/cn";
 
@@ -9,7 +9,10 @@ function timeAfter(start: string, minutes: number) {
   return `${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`;
 }
 
-export default function CourseTimeFields({ startTime, endTime, onChange }: Readonly<{
+export default function CourseTimeFields({ startTime, endTime, onChange, startLabelAddon, endLabelAddon }: Readonly<{
+  /** Compléments des libellés (points de modification). */
+  startLabelAddon?: ReactNode;
+  endLabelAddon?: ReactNode;
   startTime?: string;
   endTime?: string;
   onChange: (times: { startTime?: string; endTime?: string }) => void;
@@ -31,7 +34,7 @@ export default function CourseTimeFields({ startTime, endTime, onChange }: Reado
       ))}
     </div>
     <div className="grid grid-cols-1 gap-3 @min-[16rem]:grid-cols-2">
-      <label className="flex min-w-0 flex-col gap-1 text-sm">Heure de début
+      <label className="flex min-w-0 flex-col gap-1 text-sm"><span>Heure de début{startLabelAddon}</span>
         <input type="time" className="input input-sm w-full" value={startTime ?? ""} max="23:58"
           onBlur={() => setShowError(true)}
           onChange={e => {
@@ -40,7 +43,7 @@ export default function CourseTimeFields({ startTime, endTime, onChange }: Reado
             onChange({ startTime: start, endTime: start ? timeAfter(start, 120) : undefined });
           }} />
       </label>
-      <label className="flex min-w-0 flex-col gap-1 text-sm">Heure de fin
+      <label className="flex min-w-0 flex-col gap-1 text-sm"><span>Heure de fin{endLabelAddon}</span>
         <input type="time" className="input input-sm w-full" value={endTime ?? ""}
           disabled={!startTime} min={startTime ? timeAfter(startTime, 1) : undefined}
           onBlur={() => setShowError(true)}

@@ -2,6 +2,9 @@ import type { IframeFormValues } from "../../../lesson/media.schema";
 import { UseFormRegister, FieldErrors } from "react-hook-form";
 import FormInput from "../../../../components/form/FormInput";
 import ResourceIFramePreview from "./ResourceIFramePreview";
+import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
+import DisabledReason from "../../../../components/UI/disabled-reason";
+import { NO_CHANGES_REASON } from "../../../../components/form/save-block-reasons";
 
 type Props = {
   src: string;
@@ -14,6 +17,7 @@ type Props = {
   };
   onUrlChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onCancel: () => void;
+  hasChanges?: boolean;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
 };
 
@@ -24,14 +28,15 @@ export default function ResourceIFrameForm(props: Readonly<Props>) {
       <FormInput
         register={props.data.register}
         name="title"
-        label="Titre"
+        label="Titre *"
         placeholder="Titre de l'activité"
         error={props.data.errors.title}
       />
 
       {/* URL input field */}
       <label className="text-sm font-bold">
-        <span className="label-text">URL</span>
+        <span className="label-text">URL *</span>
+        <ModifiedIndicator name="url" />
       </label>
       <input
         className="w-full input input-bordered focus:outline-none disabled:cursor-not-allowed disabled:text-base-content/60"
@@ -51,9 +56,17 @@ export default function ResourceIFrameForm(props: Readonly<Props>) {
         >
           Annuler
         </button>
-        <button className="btn btn-primary" type="submit">
-          Enregistrer
-        </button>
+        <DisabledReason
+          reason={props.hasChanges === false ? NO_CHANGES_REASON : undefined}
+        >
+          <button
+            className="btn btn-primary"
+            type="submit"
+            disabled={props.hasChanges === false}
+          >
+            Enregistrer
+          </button>
+        </DisabledReason>
       </div>
 
       {/* Preview section - shows iframe if URL is valid */}

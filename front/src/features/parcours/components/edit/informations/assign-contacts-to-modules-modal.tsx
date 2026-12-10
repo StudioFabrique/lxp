@@ -68,6 +68,7 @@ export default function AssignContactsToModulesModal({
         });
       }}
       rightDisabled={selectedModuleIds.length === 0}
+      rightDisabledReason={"Sélectionnez au moins un module"}
       isSubmitting={isSubmitting}
       modalBoxStyle="w-11/12 max-w-xl"
       dialogAdditionalClass="z-40"

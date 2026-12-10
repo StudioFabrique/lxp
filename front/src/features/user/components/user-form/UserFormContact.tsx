@@ -2,6 +2,7 @@ import UserFormOptionalSection from "./UserFormOptionalSection";
 import { formatDateToYYYYMMDD } from "../../../../../src/utils/helpers/convert-date";
 import { parseDateValue } from "../../../../components/UI/date-picker/date-picker.utils";
 import { cn } from "../../../../utils/cn";
+import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
 
 type Props = {
   address: string;
@@ -48,7 +49,7 @@ const UserFormContact = ({
     <div className="grid grid-cols-1 gap-x-5 gap-y-4 @min-[40rem]:grid-cols-2">
     <span className="flex flex-col gap-y-2">
       {/* Saisie au clavier (jj/mm/aaaa) plutôt qu'un calendrier à parcourir année par année. */}
-      <label htmlFor="birthDate">Date de naissance</label>
+      <label htmlFor="birthDate">Date de naissance<ModifiedIndicator name="birthDate" /></label>
       <input
         id="birthDate"
         name="birthDate"
@@ -63,7 +64,7 @@ const UserFormContact = ({
       />
     </span>
     <span className="flex flex-col gap-y-2">
-      <label>Adresse</label>
+      <label>Adresse<ModifiedIndicator name="address" /></label>
       <input
         className={inputStyle(addressError && address.length > 0)}
         type="text"
@@ -75,7 +76,7 @@ const UserFormContact = ({
       />
     </span>
     <span className="flex flex-col gap-y-2">
-      <label>Ville</label>
+      <label>Ville<ModifiedIndicator name="city" /></label>
       <input
         className={inputStyle(cityError && city.length > 0)}
         type="text"
@@ -87,7 +88,7 @@ const UserFormContact = ({
       />
     </span>
     <span className="flex flex-col gap-y-2">
-      <label>Code Postal</label>
+      <label>Code Postal<ModifiedIndicator name="postCode" /></label>
       <input
         className={inputStyle(postCodeError && postCode.length > 0)}
         type="text"
@@ -99,7 +100,7 @@ const UserFormContact = ({
       />
     </span>
     <span className="flex flex-col gap-y-2">
-      <label>Téléphone</label>
+      <label>Téléphone<ModifiedIndicator name="phoneNumber" /></label>
       <input
         className={inputStyle(phoneError && phone.length > 0)}
         type="text"

@@ -14,6 +14,12 @@ import { templateListPath } from "../notification.paths";
 import { templateSchema, type TemplateFormValues } from "../notification.schema";
 import type { NotificationTemplate } from "../notification.types";
 import ContentFields from "./ContentFields";
+import ModifiedFieldsProvider from "../../../components/form/ModifiedFieldsProvider";
+import { useHasFormChanges } from "../../../components/form/useHasFormChanges";
+import DisabledReason from "../../../components/UI/disabled-reason";
+import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../components/form/save-block-reasons";
+import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
 
 const TemplateEditor = ({ template }: { template?: NotificationTemplate }) => {
   const navigate = useNavigate();
@@ -28,6 +34,7 @@ const TemplateEditor = ({ template }: { template?: NotificationTemplate }) => {
       body: template?.body ?? "",
     },
   });
+  const hasChanges = useHasFormChanges(form.control);
   const saving = useMutation({
     mutationFn: (values: TemplateFormValues) =>
       template
@@ -44,17 +51,28 @@ const TemplateEditor = ({ template }: { template?: NotificationTemplate }) => {
 
   return (
     <FormProvider {...form}>
+      <ModifiedFieldsProvider control={form.control} enabled={Boolean(template)}>
       <form
         ref={formRef}
         className="card bg-base-100 shadow-sm"
         onSubmit={(event) =>
-          void form.handleSubmit((values) => saving.mutate(values), showFormErrors)(event)
+          void form.handleSubmit(async (values) => {
+            if (template) {
+              const changes = describeChanges(
+                form.formState.defaultValues,
+                values,
+                { name: "Nom du modèle", subject: "Objet", body: "Message" },
+              );
+              if (!(await confirmChanges(changes))) return;
+            }
+            saving.mutate(values);
+          }, showFormErrors)(event)
         }
         noValidate
       >
         <div className="card-body flex-1 gap-4">
           <FormInput
-            label="Nom du modèle"
+            label="Nom du modèle *"
             name="name"
             register={form.register}
             error={form.formState.errors.name}
@@ -64,13 +82,16 @@ const TemplateEditor = ({ template }: { template?: NotificationTemplate }) => {
             Les variables de groupe ne sont remplies que lors d'un envoi à un groupe.
           </p>
           <div className="card-actions justify-end">
-            <button type="submit" className="btn btn-primary" disabled={saving.isPending}>
+            <DisabledReason reason={hasChanges ? undefined : template ? NO_CHANGES_REASON : EMPTY_FORM_REASON} position="left">
+<button type="submit" className="btn btn-primary" disabled={saving.isPending || !hasChanges}>
               {saving.isPending && <span className="loading loading-spinner loading-sm" />}
               Enregistrer le modèle
             </button>
+</DisabledReason>
           </div>
         </div>
       </form>
+      </ModifiedFieldsProvider>
     </FormProvider>
   );
 };

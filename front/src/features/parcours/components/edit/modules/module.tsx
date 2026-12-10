@@ -17,6 +17,9 @@ import {
 import ErrorStatePlaceholder from "../../../../../components/UI/error-state-placeholder";
 import { AuthContext } from "../../../../../store/AuthProvider";
 import { isTeacherUser } from "../../../../../utils/helpers/user-role";
+import ModalDetailList from "../../../../../components/UI/modal/modal-detail-list";
+import { moduleDeletionDetails } from "../../../../../components/UI/modal/deletion-details";
+import ModifiedFieldsProvider from "../../../../../components/form/ModifiedFieldsProvider";
 
 type Props = {
   setModuleFormOpened: Dispatch<SetStateAction<boolean>>;
@@ -46,6 +49,8 @@ export default function ModuleComponent({
   const {
     currentSkills,
     register,
+    control,
+    hasChanges,
     errors,
     handleCancelDeletion,
     handleCancelForm,
@@ -103,6 +108,7 @@ export default function ModuleComponent({
   // La création et l'ajout d'un module existant restent dans une modale.
   const isEditingModule = showForm && mode === "edit" && !moduleToDuplicate;
   const formProps = {
+    hasChanges,
     register,
     errors,
     isSubmitting: isSubmittingModule,
@@ -201,7 +207,9 @@ export default function ModuleComponent({
             document.body,
           )}
 
-        <ModuleEditDrawer {...formProps} isOpen={isEditingModule} />
+        <ModifiedFieldsProvider control={control}>
+          <ModuleEditDrawer {...formProps} isOpen={isEditingModule} />
+        </ModifiedFieldsProvider>
       </div>
 
       {/* Deletion confirmation modal */}
@@ -213,10 +221,10 @@ export default function ModuleComponent({
           onRightClick={handleDeleteModule}
           onLeftClick={handleCancelDeletion}
         >
-          <>
-            <p>Êtes-vous sûr de vouloir supprimer ce module ?</p>
-            <p>Cette action est irréversible...</p>
-          </>
+          <p className="py-4">
+            Le module sera définitivement supprimé, ainsi que :
+          </p>
+          <ModalDetailList items={moduleDeletionDetails} />
         </Modal>
       ) : null}
 
