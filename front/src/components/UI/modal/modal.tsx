@@ -5,6 +5,7 @@ import { cn } from "../../../utils/cn";
 import { formatTitle } from "../../../utils/helpers/text-helpers";
 import { useModalAutoFocus } from "../../../hooks/useModalAutoFocus";
 import { usePendingAction } from "../../../hooks/usePendingAction";
+import DisabledReason from "../disabled-reason";
 
 type ModalProps = {
   title?: string;
@@ -17,6 +18,8 @@ type ModalProps = {
   leftLabel?: string;
   rightLabel?: string;
   rightDisabled?: boolean;
+  /** Raison affichée au survol tant que l'action de droite est désactivée. */
+  rightDisabledReason?: string;
   isSubmitting?: boolean;
   buttonsBothTopBottom?: boolean;
   modalBoxStyle?: string;
@@ -56,7 +59,8 @@ const Modal = (props: PropsWithChildren<ModalProps>) => {
               </button>
             )}
             {props.onRightClick && (
-              <button
+              <DisabledReason reason={props.rightDisabled ? props.rightDisabledReason : undefined}>
+<button
                 className={cn("btn flex items-center gap-x-2", props.rightClassName ?? "btn-primary")}
                 disabled={isSubmitting || props.rightDisabled}
                 onClick={handleRightClick}
@@ -64,6 +68,7 @@ const Modal = (props: PropsWithChildren<ModalProps>) => {
                 {isSubmitting ? <LoaderCircle className="size-5 animate-spin" /> : null}
                 <span>{props.rightLabel}</span>
               </button>
+</DisabledReason>
             )}
           </div>
         )}
@@ -121,7 +126,8 @@ const Modal = (props: PropsWithChildren<ModalProps>) => {
               </button>
             )}
             {props.onRightClick && (
-              <button
+              <DisabledReason reason={props.rightDisabled ? props.rightDisabledReason : undefined}>
+<button
                 className={cn("btn flex items-center gap-x-2", props.rightClassName ?? "btn-primary")}
                 disabled={isSubmitting || props.rightDisabled}
                 onClick={handleRightClick}
@@ -129,6 +135,7 @@ const Modal = (props: PropsWithChildren<ModalProps>) => {
                 {isSubmitting ? <LoaderCircle className="size-5 animate-spin" /> : null}
                 <span>{props.rightLabel}</span>
               </button>
+</DisabledReason>
             )}
           </div>
         )}
