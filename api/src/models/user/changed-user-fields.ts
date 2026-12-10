@@ -11,7 +11,6 @@ type TrackedFields = Pick<
   | "firstname"
   | "lastname"
   | "nickname"
-  | "description"
   | "address"
   | "city"
   | "postCode"
@@ -26,7 +25,6 @@ const TEXT_FIELDS: ReadonlyArray<
   ["firstname", "Prénom"],
   ["lastname", "Nom"],
   ["nickname", "Pseudo"],
-  ["description", "Description"],
   ["address", "Adresse"],
   ["postCode", "Code postal"],
   ["city", "Ville"],

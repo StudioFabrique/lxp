@@ -54,7 +54,7 @@ export async function sendActivationInvitation(
 }
 
 type CreateUserData = Pick<IUser,
-  "email" | "firstname" | "lastname" | "nickname" | "description" |
+  "email" | "firstname" | "lastname" | "nickname" |
   "address" | "city" | "postCode" | "birthDate" | "phoneNumber" |
   "avatar" | "invitationSent"
 >;
@@ -118,7 +118,6 @@ export default async function createUser(
       firstname: user.firstname.toLowerCase(),
       lastname: user.lastname.toLowerCase(),
       nickname: user.nickname?.toLowerCase(),
-      description: user.description?.toLowerCase(),
       address: user.address?.toLowerCase(),
       city: user.city?.toLowerCase(),
       postCode: user.postCode?.toLowerCase(),
