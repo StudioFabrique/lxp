@@ -30,7 +30,7 @@ const Contacts = ({ open, onOpenChange }: ContactsProps) => {
   const contactsList = contacts.map((contact) => (
     <div
       key={contact.id}
-      className="flex flex-col bg-base-200 border border-base-300 p-4 rounded-lg text-base-content"
+      className="flex flex-col rounded-xl border border-base-300 p-4 text-base-content"
     >
       <p className="capitalize font-bold text-secondary">
         {getContactFullName(contact)}

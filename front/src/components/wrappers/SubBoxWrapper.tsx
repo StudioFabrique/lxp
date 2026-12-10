@@ -15,7 +15,8 @@ interface Props {
 const SubBoxWrapper = (props: Props) => {
   const children = props.children;
   // Style de base du wrapper
-  const baseStyle = "flex flex-col gap-y-4 p-4 rounded-lg bg-secondary/10";
+  const baseStyle =
+    "flex flex-col gap-y-4 rounded-xl border border-base-300 p-4";
   // Style additionnel en cas d'erreur
   const errorStyle = "border-2 border-error";
 

@@ -20,7 +20,10 @@ const HeaderActionButton = ({ action }: { action: HeaderAction }) => {
   ) : (
     <button
       type="button"
-      className="btn btn-outline btn-primary"
+      className={cn(
+        "btn btn-outline",
+        action.danger ? "btn-error" : "btn-primary",
+      )}
       disabled={action.pending}
       onClick={action.onSelect}
     >

@@ -12,6 +12,10 @@ import { Activity } from "../../../../utils/interfaces/activity";
 import ElementNotFound from "../../../../components/UI/element-not-found";
 import VideoPlayer from "../../../../components/UI/VideoPlayer";
 import VideoForm from "./VideoForm";
+import ModifiedFieldsProvider from "../../../../components/form/ModifiedFieldsProvider";
+import { useHasFormChanges } from "../../../../components/form/useHasFormChanges";
+import { confirmChanges } from "../../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../../components/UI/changes-confirmation/describe-changes";
 
 type Props = {
   parent: "lesson" | "resource";
@@ -33,6 +37,7 @@ export default function VideoActivityResource(props: Readonly<Props>) {
       file: null,
     },
   });
+  const hasChanges = useHasFormChanges(form.control);
   const [file, setFile] = useFormField(form, "file");
   const {
     register,
@@ -55,7 +60,15 @@ export default function VideoActivityResource(props: Readonly<Props>) {
     }
   };
 
-  const submitForm = (data: VideoFormValues) => {
+  const submitForm = async (data: VideoFormValues) => {
+    if (props.activity) {
+      const changes = describeChanges(form.formState.defaultValues, data, {
+        title: "Titre",
+        url: "URL de la vidéo",
+        file: "Fichier vidéo",
+      });
+      if (!(await confirmChanges(changes))) return;
+    }
     const fd = new FormData();
     fd.append(
       "data",
@@ -75,13 +88,18 @@ export default function VideoActivityResource(props: Readonly<Props>) {
     if (firstError?.message) toast.error(firstError.message);
   });
 
+  const { reset } = form;
   useEffect(() => {
     if (props.activity) {
-      setValue("title", props.activity.title ?? "");
-      setValue("url", props.activity.url ?? "");
-      setValue("description", props.activity.description ?? "");
+      reset({
+        title: props.activity.title ?? "",
+        url: props.activity.url ?? "",
+        description: props.activity.description ?? "",
+        origin: "web",
+        file: null,
+      });
     }
-  }, [props.activity, setValue]);
+  }, [props.activity, reset]);
 
   return (
     <div>
@@ -95,13 +113,19 @@ export default function VideoActivityResource(props: Readonly<Props>) {
         </div>
       ) : null}
       {props.mode !== "read" ? (
-        <VideoForm
-          data={{ register, errors, watch }}
-          mode={props.mode}
-          onSetFile={handleSelectFile}
-          onClose={props.onClose}
-          onSubmit={handleSubmitForm}
-        />
+        <ModifiedFieldsProvider
+          control={form.control}
+          enabled={Boolean(props.activity)}
+        >
+          <VideoForm
+            data={{ register, errors, watch }}
+            mode={props.mode}
+            onSetFile={handleSelectFile}
+            onClose={props.onClose}
+            onSubmit={handleSubmitForm}
+            hasChanges={hasChanges}
+          />
+        </ModifiedFieldsProvider>
       ) : null}
     </div>
   );

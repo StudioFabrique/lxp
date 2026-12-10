@@ -11,4 +11,6 @@ export type HeaderAction = {
   hidden?: boolean;
   /** Traitement en cours : l'action est désactivée et un indicateur de chargement s'affiche. */
   pending?: boolean;
+  /** Action destructrice, signalée en couleur d'erreur. */
+  danger?: boolean;
 };

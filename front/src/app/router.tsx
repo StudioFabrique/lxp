@@ -20,6 +20,19 @@ export const router = createBrowserRouter([
         element: <AccessDenied />,
         HydrateFallback: () => null,
       },
+      // En développement seulement : déclenche une erreur pour consulter la page d'erreur.
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: "/apercu-erreur",
+              loader: () => {
+                throw new Error("Erreur volontaire, pour consulter cette page.");
+              },
+              element: null,
+              HydrateFallback: () => null,
+            },
+          ]
+        : []),
       {
         path: "*",
         element: <DefaultRedirect />,

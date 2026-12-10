@@ -25,9 +25,11 @@ async function httpPutCourseImage(req: Request, res: Response) {
     }
     if (uploadedFile !== undefined) {
       try {
-        const data = await fs.promises.readFile(uploadedFile.path);
-        const base64String = data.toString("base64");
-        const response = await putCourseImage(+courseId, base64String);
+        // Colonne binaire : les octets du fichier, pas leur forme base64.
+        const image = new Uint8Array(
+          await fs.promises.readFile(uploadedFile.path),
+        );
+        const response = await putCourseImage(+courseId, image);
         if (response) {
           await fs.promises.unlink(uploadedFile.path);
           return res.status(201).json({ message: "Image du cours mise à jour" });

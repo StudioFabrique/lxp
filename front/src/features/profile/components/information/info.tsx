@@ -16,13 +16,13 @@ const Info: FC<{
       <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <FormInput
-            label="Prénom"
+            label="Prénom *"
             name="firstname"
             register={formProps.register}
             error={formProps.errors.firstname}
           />
           <FormInput
-            label="Nom"
+            label="Nom *"
             name="lastname"
             register={formProps.register}
             error={formProps.errors.lastname}
@@ -34,7 +34,7 @@ const Info: FC<{
             error={formProps.errors.nickname}
           />
           <FormInput
-            label="Email"
+            label="Email *"
             name="email"
             type="email"
             register={formProps.register}

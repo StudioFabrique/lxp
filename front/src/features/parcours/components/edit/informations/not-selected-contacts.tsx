@@ -5,7 +5,8 @@ import SortColumnIcon from "../../../../../components/UI/sort-column-icon/sort-c
 import { Link, useParams } from "react-router";
 import { getContactFullName } from "../../../../../utils/helpers/contact-full-name";
 import { AuthContext } from "../../../../../store/AuthProvider";
-import { PlusCircle } from "lucide-react";
+import { Contact as Contact2, PlusCircle } from "lucide-react";
+import EmptyStatePlaceholder from "../../../../../components/UI/empty-state-placeholder";
 import { createContactUrlFromParcours } from "../../../helpers/parcours-contact-creation";
 
 interface NotSelectedContactsProps {
@@ -159,17 +160,24 @@ const NotSelectedContacts = (props: NotSelectedContactsProps) => {
           </div>
         </>
       ) : (
-        <div className="flex flex-col gap-y-8">
+        <EmptyStatePlaceholder
+          compact
+          withBorder={false}
+          icon={Contact2}
+          title="Aucun contact à ajouter"
+          description={
+            canCreateTeacher
+              ? "Créez un contact pour compléter l'équipe pédagogique du parcours."
+              : "Tous les contacts disponibles sont déjà dans l'équipe pédagogique."
+          }
+        >
           {canCreateTeacher ? (
-            <Link
-              className="btn btn-primary flex items-center"
-              to={createContactUrl!}
-            >
-              <PlusCircle aria-hidden="true" />
+            <Link className="btn btn-primary" to={createContactUrl!}>
+              <PlusCircle className="size-5" aria-hidden="true" />
               Créer un contact
             </Link>
           ) : null}
-        </div>
+        </EmptyStatePlaceholder>
       )}
     </>
   );

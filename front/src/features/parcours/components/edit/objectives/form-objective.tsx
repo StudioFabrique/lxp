@@ -8,6 +8,10 @@ import Objective from "../../../../../../src/utils/interfaces/objective";
 import BoxWrapper from "../../../../../../src/components/wrappers/BoxWrapper";
 import DrawerFormButtons from "../../../../../components/UI/drawer-form-buttons/drawer-form-buttons.component";
 import { cn } from "../../../../../utils/cn";
+import { useHasFormChanges } from "../../../../../components/form/useHasFormChanges";
+import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../../../components/form/save-block-reasons";
+import { confirmChanges } from "../../../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../../../components/UI/changes-confirmation/describe-changes";
 
 type Props = {
   objective?: Objective;
@@ -20,6 +24,7 @@ const FormObjective: FC<Props> = ({ objective, onCloseDrawer, onSubmit }) => {
     resolver: zodResolver(descriptionFormSchema),
     defaultValues: { description: objective?.description ?? "" },
   });
+  const hasChanges = useHasFormChanges(form.control);
   const error = Boolean(form.formState.errors.description);
 
   /**
@@ -37,7 +42,13 @@ const FormObjective: FC<Props> = ({ objective, onCloseDrawer, onSubmit }) => {
    * soumet la nouvelle compétence, reset le formulaire et ferme le drawer
    * @param event FormEvent
    */
-  const handleSubmit = form.handleSubmit((values) => {
+  const handleSubmit = form.handleSubmit(async (values) => {
+    if (objective) {
+      const changes = describeChanges(form.formState.defaultValues, values, {
+        description: "Objectif de parcours",
+      });
+      if (!(await confirmChanges(changes))) return;
+    }
     onSubmit({ id: objective?.id, description: values.description });
     form.reset();
     onCloseDrawer(objective ? "update-objective" : "add-objective");
@@ -60,7 +71,7 @@ const FormObjective: FC<Props> = ({ objective, onCloseDrawer, onSubmit }) => {
             />
           </div>
         </BoxWrapper>
-        <DrawerFormButtons onCancel={handleCancel} />
+        <DrawerFormButtons onCancel={handleCancel} disabled={!hasChanges} disabledReason={objective ? NO_CHANGES_REASON : EMPTY_FORM_REASON} />
       </form>
     </div>
   );

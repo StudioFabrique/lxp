@@ -7,6 +7,8 @@ import DatePicker from "../date-picker/date-picker";
 import { dateRangeSchema } from "./dates.schema";
 import { useFormField } from "../../form/useFormField";
 import useAutoSave from "../../../hooks/useAutoSave";
+import ModifiedIndicator from "../../form/ModifiedIndicator";
+import ModifiedFieldsProvider from "../../form/ModifiedFieldsProvider";
 
 type Dates = z.infer<typeof dateRangeSchema>;
 type Props = {
@@ -55,12 +57,14 @@ export default function DatesSelecter({
   };
   useAutoSave(form.watch, save, !disabled);
   return (
+    <ModifiedFieldsProvider control={form.control}>
     <div className="flex flex-col gap-y-4">
       <h3 className="font-bold">{label}</h3>
       <DatePicker
         id={`${id}-start`}
         name="startDate"
         label="Début"
+        labelAddon={<ModifiedIndicator name="startDate" />}
         value={startDate}
         max={endDate}
         onChange={setStartDate}
@@ -70,6 +74,7 @@ export default function DatesSelecter({
         id={`${id}-end`}
         name="endDate"
         label="Fin"
+        labelAddon={<ModifiedIndicator name="endDate" />}
         value={endDate}
         min={startDate}
         onChange={setEndDate}
@@ -81,5 +86,6 @@ export default function DatesSelecter({
         </p>
       )}
     </div>
+    </ModifiedFieldsProvider>
   );
 }

@@ -5,6 +5,7 @@ import type Role from "../../../../utils/interfaces/role";
 import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
 import RoleRadioCard from "../../../role/components/RoleRadioCard";
 import ErrorStatePlaceholder from "../../../../components/UI/error-state-placeholder";
+import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
 
 type Props = {
   roleId: string | null;
@@ -41,6 +42,7 @@ const UserFormTypeUser = ({
         <h2 id={`${fieldId}-label`} className="font-bold text-xl">
           Type d'utilisateur <span aria-hidden="true">*</span>
           <span className="sr-only">(obligatoire)</span>
+          <ModifiedIndicator name="roleId" format={(id) => roles.find((role) => role._id === id)?.label} />
         </h2>
         <div className="flex gap-2 items-center">
           <Link

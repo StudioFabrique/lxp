@@ -3,6 +3,7 @@ import type { FieldError, UseFormRegisterReturn } from "react-hook-form";
 import { cn } from "../../../../utils/cn";
 import QuestionMarkTooltip from "../../../../components/UI/question-mark-tooltip/question-mark-tooltip";
 import { ROLE_LABEL_MAX_LENGTH } from "../../helpers/role-labels";
+import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
 
 type RoleLabelFieldProps = {
   label: string;
@@ -33,7 +34,8 @@ const RoleLabelField = ({
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex items-center gap-2">
         <label htmlFor={fieldId} className="text-sm font-semibold text-base-content">
-          {label}
+          {label} *
+          <ModifiedIndicator name={registration.name} />
         </label>
         <QuestionMarkTooltip
           tooltipPosition={tooltipPosition}

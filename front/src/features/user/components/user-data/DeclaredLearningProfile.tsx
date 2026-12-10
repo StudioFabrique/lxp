@@ -1,4 +1,6 @@
+import { UserPen } from "lucide-react";
 import UserDataCollapse from "./UserDataCollapse";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 import type { LearningContext } from "../../../learning-profile/types";
 import { formatTitle } from "../../../../utils/helpers/text-helpers";
 import {
@@ -18,11 +20,30 @@ const labelFor = <T extends string>(
 ) => options.find((option) => option.value === value)?.label ?? "Non renseigné";
 
 export default function DeclaredLearningProfile({ data }: Readonly<{ data: DeclaredProfile }>) {
+  const hasDeclarations = Boolean(
+    data?.profile.pace ||
+      data?.profile.preferences.length ||
+      data?.formations.some((formation) =>
+        formation.parcours.some((parcours) =>
+          parcours.modules.some((module) => module.assessment?.level),
+        ),
+      ),
+  );
+
   return (
     <UserDataCollapse
       title="Profil d’apprentissage déclaré"
+      icon={UserPen}
       description="Informations déclarées par l’apprenant, distinctes des indicateurs mesurés."
     >
+      {!hasDeclarations ? (
+        <EmptyStatePlaceholder
+          compact
+          withBorder={false}
+          icon={UserPen}
+          title="L'apprenant n'a rien déclaré pour le moment"
+        />
+      ) : (
       <section className="space-y-5">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-base-300 p-4">
@@ -43,7 +64,7 @@ export default function DeclaredLearningProfile({ data }: Readonly<{ data: Decla
         <div className="space-y-2">
           <h3 className="text-sm font-bold">Niveaux par module</h3>
           {data?.formations.length ? data.formations.flatMap((formation) => formation.parcours.flatMap((parcours) => parcours.modules.map((module) => ({ module, parcours, formation })))).map(({ module, parcours, formation }) => (
-            <div key={module.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-base-200 p-3">
+            <div key={module.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-base-300 p-3">
               <div>
                 <p className="font-semibold">{formatTitle(module.title)}</p>
                 <p className="text-xs text-base-content/60">{formatTitle(formation.title)} / {formatTitle(parcours.title)}</p>
@@ -60,6 +81,7 @@ export default function DeclaredLearningProfile({ data }: Readonly<{ data: Decla
           )) : <p>Non renseigné</p>}
         </div>
       </section>
+      )}
     </UserDataCollapse>
   );
 }

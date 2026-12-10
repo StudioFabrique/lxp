@@ -14,6 +14,9 @@ import type {
   IndicatorsPrediction,
   PredictionOutcome,
 } from "../../interfaces/indicators";
+import { useHasFormChanges } from "../../../../components/form/useHasFormChanges";
+import DisabledReason from "../../../../components/UI/disabled-reason";
+import { EMPTY_FORM_REASON } from "../../../../components/form/save-block-reasons";
 
 export const VERDICT_LABELS = {
   appropriate: "Analyse pertinente",
@@ -36,6 +39,7 @@ export default function AnalysisFeedbackForm({
     resolver: zodResolver(analysisFeedbackSchema),
     defaultValues: { verdict: "", comment: "", actionTaken: "", outcome: "" },
   });
+  const hasChanges = useHasFormChanges(form.control);
   const [verdict, setVerdict] = useFormField(form, "verdict");
   const [comment, setComment] = useFormField(form, "comment");
   const [actionTaken, setActionTaken] = useFormField(form, "actionTaken");
@@ -103,7 +107,7 @@ export default function AnalysisFeedbackForm({
               nécessite des résultats observés et validés dans le temps.
             </p>
             <label className="flex flex-col gap-1">
-              Votre avis
+              Votre avis *
               <select
                 className="select select-bordered w-full"
                 required
@@ -169,13 +173,23 @@ export default function AnalysisFeedbackForm({
                 </button>
               </>
             ) : null}
-            <button
-              className="btn btn-primary self-end"
-              disabled={mutation.isPending || mutation.isSuccess}
-              type="submit"
+            <DisabledReason
+              reason={hasChanges ? undefined : EMPTY_FORM_REASON}
+              position="left"
+              className="self-end"
             >
-              {mutation.isPending ? "Enregistrement…" : "Enregistrer le retour"}
-            </button>
+              <button
+                className="btn btn-primary self-end"
+                disabled={
+                  !hasChanges || mutation.isPending || mutation.isSuccess
+                }
+                type="submit"
+              >
+                {mutation.isPending
+                  ? "Enregistrement…"
+                  : "Enregistrer le retour"}
+              </button>
+            </DisabledReason>
           </form>
         </Modal>
       ) : null}

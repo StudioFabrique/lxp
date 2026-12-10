@@ -24,6 +24,7 @@ export default async function getPaginateTags(
         .include("lessons", (related) => related.select("id"))
         .include("courses", (related) => related.select("courseId"))
         .include("parcours", (related) => related.select("parcoursId"))
+        .include("resources", (related) => related.select("resourceId"))
         .orderBy((row) => {
           if (stype === "name") return sdir === "asc" ? row.name.asc() : row.name.desc();
           if (stype === "color") return sdir === "asc" ? row.color.asc() : row.color.desc();
@@ -39,12 +40,12 @@ export default async function getPaginateTags(
     ]);
 
     const tagsWithUsage = tags.map((tag) => {
-      const { createdBy, lessons, courses, parcours: taggedParcours, ...publicTag } = tag;
+      const { createdBy, lessons, courses, parcours: taggedParcours, resources, ...publicTag } = tag;
       return {
         ...publicTag,
         canDelete: canManageTag({ createdBy }, actor),
         canUpdate: canManageTag({ createdBy }, actor),
-        totalUses: lessons.length + courses.length + tag.formations.length + taggedParcours.length,
+        totalUses: lessons.length + courses.length + tag.formations.length + taggedParcours.length + resources.length,
         parcours: tag.formations.flatMap((f) => f.formation!.parcours),
       };
     });

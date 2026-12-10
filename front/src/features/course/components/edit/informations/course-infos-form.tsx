@@ -11,6 +11,8 @@ import FormTextarea from "../../../../../../src/components/form/FormTextarea";
 import useAutoSave from "../../../../../../src/hooks/useAutoSave";
 import { getApiErrorMessage } from "../../../../../../src/utils/helpers/api-error-message";
 import { courseApi } from "../../../api/course.api";
+import ModifiedIndicator from "../../../../../components/form/ModifiedIndicator";
+import ModifiedFieldsProvider from "../../../../../components/form/ModifiedFieldsProvider";
 
 interface CourseInfosFormProps {
   courseId: number;
@@ -35,6 +37,7 @@ const CourseInfosForm = (props: CourseInfosFormProps) => {
   );
 
   const {
+    control,
     reset,
     register,
     watch,
@@ -94,7 +97,7 @@ const CourseInfosForm = (props: CourseInfosFormProps) => {
   useAutoSave(watch, onSave);
 
   return (
-    <>
+    <ModifiedFieldsProvider control={control}>
       <form
         className="w-full flex flex-col gap-y-8"
         onSubmit={(event) => {
@@ -123,7 +126,10 @@ const CourseInfosForm = (props: CourseInfosFormProps) => {
 
         <div className="form-control flex w-fit flex-col gap-y-2">
           <label className="flex gap-x-4 cursor-pointer items-center label">
-            <span className="font-bold">Visibilité</span>
+            <span className="font-bold">
+              Visibilité
+              <ModifiedIndicator name="visibility" />
+            </span>
             <input
               type="checkbox"
               className="toggle toggle-primary"
@@ -139,7 +145,7 @@ const CourseInfosForm = (props: CourseInfosFormProps) => {
           </p>
         </div>
       </form>
-    </>
+    </ModifiedFieldsProvider>
   );
 };
 

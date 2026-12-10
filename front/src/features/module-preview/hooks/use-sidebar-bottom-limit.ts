@@ -33,8 +33,8 @@ export function sidebarLimitHeight({
 }
 
 /**
- * Plafonne la hauteur de la colonne de gauche (collée) au bas de la carte de contenu de droite : en fin de page, la
- * carte de gauche s'arrête avec elle au lieu de descendre sous, vers les boutons de navigation.
+ * Étire la colonne de gauche jusqu'au bas de la carte de contenu de droite. Il s'agit d'une hauteur minimale : une liste
+ * de cours plus longue la dépasse, et c'est la page qui défile.
  * @param gridRef grille qui contient les deux colonnes
  * @param sidebarRef cellule de la colonne de gauche
  */
@@ -77,11 +77,8 @@ export function useSidebarBottomLimit(
               (main && limitRect ? limitRect.height <= main.clientHeight : false),
           })
         : null;
-      sidebar.style.height = height === null ? "" : `${height}px`;
+      sidebar.style.minHeight = height === null ? "" : `${height}px`;
       sidebar.style.alignSelf = height === null ? "" : "start";
-      // Une marge basse négative égale à sa hauteur retire la colonne du calcul de la hauteur de la ligne : sans cela, la colonne
-      // de droite (étirée à la ligne) descendrait avec elle, et chaque recalcul agrandirait la page sans fin.
-      sidebar.style.marginBottom = height === null ? "" : `${-height}px`;
     };
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
@@ -103,9 +100,8 @@ export function useSidebarBottomLimit(
       mutations.disconnect();
       desktop.removeEventListener("change", schedule);
       window.removeEventListener("resize", schedule);
-      sidebar.style.height = "";
+      sidebar.style.minHeight = "";
       sidebar.style.alignSelf = "";
-      sidebar.style.marginBottom = "";
     };
   }, [gridRef, sidebarRef, enabled]);
 }

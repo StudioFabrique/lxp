@@ -167,6 +167,7 @@ const ParcoursPreview = (props: ParcoursPreviewProps) => {
       />
       {isPublishModalOpen ? (
         <PublishParcoursModal
+          parcoursTitle={parcours?.title}
           isSubmitting={isPublishing}
           hasNoVisibleCourse={!hasVisibleCourse(parcoursModules)}
           onConfirm={() => void handlePublishParcours(true)}

@@ -27,9 +27,7 @@ describe("ImageHeaderMutable", () => {
           title="Parcours test"
           parentTitle="Formation test"
           onUpdateImage={vi.fn()}
-        >
-          <span aria-hidden="true" />
-        </ImageHeaderMutable>,
+        />,
       );
     });
 
@@ -47,14 +45,11 @@ describe("ImageHeaderMutable", () => {
           title="promo réceptionniste 2026 - 2027"
           parentTitle="réceptionniste en hôtellerie"
           onUpdateImage={vi.fn()}
-          isPublished
-        >
-          <span aria-hidden="true" />
-        </ImageHeaderMutable>,
+        />,
       );
     });
 
-    expect(container.querySelector("h1")?.textContent).toBe("Réceptionniste en hôtellerie ");
-    expect(container.querySelector("h3")?.textContent).toBe("Promo réceptionniste 2026 - 2027");
+    expect(container.querySelector("h3")?.textContent).toBe("Réceptionniste en hôtellerie");
+    expect(container.querySelector("h1")?.textContent).toBe("Promo réceptionniste 2026 - 2027");
   });
 });

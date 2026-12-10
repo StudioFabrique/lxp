@@ -1,9 +1,9 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
+  Copy,
   Download,
   EllipsisVertical,
   ExternalLink,
-  LoaderCircle,
   Pencil,
   Send,
   Trash2,
@@ -20,7 +20,7 @@ type ParcoursActionsMenuProps = {
   parcours: ParcoursSummary;
   onDelete: (parcours: ParcoursSummary) => void;
   onExport?: (parcours: ParcoursSummary) => void;
-  isExporting?: boolean;
+  onUseAsTemplate?: (parcours: ParcoursSummary) => void;
   menuControl?: HierarchicalListMenuControl;
 };
 
@@ -32,7 +32,7 @@ const ParcoursActionsMenu = ({
   parcours,
   onDelete,
   onExport,
-  isExporting = false,
+  onUseAsTemplate,
   menuControl,
 }: ParcoursActionsMenuProps) => (
   <DropdownMenu.Root
@@ -96,19 +96,26 @@ const ParcoursActionsMenu = ({
           </PermissionGuard>
         ) : null}
 
+        {onUseAsTemplate ? (
+          <PermissionGuard action="write" object="parcours">
+            <DropdownMenu.Item
+              className={itemClassName}
+              onSelect={() => onUseAsTemplate(parcours)}
+            >
+              <Copy className="size-4" />
+              Nouveau parcours à partir de ce modèle
+            </DropdownMenu.Item>
+          </PermissionGuard>
+        ) : null}
+
         {onExport ? (
           <RoleRankGuard ranks={[0, 1]}>
             <PermissionGuard action="read" object="parcours">
               <DropdownMenu.Item
                 className={itemClassName}
-                disabled={isExporting}
                 onSelect={() => onExport(parcours)}
               >
-                {isExporting ? (
-                  <LoaderCircle className="size-4 animate-spin" />
-                ) : (
-                  <Download className="size-4" />
-                )}
+                <Download className="size-4" />
                 Exporter (.zip)
               </DropdownMenu.Item>
             </PermissionGuard>

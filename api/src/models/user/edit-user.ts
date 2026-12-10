@@ -49,7 +49,6 @@ export default async function editUser(userId: string, user: IUser) {
       firstname: user.firstname.toLowerCase(),
       lastname: user.lastname.toLowerCase(),
       nickname: user.nickname?.toLowerCase(),
-      description: user.description?.toLowerCase(),
       address: user.address?.toLowerCase(),
       city: user.city?.toLowerCase(),
       postCode: user.postCode?.toLowerCase(),

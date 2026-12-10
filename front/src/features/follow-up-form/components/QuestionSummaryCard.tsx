@@ -3,7 +3,7 @@ import { questionTypeLabels } from "../follow-up-form.schema";
 import type { QuestionSummary } from "../responses-summary";
 
 const QuestionSummaryCard = ({ summary }: { summary: QuestionSummary }) => (
-  <section className="flex flex-col gap-3 rounded-box border border-base-300 bg-base-200 p-5">
+  <section className="flex flex-col gap-3 rounded-xl border border-base-300 p-5">
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
         <p className="text-xs text-base-content/70">

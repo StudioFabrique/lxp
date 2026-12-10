@@ -33,6 +33,7 @@ const parcours: ParcoursSummary = {
 const renderMenu = (
   rank: number,
   parcoursOverrides: Partial<ParcoursSummary> = {},
+  onUseAsTemplate?: () => void,
 ) => {
   const user = {
     roles: [{ rank }],
@@ -47,6 +48,7 @@ const renderMenu = (
         <ParcoursActionsMenu
           parcours={{ ...parcours, ...parcoursOverrides }}
           onDelete={vi.fn()}
+          onUseAsTemplate={onUseAsTemplate}
         />
       </MemoryRouter>
     </AuthContext.Provider>,
@@ -78,5 +80,11 @@ describe("ParcoursActionsMenu", () => {
 
   it("masque l'action de publication pour un parcours déjà publié", () => {
     expect(renderMenu(1, { isPublished: true })).not.toContain("Publier");
+  });
+
+  it("propose de créer un parcours à partir de ce modèle", () => {
+    expect(renderMenu(1, {}, vi.fn())).toContain(
+      "Nouveau parcours à partir de ce modèle",
+    );
   });
 });

@@ -13,6 +13,7 @@ const GroupEdit = () => {
     existingGroup,
     isEditing,
     usersToAdd,
+    hasUserChanges,
     isLoading,
     isEmptyGroupWarningOpen,
     onConfirmEmptyGroup,
@@ -29,6 +30,7 @@ const GroupEdit = () => {
         form={form}
         existingGroup={existingGroup}
         isEditing={isEditing}
+        hasUserChanges={hasUserChanges}
         onSubmitForm={onSubmit}
         isLoading={isLoading}
         fromParcours={fromParcours ?? undefined}

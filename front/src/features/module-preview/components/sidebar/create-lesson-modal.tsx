@@ -8,6 +8,7 @@ import { formatTitle } from "../../../../utils/helpers/text-helpers";
 import { LoaderCircle, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import type Tag from "../../../../utils/interfaces/tag";
+import DisabledReason from "../../../../components/UI/disabled-reason";
 
 type Props = {
   open: boolean;
@@ -145,7 +146,7 @@ export default function CreateLessonModal({
               </select>
             </label>
             <label className="flex flex-col gap-2">
-              <span className="font-semibold">Modalité</span>
+              <span className="font-semibold">Modalité *</span>
               <select
                 className="select select-bordered w-full"
                 value={modalite}
@@ -168,7 +169,12 @@ export default function CreateLessonModal({
           <button type="button" className="btn btn-ghost" onClick={close}>
             Annuler
           </button>
-          <button
+          <DisabledReason reason={!title.trim()
+                ? "Renseignez le titre de la leçon"
+                : !selectedTagId
+                  ? "Sélectionnez un tag"
+                  : undefined}>
+<button
             type="submit"
             className="btn btn-primary"
             disabled={!title.trim() || !selectedTagId || isSaving}
@@ -176,6 +182,7 @@ export default function CreateLessonModal({
             {isSaving && <LoaderCircle className="w-4 h-4 animate-spin" />}
             {isSaving ? "Création…" : "Créer la leçon"}
           </button>
+</DisabledReason>
         </div>
       </form>
       <button type="button" className="modal-backdrop" onClick={close}>

@@ -47,6 +47,7 @@ import OnboardingProgressPanel from "../../../components/UI/OnboardingProgressPa
 import OnboardingFooter from "../../../components/UI/OnboardingFooter";
 import { cn } from "../../../utils/cn";
 import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
+import DisabledReason from "../../../components/UI/disabled-reason";
 
 type OnboardingStep = {
   key: string;
@@ -346,6 +347,14 @@ export default function StudentLearningOnboarding() {
     (step.kind === "pace" && !pace) ||
     (step.kind === "preferences" && preferences.length === 0) ||
     (step.kind === "module" && (!step.moduleId || !levels[step.moduleId]));
+  const missingAnswerReason =
+    step.kind === "pace" && !pace
+      ? "Choisissez un rythme"
+      : step.kind === "preferences" && preferences.length === 0
+        ? "Choisissez au moins une préférence"
+        : step.kind === "module" && (!step.moduleId || !levels[step.moduleId])
+          ? "Indiquez votre niveau"
+          : undefined;
   const formation =
     context.availableFormations.find((item) =>
       item.parcours.some((parcours) =>
@@ -626,7 +635,8 @@ export default function StudentLearningOnboarding() {
                   >
                     Précédent
                   </button>
-                  <button
+                  <DisabledReason reason={missingAnswerReason} position="left" className="w-full sm:w-auto">
+<button
                     type="submit"
                     className="btn btn-primary w-full text-base normal-case sm:w-auto disabled:cursor-not-allowed disabled:border-base-300 disabled:bg-base-300 disabled:text-base-content/45 disabled:shadow-none"
                     disabled={cannotContinue}
@@ -642,6 +652,7 @@ export default function StudentLearningOnboarding() {
                       "Continuer"
                     )}
                   </button>
+</DisabledReason>
                 </OnboardingFooter>
               }
             >

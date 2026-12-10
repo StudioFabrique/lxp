@@ -116,10 +116,11 @@ const ObjectivesList = ({ readOnly = false, header }: ObjectivesListProps) => {
 
         {objectivesList.length > 0 ? (
           <ul className="flex flex-col gap-y-2">
-            {objectivesList.map((item: Objective) => (
+            {objectivesList.map((item: Objective, index: number) => (
               <li key={item.id}>
                 <ObjectiveItem
                   objective={item}
+                  position={index + 1}
                   onDelete={handleDeletion}
                   onUpdate={handleUpdateObjective}
                   readOnly={readOnly}

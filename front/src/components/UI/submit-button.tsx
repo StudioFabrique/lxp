@@ -7,6 +7,7 @@ interface SubmitButtonProps {
   loadingLabel: string;
   isLoading: boolean;
   disabled?: boolean;
+  isDisabled?: boolean;
 }
 
 const SubmitButton = ({
@@ -15,6 +16,7 @@ const SubmitButton = ({
   loadingLabel,
   isLoading,
   disabled = true,
+  isDisabled = false,
 }: SubmitButtonProps) => {
   return (
     <>
@@ -24,7 +26,11 @@ const SubmitButton = ({
           <p className="flex-1">{loadingLabel}</p>
         </button>
       ) : (
-        <button className="btn btn-primary" type="submit" disabled={!disabled}>
+        <button
+          className="btn btn-primary"
+          type="submit"
+          disabled={!disabled || isDisabled}
+        >
           {children ? <>{children}</> : null}
 
           {label}

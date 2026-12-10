@@ -4,6 +4,7 @@ import Modal from "../../../components/UI/modal/modal";
 import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 import { notificationApi, notificationKeys } from "../api/notification.api";
 import type { NotificationTemplate } from "../notification.types";
+import ModalSubject from "../../../components/UI/modal/modal-subject";
 
 type Props = { template: NotificationTemplate; onClose: () => void };
 
@@ -30,7 +31,7 @@ const DeleteTemplateModal = ({ template, onClose }: Props) => {
       onRightClick={() => deletion.mutate()}
     >
       <p className="py-4">
-        Le modèle « {template.name} » sera supprimé définitivement. Les messages déjà envoyés sont
+        Le modèle «&nbsp;<ModalSubject>{template.name}</ModalSubject>&nbsp;» sera supprimé définitivement. Les messages déjà envoyés sont
         conservés.
       </p>
     </Modal>

@@ -14,6 +14,7 @@ import CreateCourseDetailsModal from "./create-course-details-modal";
 import CourseContentModal from "./course-content-modal";
 import type Tag from "../../../../utils/interfaces/tag";
 import { cn } from "../../../../utils/cn";
+import DisabledReason from "../../../../components/UI/disabled-reason";
 
 type CreateCourseItemProps = {
   parcoursId?: number;
@@ -156,7 +157,8 @@ const CreateCourseItem = ({
                 }}
                 placeholder="Titre du cours"
               />
-              <button
+              <DisabledReason reason={title.trim() ? undefined : "Renseignez le titre du cours"} position="left">
+<button
                 ref={validationButtonRef}
                 type="submit"
                 disabled={!title.trim()}
@@ -165,6 +167,7 @@ const CreateCourseItem = ({
               >
                 <Check className="h-4 w-4" />
               </button>
+</DisabledReason>
             </div>
           </form>
         ) : (

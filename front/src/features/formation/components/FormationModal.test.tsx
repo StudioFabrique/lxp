@@ -41,6 +41,11 @@ vi.mock("../../parcours/helpers/read-parcours-archive-formation", async (importO
   readParcoursArchiveFormationTitle: mocks.readArchiveTitle,
 }));
 
+// Le formulaire est simulé ici : sans `control`, pas de suivi des champs modifiés.
+vi.mock("../../../components/form/ModifiedFieldsProvider", () => ({
+  default: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 vi.mock("../hooks/useFormationForm", () => ({
   useFormationForm: () => ({
     title: "",

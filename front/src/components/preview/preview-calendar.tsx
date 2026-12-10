@@ -3,6 +3,8 @@ import { localeDate } from "../../utils/helpers/locale-date";
 import CourseDates from "../../features/course/interfaces/course-dates";
 import EditIcon from "../UI/svg/edit-icon";
 import BoxWrapper from "../wrappers/BoxWrapper";
+import PreviewSection from "./preview-section";
+import PreviewField from "./preview-field";
 
 interface PreviewCalendarProps {
   dates: CourseDates[];
@@ -24,36 +26,20 @@ const PreviewCalendar = (props: PreviewCalendarProps) => {
         <ul className="flex flex-col gap-y-2">
           {dates.map((date) => (
             <li key={date.id}>
-              <div className="w-full text-xs grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <BoxWrapper>
-                  <BoxWrapper>
-                    <span className="w-full flex justify-between items-center">
-                      <p>Début</p>
-                      <p>{localeDate(date.minDate)}</p>
-                    </span>
-                  </BoxWrapper>
-                  <BoxWrapper>
-                    <span className="w-full flex justify-between items-center">
-                      <p>Fin</p>
-                      <p>{localeDate(date.maxDate)}</p>
-                    </span>
-                  </BoxWrapper>
-                </BoxWrapper>
-                <BoxWrapper>
-                  <BoxWrapper>
-                    <span className="w-full flex justify-between items-center">
-                      <p>Synchrone</p>
-                      <p>{date.synchroneDuration}</p>
-                    </span>
-                  </BoxWrapper>
-                  <BoxWrapper>
-                    <span className="w-full flex justify-between items-center">
-                      <p>Asynchrone</p>
-                      <p>{date.asynchroneDuration}</p>
-                    </span>
-                  </BoxWrapper>
-                </BoxWrapper>
-              </div>
+              <PreviewSection>
+                <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  <PreviewField label="Début" value={localeDate(date.minDate)} />
+                  <PreviewField label="Fin" value={localeDate(date.maxDate)} />
+                  <PreviewField
+                    label="Synchrone"
+                    value={date.synchroneDuration}
+                  />
+                  <PreviewField
+                    label="Asynchrone"
+                    value={date.asynchroneDuration}
+                  />
+                </dl>
+              </PreviewSection>
             </li>
           ))}
         </ul>

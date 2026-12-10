@@ -10,6 +10,9 @@ import { AuthContext } from "../../../store/AuthProvider";
 import { isTeacherUser } from "../../../utils/helpers/user-role";
 import ParcoursCreationModal from "../../parcours/components/create/ParcoursCreationModal";
 import { cn } from "../../../utils/cn";
+import { formatNumber } from "../../../utils/helpers/format-number";
+
+const PARCOURS_PER_CARD = 2;
 
 type LastParcoursProps = {
   parcours: FormationParcoursSummary[];
@@ -27,7 +30,16 @@ export default function LastParcours({
 }: Readonly<LastParcoursProps>) {
   const { user } = useContext(AuthContext);
   const isTeacher = isTeacherUser(user);
-  const displayedFormations = parcours.slice(0, 6);
+  // Cinq formations au plus : la sixième case est la carte de création.
+  const displayedFormations = parcours.slice(0, 5);
+  // Parcours absents de la page : ceux des formations masquées et ceux au-delà de ce qu'une carte montre.
+  const hiddenParcoursCount =
+    parcours.reduce((total, formation) => total + formation.parcours.length, 0) -
+    displayedFormations.reduce(
+      (total, formation) =>
+        total + Math.min(formation.parcours.length, PARCOURS_PER_CARD),
+      0,
+    );
   const usesFullWidthLayout = isTeacher && displayedFormations.length === 1;
   // Carte « Créer ma première formation » seule : elle remplit l'espace au lieu de flotter dans une page vide.
   const isFirstFormationAlone = !isLoading && displayedFormations.length === 0;
@@ -120,7 +132,7 @@ export default function LastParcours({
                         ? "min-h-[calc(100dvh-28rem)]"
                         : "min-h-[calc(100dvh-20rem)]",
                     )
-                  : "items-start",
+                  : "items-stretch",
                 gridClassName,
               )}
             >
@@ -129,6 +141,7 @@ export default function LastParcours({
                   key={formation.id}
                   formation={formation}
                   fullWidth={usesFullWidthLayout}
+                  maxParcoursShown={PARCOURS_PER_CARD}
                   disableHoverScale
                   isManagementView
                   onCreateParcours={setParcoursFormationId}
@@ -148,7 +161,11 @@ export default function LastParcours({
                 className="text-sm font-semibold text-primary flex items-center gap-1 hover:underline select-none"
                 to="/admin/parcours"
               >
-                Voir tous les parcours <MoveUpRight className="w-4 h-4" />
+                Voir tous les parcours
+                {hiddenParcoursCount > 0
+                  ? ` (+${formatNumber(hiddenParcoursCount)})`
+                  : null}
+                <MoveUpRight className="w-4 h-4" />
               </Link>
             </div>
           )}

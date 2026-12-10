@@ -4,6 +4,8 @@ export default interface Contact {
   firstname: string;
   lastname: string;
   role: string;
+  /** Fourni par la liste des modules d'un parcours. */
+  avatar?: string | null;
   isSelected?: boolean;
 }
 

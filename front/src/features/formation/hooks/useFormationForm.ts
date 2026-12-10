@@ -13,6 +13,9 @@ import {
   addPendingTag,
   partitionTagInput,
 } from "../../tags/helpers/tag-selection";
+import { useHasFormChanges } from "../../../components/form/useHasFormChanges";
+import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
 
 type FormationMutationError = AxiosError<{
   message?: string;
@@ -27,6 +30,14 @@ const showFormationMutationError = (error: FormationMutationError) => {
   );
 };
 
+const emptyFormation: FormationFormValues = {
+  title: "",
+  description: "",
+  code: "",
+  level: "",
+  tags: [],
+};
+
 type UseFormationFormOptions = {
   onSaved?: () => void;
 };
@@ -35,14 +46,9 @@ export function useFormationForm(options: UseFormationFormOptions = {}) {
   const queryClient = useQueryClient();
   const form = useForm<FormationFormValues>({
     resolver: zodResolver(formationSchema),
-    defaultValues: {
-      title: "",
-      description: "",
-      code: "",
-      level: "",
-      tags: [],
-    },
+    defaultValues: emptyFormation,
   });
+  const hasChanges = useHasFormChanges(form.control);
   const [title, setTitle] = useFormField(form, "title");
   const [description, setDescription] = useFormField(form, "description");
   const [code, setCode] = useFormField(form, "code");
@@ -67,39 +73,28 @@ export function useFormationForm(options: UseFormationFormOptions = {}) {
 
   const isEditing = formationToEdit !== null;
 
+  const { reset } = form;
   const resetForm = useCallback(() => {
-    setTitle("");
-    setDescription("");
-    setCode("");
-    setLevel("");
-    setCurrentTags([]);
+    reset(emptyFormation);
     setTagInputState("");
     setFormationToEdit(null);
-  }, [setTitle, setDescription, setCode, setLevel, setCurrentTags]);
+  }, [reset]);
 
   const selectFormation = useCallback(
     (id: number) => {
       const formation = formationsList.find((f) => f.id === id);
       if (!formation) return;
       setFormationToEdit(formation);
-      setTitle(formation.title);
-      setDescription(formation.description ?? "");
-      setCode(formation.code ?? "");
-      setLevel(formation.level);
-      if (formation.tags) {
-        const matched = allTags.filter((t) => formation.tags!.includes(t.id));
-        setCurrentTags(matched);
-      }
+      // `reset` : la formation chargée devient la référence des champs modifiés.
+      reset({
+        title: formation.title,
+        description: formation.description ?? "",
+        code: formation.code ?? "",
+        level: formation.level,
+        tags: allTags.filter((t) => formation.tags?.includes(t.id)),
+      });
     },
-    [
-      formationsList,
-      allTags,
-      setTitle,
-      setDescription,
-      setCode,
-      setLevel,
-      setCurrentTags,
-    ],
+    [formationsList, allTags, reset],
   );
 
   const handleTagSubmit = useCallback(
@@ -221,12 +216,22 @@ export function useFormationForm(options: UseFormationFormOptions = {}) {
       toast.error("Une formation avec ce nom existe déjà.");
       return;
     }
-    if (isEditing)
+    if (isEditing) {
+      const changes = describeChanges(form.formState.defaultValues, values, {
+        title: "Formation",
+        description: "Description",
+        code: "RNCP",
+        level: "Niveau",
+        tags: "Tags",
+      });
+      if (!(await confirmChanges(changes))) return;
       await updateMutation.mutateAsync(values).catch(() => undefined);
-    else await createMutation.mutateAsync(values).catch(() => undefined);
+    } else await createMutation.mutateAsync(values).catch(() => undefined);
   }, showFormErrors);
 
   return {
+    control: form.control,
+    hasChanges,
     title,
     setTitle,
     description,

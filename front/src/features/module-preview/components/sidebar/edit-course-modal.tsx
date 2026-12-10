@@ -19,6 +19,13 @@ import {
   emptyAssignmentForm,
 } from "./assignment-form.helpers";
 import { readableTextColor } from "../../../../utils/helpers/color-helpers";
+import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
+import ModifiedFieldsProvider from "../../../../components/form/ModifiedFieldsProvider";
+import { useHasFormChanges } from "../../../../components/form/useHasFormChanges";
+import DisabledReason from "../../../../components/UI/disabled-reason";
+import { NO_CHANGES_REASON } from "../../../../components/form/save-block-reasons";
+import { confirmChanges } from "../../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../../components/UI/changes-confirmation/describe-changes";
 
 type Props = {
   course: Course;
@@ -64,6 +71,8 @@ export default function EditCourseModal({
   const [selectedTagIds, setSelectedTagIds] = useFormField(form, "tagIds");
   const [assignment, setAssignment] = useFormField(form, "assignment");
 
+  const hasChanges = useHasFormChanges(form.control);
+
   const { data: tags = [] } = useQuery({
     queryKey: ["tags", "course-edit"],
     queryFn: async (): Promise<Tag[]> => {
@@ -83,11 +92,41 @@ export default function EditCourseModal({
 
   const handleSubmit = form.handleSubmit(async (values) => {
     if (isSubmitting) return;
+    const changes = describeChanges(form.formState.defaultValues, values, {
+      title: "Titre",
+      description: "Description",
+      visibility: "Visible par les apprenants",
+      tagIds: {
+        label: "Tags du cours",
+        format: (ids) =>
+          tags
+            .filter((tag) => (ids as number[] | undefined)?.includes(tag.id))
+            .map((tag) => tag.name)
+            .join(", "),
+      },
+      "assignment.required": "Remise d’un devoir",
+      "assignment.maxScore": "Barème",
+      "assignment.dueAt": {
+        label: "Date limite de remise",
+        format: (value) =>
+          value ? new Date(String(value)).toLocaleString("fr-FR") : "Vide",
+      },
+      "assignment.criteria": "Grille de critères",
+      "assignment.rubricVisible": "Grille visible aux apprenants",
+      "assignment.instructions": "Instructions de remise",
+      "assignment.files": "Fichiers de consigne ajoutés",
+      "assignment.removeFileIds": {
+        label: "Fichiers de consigne retirés",
+        format: () => undefined,
+      },
+    });
+    if (!(await confirmChanges(changes))) return;
     const success = await onSubmit(values);
     if (success) onClose();
   }, showFormErrors);
 
   return createPortal(
+    <ModifiedFieldsProvider control={form.control}>
     <dialog className="modal modal-open z-[100]">
       <div className="modal-box flex max-h-[90vh] max-w-[45vw] flex-col overflow-hidden p-0">
         <div className="flex items-center justify-between border-b border-base-300 px-6 py-4">
@@ -113,7 +152,7 @@ export default function EditCourseModal({
           onSubmit={handleSubmit}
         >
           <label className="flex flex-col gap-2">
-            <span className="text-sm font-semibold">Titre *</span>
+            <span className="text-sm font-semibold">Titre *<ModifiedIndicator name="title" /></span>
             <input
               autoFocus
               className="input input-bordered w-full"
@@ -123,7 +162,7 @@ export default function EditCourseModal({
           </label>
 
           <label className="flex flex-col gap-2">
-            <span className="text-sm font-semibold">Description</span>
+            <span className="text-sm font-semibold">Description<ModifiedIndicator name="description" /></span>
             <textarea
               className="textarea textarea-bordered min-h-28 w-full resize-y"
               value={description}
@@ -133,7 +172,7 @@ export default function EditCourseModal({
 
           <label className="flex cursor-pointer items-center justify-between gap-3 border-y border-base-300 py-4">
             <span className="block text-sm font-semibold">
-              Visible par les apprenants
+              Visible par les apprenants<ModifiedIndicator name="visibility" />
             </span>
             <input
               type="checkbox"
@@ -145,7 +184,7 @@ export default function EditCourseModal({
 
           <section className="flex flex-col gap-3">
             <div>
-              <h4 className="text-sm font-semibold">Tags du cours *</h4>
+              <h4 className="text-sm font-semibold">Tags du cours *<ModifiedIndicator name="tagIds" format={(ids) => tags.filter((tag) => (ids as number[] | undefined)?.includes(tag.id)).map((tag) => tag.name).join(", ") || undefined} /></h4>
               <p className="text-xs text-base-content/60">
                 Au moins un tag doit rester associé au cours.
               </p>
@@ -187,11 +226,21 @@ export default function EditCourseModal({
           <button type="button" className="btn btn-ghost" onClick={onClose}>
             Annuler
           </button>
-          <button
+          <DisabledReason reason={!hasChanges
+                ? NO_CHANGES_REASON
+                : !title.trim()
+                  ? "Renseignez le titre du cours"
+                  : selectedTagIds.length === 0
+                    ? "Sélectionnez au moins un tag"
+                    : !assignmentFormIsValid(assignment)
+                      ? "Complétez le devoir"
+                      : undefined}>
+<button
             type="submit"
             form={`edit-course-form-${course.id}`}
             className="btn btn-primary"
             disabled={
+              !hasChanges ||
               !title.trim() ||
               selectedTagIds.length === 0 ||
               isSubmitting ||
@@ -203,9 +252,11 @@ export default function EditCourseModal({
             )}
             Enregistrer
           </button>
+</DisabledReason>
         </div>
       </div>
-    </dialog>,
+    </dialog>
+    </ModifiedFieldsProvider>,
     document.body,
   );
 }

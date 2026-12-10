@@ -1,5 +1,4 @@
 import Contact from "../../../../../../src/utils/interfaces/contact";
-import SubWrapper from "../../../../../../src/components/wrappers/SubBoxWrapper";
 import ContactItem from "../informations/contact-item";
 import { useRoleLabels } from "../../../../role/hooks/useRoleLabels";
 
@@ -10,16 +9,18 @@ interface ContactListProps {
 const ContactsList = (props: ContactListProps) => {
   const { teamLabel } = useRoleLabels();
   if (props.contactsList.length === 0) {
-    return <SubWrapper>Aucun membre « {teamLabel} » renseigné</SubWrapper>;
+    return (
+      <p className="text-sm text-base-content/60">
+        Aucun membre « {teamLabel} » renseigné
+      </p>
+    );
   }
 
   return (
-    <ul className="flex flex-col gap-y-2">
-      {props.contactsList?.map((contact) => (
-        <li key={contact.id}>
-          <SubWrapper>
-            <ContactItem user={contact} />
-          </SubWrapper>
+    <ul className="divide-y divide-base-300">
+      {props.contactsList.map((contact) => (
+        <li key={contact.id} className="py-2 first:pt-0 last:pb-0">
+          <ContactItem user={contact} />
         </li>
       ))}
     </ul>

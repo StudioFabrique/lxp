@@ -3,6 +3,7 @@ import { avatarImageMaxSize } from "../../../../config/images-sizes";
 import ImageFileUpload from "../../../../components/UI/image-file-upload/image-file-upload";
 import { useEffect, useState } from "react";
 import { cn } from "../../../../utils/cn";
+import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
 
 type Props = {
   lastname: string;
@@ -23,6 +24,7 @@ type Props = {
   onEmail: (v: string) => void;
   onSetFile: (file: File) => void;
   disabled?: boolean;
+  isEditing?: boolean;
 };
 
 const inputStyle = (hasError: boolean) =>
@@ -46,6 +48,7 @@ const UserFormInformations = ({
   onEmail,
   onSetFile,
   disabled,
+  isEditing = false,
 }: Props) => {
   const [temporaryAvatar, setTemporaryAvatar] = useState<{
     file: File | null;
@@ -60,7 +63,7 @@ const UserFormInformations = ({
     <BoxWrapper>
       <h2 className="font-bold text-xl">Informations</h2>
       <span className="flex flex-col gap-y-2">
-        <label htmlFor="user-firstname">Prénom *</label>
+        <label htmlFor="user-firstname">Prénom *<ModifiedIndicator name="firstname" /></label>
         <input
           className={inputStyle(firstnameError)}
           type="text"
@@ -82,7 +85,7 @@ const UserFormInformations = ({
         </span>
       </span>
       <span className="flex flex-col gap-y-2">
-        <label htmlFor="user-lastname">Nom *</label>
+        <label htmlFor="user-lastname">Nom *<ModifiedIndicator name="lastname" /></label>
         <input
           className={inputStyle(lastnameError)}
           type="text"
@@ -104,7 +107,7 @@ const UserFormInformations = ({
         </span>
       </span>
       <span className="flex flex-col gap-y-2">
-        <label htmlFor="user-nickname">Pseudo</label>
+        <label htmlFor="user-nickname">Pseudo<ModifiedIndicator name="nickname" /></label>
         <input
           id="user-nickname"
           className={inputStyle(nicknameError && nickname.length > 0)}
@@ -118,7 +121,7 @@ const UserFormInformations = ({
         <span aria-hidden="true" className="min-h-5" />
       </span>
       <span className="flex flex-col gap-y-2">
-        <label htmlFor="user-email">Adresse Mail *</label>
+        <label htmlFor="user-email">Adresse Mail *<ModifiedIndicator name="email" /></label>
         <input
           id="user-email"
           className={inputStyle(emailError)}
@@ -141,7 +144,7 @@ const UserFormInformations = ({
       </span>
       <div className="flex items-center justify-between gap-4 border-t border-base-300 pt-4">
         <div>
-          <p className="font-medium">Avatar</p>
+          <p className="font-medium">Avatar<ModifiedIndicator when={isEditing && temporaryAvatar.file !== null} /></p>
           <p className="text-xs text-base-content/60">
             Cliquez sur l'avatar pour ajouter une image
           </p>

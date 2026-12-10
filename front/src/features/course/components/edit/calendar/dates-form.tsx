@@ -13,6 +13,9 @@ import { formatDateToYYYYMMDD } from "../../../../../utils/helpers/convert-date"
 
 import CourseTimeFields from "./course-time-fields";
 import { cn } from "../../../../../utils/cn";
+import { useHasFormChanges } from "../../../../../components/form/useHasFormChanges";
+import DisabledReason from "../../../../../components/UI/disabled-reason";
+import { EMPTY_FORM_REASON } from "../../../../../components/form/save-block-reasons";
 
 interface DatesFormProps {
   isLoading: boolean;
@@ -53,6 +56,7 @@ const DatesForm = (props: DatesFormProps) => {
       endTime: "",
     },
   });
+  const hasChanges = useHasFormChanges(form.control);
   const [minDate, setMinDate] = useFormField(form, "minDate");
   const [maxDate, setMaxDate] = useFormField(form, "maxDate");
   const times = {
@@ -85,7 +89,7 @@ const DatesForm = (props: DatesFormProps) => {
               <DatePicker
                 id="startingDate"
                 name="startingDate"
-                label="Début"
+                label="Début *"
                 value={minDate}
                 min={
                   props.module.minDate
@@ -105,7 +109,7 @@ const DatesForm = (props: DatesFormProps) => {
               <DatePicker
                 id="endingDate"
                 name="endingDate"
-                label="Fin"
+                label="Fin *"
                 value={maxDate}
                 min={
                   minDate ||
@@ -130,7 +134,7 @@ const DatesForm = (props: DatesFormProps) => {
         <div className="flex flex-col gap-y-8">
           <div className="flex justify-between items-center gap-x-4">
             <label className="w-2/6" htmlFor="synchrone">
-              Synchrone
+              Synchrone *
             </label>
             <input
               className={setInputStyle(
@@ -144,7 +148,7 @@ const DatesForm = (props: DatesFormProps) => {
           </div>
           <div className="flex justify-between items-center gap-x-4">
             <label className="w-2/6" htmlFor="asynchrone">
-              Asynchrone
+              Asynchrone *
             </label>
             <input
               className={setInputStyle(
@@ -159,12 +163,18 @@ const DatesForm = (props: DatesFormProps) => {
         </div>
       </BoxWrapper>
       <div>
-        <ButtonAdd
-          label="Ajouter une plage"
-          loading={props.isLoading}
-          isDisabled={props.isLoading}
-          type="submit"
-        />
+        <DisabledReason
+          reason={hasChanges ? undefined : EMPTY_FORM_REASON}
+          position="right"
+          className="w-fit"
+        >
+          <ButtonAdd
+            label="Ajouter une plage"
+            loading={props.isLoading}
+            isDisabled={props.isLoading || !hasChanges}
+            type="submit"
+          />
+        </DisabledReason>
       </div>
     </form>
   );

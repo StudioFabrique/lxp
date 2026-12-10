@@ -254,7 +254,7 @@ export default function InstanceSetup() {
             >
               <label className="flex w-full flex-col gap-2 text-center">
                 <span className="text-sm font-semibold text-base-content">
-                  Nom de l’organisme
+                  Nom de l’organisme *
                 </span>
                 <input
                   type="text"

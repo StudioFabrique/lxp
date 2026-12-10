@@ -54,6 +54,8 @@ interface DataTableProps<TData extends RowData> {
   canSelectRow?: (row: TData) => boolean;
   /** Colonnes secondaires (id de colonne) masquées sous une largeur de conteneur. */
   columnBreakpoints?: Record<string, ColumnBreakpoint>;
+  /** Fond propre à une ligne ; il doit aussi être dit en texte dans une cellule. */
+  rowClassName?: (row: TData) => string | undefined;
 }
 
 export function DataTable<TData extends RowData>({
@@ -74,6 +76,7 @@ export function DataTable<TData extends RowData>({
   isRowClickable = () => true,
   canSelectRow = () => true,
   columnBreakpoints = {},
+  rowClassName,
 }: Readonly<DataTableProps<TData>>) {
   const table = useTable<StockFeatures, TData>({
     features: stockFeatures,
@@ -93,6 +96,8 @@ export function DataTable<TData extends RowData>({
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
     manualSorting: true,
+    // Un clic inverse l'ordre : sans cela, un état « sans tri » s'intercale entre les deux.
+    enableSortingRemoval: false,
     enableRowSelection: (row) => canSelectRow(row.original),
   });
 
@@ -155,6 +160,7 @@ export function DataTable<TData extends RowData>({
         <tbody className="@max-3xl:flex @max-3xl:flex-col @max-3xl:gap-3">
           {table.getRowModel().rows.map((row) => {
             const isClickable = !!onRowClick && isRowClickable(row.original);
+            const rowBackground = rowClassName?.(row.original);
             return (
               <tr
                 key={row.id}
@@ -162,6 +168,9 @@ export function DataTable<TData extends RowData>({
                   "text-base-content group",
                   "@max-3xl:flex @max-3xl:flex-wrap @max-3xl:items-center @max-3xl:gap-x-4 @max-3xl:gap-y-1 @max-3xl:rounded-xl @max-3xl:border @max-3xl:border-base-300/50 @max-3xl:bg-base-100 @max-3xl:p-3",
                   isClickable && "cursor-pointer",
+                  // Affichage en cartes : c'est la ligne qui porte le fond.
+                  rowBackground &&
+                    cn(rowBackground, "@max-3xl:hover:brightness-95"),
                 )}
                 // La ligne entière sert de lien
                 role={isClickable ? "link" : undefined}
@@ -182,7 +191,7 @@ export function DataTable<TData extends RowData>({
                 {row.getVisibleCells().map((cell, cellIndex, cells) => (
                   <td
                     key={cell.id}
-                    className={cn("@max-3xl:border-0 @max-3xl:first:border-l-0 @max-3xl:last:border-r-0 @max-3xl:rounded-none @max-3xl:first:rounded-none @max-3xl:last:rounded-none @max-3xl:bg-transparent @max-3xl:group-hover:bg-transparent @max-3xl:p-0 @max-3xl:pl-0 border-y border-base-300/50 pl-3 @3xl:pl-6 bg-base-100 text-base-content first:rounded-l-xl first:border-l last:rounded-r-xl last:border-r group-hover:bg-base-100/60 transition-colors", cell.column.id === "select" && "w-[1%] whitespace-nowrap @max-3xl:w-auto @max-3xl:shrink-0", cell.column.id === "actions" && "data-table-actions w-[1%] whitespace-nowrap pr-3 text-center @3xl:pr-6 @max-3xl:ml-auto @max-3xl:w-auto @max-3xl:pr-0", columnBreakpoints[cell.column.id] && SHOW_FROM_CLASSNAMES[columnBreakpoints[cell.column.id]])}
+                    className={cn("@max-3xl:border-0 @max-3xl:first:border-l-0 @max-3xl:last:border-r-0 @max-3xl:rounded-none @max-3xl:first:rounded-none @max-3xl:last:rounded-none @max-3xl:bg-transparent @max-3xl:group-hover:bg-transparent @max-3xl:p-0 @max-3xl:pl-0 border-y border-base-300/50 pl-3 @3xl:pl-6 bg-base-100 text-base-content first:rounded-l-xl first:border-l last:rounded-r-xl last:border-r group-hover:bg-base-100/60 transition-colors", cell.column.id === "select" && "w-[1%] whitespace-nowrap @max-3xl:w-auto @max-3xl:shrink-0", cell.column.id === "actions" && "data-table-actions w-[1%] whitespace-nowrap pr-3 text-center @3xl:pr-6 @max-3xl:ml-auto @max-3xl:w-auto @max-3xl:pr-0", columnBreakpoints[cell.column.id] && SHOW_FROM_CLASSNAMES[columnBreakpoints[cell.column.id]], rowBackground && cn(rowBackground, "group-hover:brightness-95 @max-3xl:bg-transparent"))}
                     // Sélection et actions sont des commandes propres à la
                     // cellule : leur clic ne doit pas déclencher la navigation
                     // portée par la ligne.

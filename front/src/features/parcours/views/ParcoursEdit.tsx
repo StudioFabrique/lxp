@@ -1,11 +1,15 @@
 import { useContext, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Send, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Send, TriangleAlert } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 
 import FadeWrapper from "../../../../src/components/wrappers/FadeWrapper";
 import Loader from "../../../../src/components/loaders/Loader";
-import HeaderIcon from "../../../../src/components/UI/svg/header-icon";
+import Header from "../../../components/headers/Header";
+import HeaderActions from "../../../components/headers/HeaderActions";
+import { useParcoursQuickActions } from "../hooks/useParcoursQuickActions";
+import PageWrapper from "../../../components/wrappers/PageWrapper";
+import ParcoursDraftNotice from "../components/display/parcours-draft-notice";
 import Calendrier from "../components/edit/calendrier/calendrier";
 import ParcoursInformations from "../components/edit/informations/parcours-informations";
 import ImportObjectives from "../components/edit/objectives/import-objectives";
@@ -71,6 +75,11 @@ const EditParcours = () => {
     handleRetour,
   } = useParcoursEdit();
   const { modules } = useParcoursModules(Number(id));
+  const quickActions = useParcoursQuickActions({
+    parcoursId: Number(id),
+    title: infos?.title ?? "",
+    formationId: formation?.id,
+  });
   const contextualStepsList = useMemo(
     () =>
       stepsList.map((step) => {
@@ -194,18 +203,37 @@ const EditParcours = () => {
         </div>
       ) : error.length === 0 ? (
         <FadeWrapper>
-          <div className="w-full flex flex-col items-center gap-y-4 md:gap-y-8">
+          <PageWrapper>
+            {/* L'en-tête ne se colle pas : le haut de la page revient aux étapes au défilement. */}
+            <Header
+              title="Modification du parcours"
+              description="Renseignez les informations et le contenu du parcours étape par étape"
+              sticky={false}
+            >
+              <HeaderActions
+                actions={[
+                  {
+                    label: "Prévisualiser le parcours",
+                    icon: ExternalLink,
+                    to: `/admin/parcours/view/${id}`,
+                  },
+                  ...quickActions.actions,
+                ]}
+              />
+            </Header>
             {infos?.title && formation ? (
-              <ImageHeaderMutable
-                defaultImage="/images/parcours-default.webp"
-                image={image}
-                title={infos.title}
-                onUpdateImage={updateImage}
-                parentTitle={formation.title}
-                isPublished={infos.isPublished}
-              >
-                <HeaderIcon />
-              </ImageHeaderMutable>
+              <div className="relative w-full">
+                {!infos.isPublished ? (
+                  <ParcoursDraftNotice />
+                ) : null}
+                <ImageHeaderMutable
+                  defaultImage="/images/parcours-default.webp"
+                  image={image}
+                  title={infos.title}
+                  onUpdateImage={updateImage}
+                  parentTitle={formation.title}
+                />
+              </div>
             ) : null}
 
             <ParcoursStepContent stepId={actualStep.id}>
@@ -263,13 +291,15 @@ const EditParcours = () => {
             </ParcoursStepContent>
             {isPublishModalOpen ? (
               <PublishParcoursModal
+                parcoursTitle={infos?.title}
                 isSubmitting={isPublishing}
                 hasNoVisibleCourse={!hasVisibleCourse(modules)}
                 onConfirm={() => void handlePublishParcours()}
                 onCancel={() => setPublishModalOpen(false)}
               />
             ) : null}
-          </div>
+            {quickActions.modals}
+          </PageWrapper>
         </FadeWrapper>
       ) : (
         <Error404 />

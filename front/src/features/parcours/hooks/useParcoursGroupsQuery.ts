@@ -7,7 +7,7 @@ import { useParcoursQuery } from "./useParcoursQuery";
 
 type GroupRelation = Group | { group: { idMdb?: string; _id?: string } };
 
-export function useParcoursGroupsQuery(parcoursId: number) {
+export function useParcoursGroupsQuery(parcoursId: number, enabled = true) {
   const parcoursQuery = useParcoursQuery(parcoursId);
   const groupIds = ((parcoursQuery.data?.groups ?? []) as GroupRelation[])
     .map((item) => {
@@ -22,7 +22,7 @@ export function useParcoursGroupsQuery(parcoursId: number) {
     queryKey: [...parcoursKeys.detail(parcoursId), "groups", groupIds],
     queryFn: () =>
       parcoursApi.queries.getStudentsByGroupIds(groupIds) as Promise<Group[]>,
-    enabled: parcoursQuery.isSuccess && groupIds.length > 0,
+    enabled: enabled && parcoursQuery.isSuccess && groupIds.length > 0,
   });
 
   return {

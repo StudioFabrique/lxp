@@ -2,15 +2,13 @@ import { FC, useEffect, useRef } from "react";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AnimatePresence, useReducedMotion } from "motion/react";
 import { newParcoursSchema } from "../../parcours.schema";
 import { showFormErrors } from "../../../../components/form/form-errors";
 import FormationCardPicker, {
   type FormationChoice,
 } from "../create/FormationCardPicker";
-import CollapsiblePanel from "../create/CollapsiblePanel";
-import { SELECTION_DELAY_MS } from "../create/selection-delay";
 import { cn } from "../../../../utils/cn";
+import DisabledReason from "../../../../components/UI/disabled-reason";
 
 type Props = {
   formations: FormationChoice[];
@@ -36,7 +34,14 @@ const NewParcoursForm: FC<Props> = ({
   });
   const formationId = form.watch("formationId");
   const titleInputRef = useRef<HTMLInputElement>(null);
-  const reduceMotion = useReducedMotion();
+  const firstFormationId = formations[0]?.id;
+
+  // La première formation est proposée d'office, dès que la liste est chargée.
+  useEffect(() => {
+    if (!form.getValues("formationId") && firstFormationId) {
+      form.setValue("formationId", firstFormationId, { shouldValidate: true });
+    }
+  }, [firstFormationId, form]);
 
   useEffect(() => {
     if (formationId) titleInputRef.current?.focus({ preventScroll: true });
@@ -82,56 +87,48 @@ const NewParcoursForm: FC<Props> = ({
           onSelect={handleFormation}
         />
       </div>
-      {/* Le nom n'a de sens qu'une fois la formation choisie. */}
-      {/* Une formation présélectionnée affiche le champ d'emblée. */}
-      <AnimatePresence initial={false}>
-        {formationId ? (
-          <CollapsiblePanel
-            // Se déplie en même temps que le choix de formation se replie.
-            delay={SELECTION_DELAY_MS / 1000}
-            onExpanded={() =>
-              titleInputRef.current?.form?.scrollIntoView?.({
-                block: "nearest",
-                behavior: reduceMotion ? "auto" : "smooth",
-              })
+      <form
+        className="w-full flex flex-col gap-y-8 pt-8"
+        onSubmit={handleSubmit}
+      >
+        <div className="flex flex-col gap-y-4">
+          <label className="font-bold" htmlFor="title">
+            Donner un nom au parcours *
+          </label>
+          <input
+            ref={(element) => {
+              form.register("title").ref(element);
+              titleInputRef.current = element;
+            }}
+            className={setInputStyle(
+              Boolean(form.formState.errors.title),
+            )}
+            id="title"
+            onChange={form.register("title").onChange}
+            onBlur={form.register("title").onBlur}
+            name="title"
+            placeholder={`Exemple: CDA - Promotion ${new Date().getFullYear()}`}
+          />
+        </div>
+        <div className="w-full flex justify-end">
+          <DisabledReason
+            reason={
+              form.formState.isValid
+                ? undefined
+                : "Renseignez le nom du parcours"
             }
+            position="left"
           >
-            <form
-              className="w-full flex flex-col gap-y-8 pt-8"
-              onSubmit={handleSubmit}
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={!form.formState.isValid}
             >
-              <div className="flex flex-col gap-y-4">
-                <label className="font-bold" htmlFor="title">
-                  Donner un nom au parcours
-                </label>
-                <input
-                  ref={(element) => {
-                    form.register("title").ref(element);
-                    titleInputRef.current = element;
-                  }}
-                  className={setInputStyle(
-                    Boolean(form.formState.errors.title),
-                  )}
-                  id="title"
-                  onChange={form.register("title").onChange}
-                  onBlur={form.register("title").onBlur}
-                  name="title"
-                  placeholder={`Exemple: CDA - Promotion ${new Date().getFullYear()}`}
-                />
-              </div>
-              <div className="w-full flex justify-end">
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={!form.formState.isValid}
-                >
-                  Créer
-                </button>
-              </div>
-            </form>
-          </CollapsiblePanel>
-        ) : null}
-      </AnimatePresence>
+              Créer
+            </button>
+          </DisabledReason>
+        </div>
+      </form>
     </>
   );
 };

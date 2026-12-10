@@ -3,16 +3,23 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { tagNameSchema } from "../tag.schema";
 import { useFormField } from "../../../components/form/useFormField";
 import { showFormErrors } from "../../../components/form/form-errors";
-import { ChangeEvent } from "react";
+import { ChangeEvent, useEffect } from "react";
 import Tag from "../../../../src/utils/interfaces/tag";
 import { cn } from "../../../utils/cn";
+import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
 
 type TagsHomeEditingProps = {
   tag: Tag;
   onSubmitTag: (id: number, name: string) => void;
+  onCanSubmitChange: (canSubmit: boolean) => void;
 };
 
-const TagsHomeEditing = ({ tag, onSubmitTag }: TagsHomeEditingProps) => {
+const TagsHomeEditing = ({
+  tag,
+  onSubmitTag,
+  onCanSubmitChange,
+}: TagsHomeEditingProps) => {
   const form = useForm({
     resolver: zodResolver(tagNameSchema),
     defaultValues: { name: tag.name },
@@ -20,15 +27,26 @@ const TagsHomeEditing = ({ tag, onSubmitTag }: TagsHomeEditingProps) => {
   const [tagName, setTagName] = useFormField(form, "name");
   const tagError = Boolean(form.formState.errors.name);
 
+  const hasChanges = tagName !== tag.name;
+  useEffect(() => {
+    onCanSubmitChange(hasChanges);
+  }, [hasChanges, onCanSubmitChange]);
+
   const handleChangeValue = (e: ChangeEvent<HTMLInputElement>) => {
     form.clearErrors("name");
     setTagName(e.currentTarget.value);
   };
 
-  const handleSubmitTag = form.handleSubmit(
-    ({ name }) => onSubmitTag(tag.id, name),
-    showFormErrors,
-  );
+  const handleSubmitTag = form.handleSubmit(async ({ name }) => {
+    const changes = describeChanges(
+      { name: tag.name },
+      { name },
+      {
+        name: "Nom du tag",
+      },
+    );
+    if (await confirmChanges(changes)) onSubmitTag(tag.id, name);
+  }, showFormErrors);
 
   return (
     <form

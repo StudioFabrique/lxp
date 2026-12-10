@@ -2,6 +2,7 @@ import { type Response, type NextFunction } from "express";
 import { serverIssue } from "../../utils/constantes.ts";
 import { validationResult } from "express-validator";
 import updateUserRoles from "../../models/user/update-user-roles.ts";
+import { logger } from "../../utils/logs/logger.ts";
 import type CustomRequest from "../../utils/interfaces/express/custom-request.ts";
 
 /**
@@ -45,10 +46,12 @@ async function httpUpdateUserRoles(
       message: "Rôles des utilisateurs mis à jour avec succès.",
     });
   } catch (err: any) {
-    // Handle errors and pass to error middleware
+    // Seules les erreurs métier (avec statut) ont un message destiné à
+    // l'utilisateur : le détail d'une erreur interne reste dans les journaux.
+    if (!err.statusCode) logger.error(err);
     next({
       statusCode: err.statusCode ?? 500,
-      message: err.message ?? serverIssue,
+      message: err.statusCode ? err.message : serverIssue,
     });
   }
 }

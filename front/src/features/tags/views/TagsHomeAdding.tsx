@@ -66,6 +66,7 @@ const TagsHomeAdding = ({
   return (
     <div>
       <AddTag
+        required
         error={tagError}
         tag={tag}
         placeholder="Exemple : artisanal, technologie, industriel"

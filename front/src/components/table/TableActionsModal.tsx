@@ -1,9 +1,11 @@
-import { PropsWithChildren, useEffect } from "react";
+import { PropsWithChildren, useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { ChevronRight, TriangleAlert } from "lucide-react";
+import ModalDetailList from "../UI/modal/modal-detail-list";
 
 type TableActionsModalProps = {
   title?: string;
-  description?: string;
+  description?: ReactNode;
   descList?: string[];
   error?: string;
   alertMessageBottom?: string;
@@ -34,6 +36,17 @@ const TableActionsModal = ({
     return () => document.body.removeEventListener("keydown", handleEscape);
   }, [isOpen, isPending, onCancel]);
 
+  const details = [
+    ...(descList ?? []).map((item) => ({
+      icon: ChevronRight,
+      label: item,
+      labelClassName: "capitalize font-bold text-primary",
+    })),
+    ...(alertMessageBottom
+      ? [{ icon: TriangleAlert, label: alertMessageBottom }]
+      : []),
+  ];
+
   const modal = (
     <dialog
       id="modal1"
@@ -41,23 +54,9 @@ const TableActionsModal = ({
       open={isOpen}
     >
       <div className="modal-box px-8 w-full">
-        <div className="flex gap-x-2">
-          <h3 className="font-bold pb-4 text-primary">
-            {title || "Confirmation"}
-          </h3>
-        </div>
-        <p className="text-secondary">{description}</p>
-        {descList ? (
-          <ul className="py-2 flex flex-col gap-1">
-            {descList.map((item) => (
-              <li
-                key={item}
-                className="pl-2 opacity-80 capitalize"
-              >{`- ${item}`}</li>
-            ))}
-          </ul>
-        ) : null}
-        <p className="text-error text-sm pb-2">{alertMessageBottom}</p>
+        <h3 className="text-lg font-bold">{title || "Confirmation"}</h3>
+        <p className="py-4">{description}</p>
+        {details.length > 0 ? <ModalDetailList items={details} /> : null}
         <div className="modal-action flex justify-end overflow-hidden">
           <button
             className="btn btn-outline btn-primary btn-md"

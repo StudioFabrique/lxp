@@ -82,13 +82,18 @@ async function updateUserRoles(
     }
 
     if (role.rank === 2) {
-      await tx.orm.public.Contact.createAndCount(
-        users.map((user) => ({
-          idMdb: user._id.toString(),
-          role: "équipe pédagogique",
-          email: user.email,
-        })),
-      ).then((count) => ({ count }));
+      // La fiche contact existe déjà lorsqu'un formateur est réenregistré sans
+      // changer de rôle : elle est alors conservée avec ses affectations.
+      await Promise.all(
+        users.map((user) => {
+          const idMdb = user._id.toString();
+          return tx.orm.public.Contact.where({ idMdb }).upsert({
+            create: { idMdb, role: "équipe pédagogique", email: user.email },
+            update: {},
+            conflictOn: { idMdb },
+          });
+        }),
+      );
     } else {
       const contacts = await tx.orm.public.Contact.where((row) =>
         row.idMdb.in(usersToUpdate),

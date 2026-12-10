@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Eye, Send } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router";
 import Header from "../../../components/headers/Header";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
@@ -10,8 +11,10 @@ import { notificationApi, notificationKeys } from "../api/notification.api";
 import MessageForm from "../components/MessageForm";
 import { messageFormId } from "../message-form";
 import { messageListPath } from "../notification.paths";
+import DisabledReason from "../../../components/UI/disabled-reason";
 
 export default function MessageCreate() {
+  const [hasChanges, setHasChanges] = useState(false);
   const groups = useQuery({
     queryKey: notificationKeys.groups(),
     queryFn: notificationApi.groups,
@@ -30,10 +33,12 @@ export default function MessageCreate() {
             Annuler
           </Link>
           {/* Rattaché au formulaire par `form` : le bouton est hors de la balise, Entrée reste valide. */}
-          <button type="submit" form={messageFormId} className="btn btn-primary" disabled={!groups.data}>
+          <DisabledReason reason={hasChanges ? undefined : "Rédigez le message avant de l'envoyer"} position="bottom">
+<button type="submit" form={messageFormId} className="btn btn-primary" disabled={!groups.data || !hasChanges}>
             <Eye className="size-5" aria-hidden="true" />
             Afficher l'aperçu et envoyer
           </button>
+</DisabledReason>
         </div>
       </Header>
       {groups.isPending && <LoadingSkeleton variant="detail" label="Chargement du formulaire" />}
@@ -44,7 +49,7 @@ export default function MessageCreate() {
           onRetry={() => void groups.refetch()}
         />
       )}
-      {groups.data && <MessageForm groups={groups.data} />}
+      {groups.data && <MessageForm groups={groups.data} onHasChanges={setHasChanges} />}
     </PageWrapper>
   );
 }

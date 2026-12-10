@@ -6,6 +6,7 @@ import syncAnalyticsIndexes from "./utils/services/db/sync-analytics-indexes.ts"
 import removeLegacyInterfaceRbac from "./utils/services/db/remove-legacy-interface-rbac.ts";
 import syncTeacherContentRbac from "./utils/services/db/sync-teacher-content-rbac.ts";
 import normalizeUserRoles from "./utils/services/db/normalize-user-roles.ts";
+import removeUserDescription from "./utils/services/db/remove-user-description.ts";
 import app from "./app.ts";
 import { socket } from "./socket/socket.ts";
 import { corsOrigins, isDemoMode, PORT } from "./config/config.ts";
@@ -52,6 +53,7 @@ mongoInit();
 async function mongoInit() {
   await mongoConnect();
   await normalizeUserRoles();
+  await removeUserDescription();
   await removeLegacyInterfaceRbac();
   await syncTeacherContentRbac();
   await syncAnalyticsIndexes();

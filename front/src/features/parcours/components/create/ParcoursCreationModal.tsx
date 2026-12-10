@@ -16,7 +16,17 @@ import { formatTitle } from "../../../../utils/helpers/text-helpers";
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
-import { Copy, Layers3, Plus, Upload, Rocket } from "lucide-react";
+import {
+  Copy,
+  Layers3,
+  Plus,
+  Upload,
+  Rocket,
+  CircleQuestionMark,
+  CircleSlash,
+  Target,
+  GraduationCap,
+} from "lucide-react";
 import { toast } from "react-hot-toast";
 import { Link, useNavigate } from "react-router";
 
@@ -41,25 +51,41 @@ import {
 import { cn } from "../../../../utils/cn";
 import { formatNumber } from "../../../../utils/helpers/format-number";
 import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
+import ModalDetailList from "../../../../components/UI/modal/modal-detail-list";
+
+// À tenir aligné avec la duplication de l'API (post-duplicate-parcours.ts).
+const duplicationDetails = [
+  { icon: Target, label: "Les objectifs, les tags et les contacts" },
+  { icon: Layers3, label: "Les modules, cours, leçons et activités" },
+  { icon: CircleQuestionMark, label: "Les quiz des modules" },
+  {
+    icon: CircleSlash,
+    label:
+      "Non copiés : groupes, compétences du parcours, quiz des cours et des activités, devoirs",
+  },
+];
 
 type Item = { id: number; title: string };
 type Mode = "create" | "template" | "import";
 
 type Props = {
   initialFormationId?: number;
+  /** Parcours choisi comme modèle depuis ses actions : la modale s'ouvre directement sur sa duplication. */
+  template?: { formationId: number; parcoursId: number };
   onClose: () => void;
 };
 
 export default function ParcoursCreationModal({
   initialFormationId,
+  template,
   onClose,
 }: Readonly<Props>) {
   const navigate = useNavigate();
   const archiveInputRef = useRef<HTMLInputElement>(null);
-  const [mode, setMode] = useState<Mode>("create");
+  const [mode, setMode] = useState<Mode>(template ? "template" : "create");
   const templateForm = useForm<z.infer<typeof templateSchema>>({
     resolver: zodResolver(templateSchema),
-    defaultValues: { formationId: initialFormationId },
+    defaultValues: template ?? { formationId: initialFormationId },
   });
   const [formationId, setFormationId] = useFormField(
     templateForm,
@@ -76,6 +102,8 @@ export default function ParcoursCreationModal({
     queryFn: parcoursApi.queries.getFormations,
   });
   const formationList: Item[] = Array.isArray(formations) ? formations : [];
+  // Liste chargée et vide : rien à quoi rattacher un parcours.
+  const hasNoFormation = Array.isArray(formations) && formations.length === 0;
   // Parcours déjà rattachés à chaque formation, affichés sur les cartes de choix.
   const { data: formationSummaries } = useQuery({
     queryKey: ["root-parcours"],
@@ -211,19 +239,18 @@ export default function ParcoursCreationModal({
             ? "Créer un parcours à partir d'un modèle"
             : "Importer un parcours"
       }
-      titleTooltip={
-        mode === "template"
-          ? "Les objectifs, compétences, contacts, modules, cours, leçons et activités du parcours sélectionné seront dupliqués."
-          : undefined
-      }
       onLeftClick={
         mode === "create"
           ? close
           : mode === "template"
-            ? backToCreate
+            ? template
+              ? close
+              : backToCreate
             : undefined
       }
-      leftLabel={mode === "create" ? "Fermer" : "Retour"}
+      leftLabel={
+        mode === "create" ? "Fermer" : template ? "Annuler" : "Retour"
+      }
       closeButtonAtTop={mode === "create"}
       onRightClick={
         mode === "template"
@@ -247,12 +274,16 @@ export default function ParcoursCreationModal({
               créer le parcours
             </p>
             <div>
-              <BoxWrapper>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-lg font-bold">Créer un nouveau parcours</h2>
+              {hasNoFormation ? (
+                <EmptyStatePlaceholder
+                  compact
+                  icon={GraduationCap}
+                  title="Aucune formation pour le moment"
+                  description="Un parcours est toujours rattaché à une formation : créez d'abord la vôtre."
+                >
                   <PermissionGuard action="write" object="formation">
                     <Link
-                      className="btn btn-sm btn-primary"
+                      className="btn btn-primary"
                       to="/admin/parcours?createFormation=true"
                       onClick={close}
                     >
@@ -260,13 +291,29 @@ export default function ParcoursCreationModal({
                       Créer une formation
                     </Link>
                   </PermissionGuard>
-                </div>
-                <NewParcoursForm
-                  formations={formationChoices}
-                  initialFormationId={initialFormationId}
-                  onSubmit={createParcours}
-                />
-              </BoxWrapper>
+                </EmptyStatePlaceholder>
+              ) : (
+                <BoxWrapper>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-lg font-bold">Formation choisie</h2>
+                    <PermissionGuard action="write" object="formation">
+                      <Link
+                        className="btn btn-sm btn-primary"
+                        to="/admin/parcours?createFormation=true"
+                        onClick={close}
+                      >
+                        <Plus className="size-4" aria-hidden="true" />
+                        Créer une formation
+                      </Link>
+                    </PermissionGuard>
+                  </div>
+                  <NewParcoursForm
+                    formations={formationChoices}
+                    initialFormationId={initialFormationId}
+                    onSubmit={createParcours}
+                  />
+                </BoxWrapper>
+              )}
             </div>
             <div className="divider">ou</div>
             <span
@@ -317,7 +364,10 @@ export default function ParcoursCreationModal({
               <Selecter
                 list={formationList}
                 title="Sélectionner une formation"
-                defaultItem={{ id: initialFormationId ?? 0, title: "" }}
+                defaultItem={{
+                  id: template?.formationId ?? initialFormationId ?? 0,
+                  title: "",
+                }}
                 onSelectItem={(id) => {
                   setFormationId(id);
                   setParcoursId(undefined);
@@ -363,6 +413,10 @@ export default function ParcoursCreationModal({
                   ))}
                 </div>
               )}
+            </div>
+            <div className="flex flex-col gap-2">
+              <p className="text-sm font-semibold">Ce que contiendra la copie</p>
+              <ModalDetailList items={duplicationDetails} />
             </div>
           </div>
         </>

@@ -3,6 +3,7 @@ import BoxWrapper from "../../../../../src/components/wrappers/BoxWrapper";
 import { localeDate } from "../../../../../src/utils/helpers/locale-date";
 import { useParams } from "react-router";
 import { useParcoursQuery } from "../../hooks/useParcoursQuery";
+import PreviewField from "../../../../components/preview/preview-field";
 
 const Informations = () => {
   const { id } = useParams();
@@ -14,24 +15,18 @@ const Informations = () => {
         <Info className="size-5 shrink-0" aria-hidden="true" />
         Informations
       </h2>
-      <div className="flex flex-col gap-y-2">
-        <span className="flex gap-x-5">
-          <p className="font-bold">Diplôme</p>
-          <p>{parcours?.formation.title ?? ""}</p>
-        </span>
-        <span className="flex gap-x-5">
-          <p className="font-bold">Date de début de parcours</p>
-          <p className="whitespace-nowrap">
-            {localeDate(parcours?.startDate ?? "")}
-          </p>
-        </span>
-        <span className="flex gap-x-5">
-          <p className="font-bold">Date de fin de parcours</p>
-          <p className="whitespace-nowrap">
-            {localeDate(parcours?.endDate ?? "")}
-          </p>
-        </span>
-      </div>
+      {/* La carte est étroite : chaque valeur passe sous son libellé. */}
+      <dl className="flex flex-col gap-3">
+        <PreviewField label="Diplôme" value={parcours?.formation.title} />
+        <PreviewField
+          label="Date de début de parcours"
+          value={localeDate(parcours?.startDate ?? "")}
+        />
+        <PreviewField
+          label="Date de fin de parcours"
+          value={localeDate(parcours?.endDate ?? "")}
+        />
+      </dl>
     </BoxWrapper>
   );
 };

@@ -107,7 +107,7 @@ export default function SkillBadge({
     </span>
   );
   const cardClass =
-    "flex w-full items-center gap-3 rounded-lg border border-base-300 bg-base-200 p-4 text-left text-base-content shadow-sm";
+    "flex w-full items-center gap-3 rounded-xl border border-base-300 p-4 text-left text-base-content";
   const content = card ? (
     <>
       <span className="flex shrink-0 flex-col items-center gap-1">

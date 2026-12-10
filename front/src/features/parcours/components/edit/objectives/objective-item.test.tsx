@@ -8,6 +8,7 @@ describe("ObjectiveItem", () => {
     const markup = renderToStaticMarkup(
       <ObjectiveItem
         objective={{ id: 1, description: "Comprendre les permissions" }}
+        position={1}
         onDelete={vi.fn()}
         onUpdate={vi.fn()}
         readOnly

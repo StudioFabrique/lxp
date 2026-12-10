@@ -1,7 +1,11 @@
 import Modal from "../../../../../components/UI/modal/modal";
+import { BookOpen, TriangleAlert, Users } from "lucide-react";
+import ModalDetailList from "../../../../../components/UI/modal/modal-detail-list";
+import ModalSubject from "../../../../../components/UI/modal/modal-subject";
 
 type Props = {
   isSubmitting: boolean;
+  parcoursTitle?: string;
   /** Aucun cours publié et visible : les apprenants verront un parcours sans contenu. */
   hasNoVisibleCourse?: boolean;
   onConfirm: () => void;
@@ -10,6 +14,7 @@ type Props = {
 
 const PublishParcoursModal = ({
   isSubmitting,
+  parcoursTitle,
   hasNoVisibleCourse = false,
   onConfirm,
   onCancel,
@@ -24,18 +29,34 @@ const PublishParcoursModal = ({
     isSubmitting={isSubmitting}
   >
     <p className="py-4">
-      Souhaitez-vous publier ce parcours ? Une fois publié, il sera visible par
-      les apprenants rattachés.
+      Souhaitez-vous publier{" "}
+      {parcoursTitle ? (
+        <>
+          le parcours «&nbsp;<ModalSubject>{parcoursTitle}</ModalSubject>&nbsp;»
+        </>
+      ) : (
+        "ce parcours"
+      )}{" "}
+      ?
     </p>
-    {hasNoVisibleCourse ? (
-      <div role="alert" className="alert alert-warning">
-        <span>
-          Aucun cours n’est publié et visible : les apprenants verront « Pas
-          encore de contenu ». Publiez au moins un cours depuis le contenu du
-          module.
-        </span>
-      </div>
-    ) : null}
+    <ModalDetailList
+      items={[
+        {
+          icon: Users,
+          label: "Le parcours sera visible par les apprenants rattachés",
+        },
+        hasNoVisibleCourse
+          ? {
+              icon: TriangleAlert,
+              label:
+                "Aucun cours n’est publié et visible : les apprenants verront « Pas encore de contenu ». Publiez au moins un cours depuis le contenu du module.",
+            }
+          : {
+              icon: BookOpen,
+              label: "Seuls les cours publiés et visibles leur sont proposés",
+            },
+      ]}
+    />
   </Modal>
 );
 

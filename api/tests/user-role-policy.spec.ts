@@ -139,6 +139,24 @@ describe("rôle utilisateur unique", () => {
     ).toBe(0);
   });
 
+  test("réenregistre un formateur sans recréer sa fiche contact", async () => {
+    const teacher = await account("teacher@test.fr", teacherRole);
+    const idMdb = String(teacher._id);
+
+    await updateUserRoles([idMdb], [String(teacherRole._id)]);
+    const contact = await prisma.orm.public.Contact.where({ idMdb }).first();
+    await updateUserRoles([idMdb], [String(teacherRole._id)]);
+
+    expect(
+      await prisma.orm.public.Contact.where({ idMdb })
+        .aggregate((aggregate) => ({ total: aggregate.count() }))
+        .then(({ total }) => total),
+    ).toBe(1);
+    expect(
+      (await prisma.orm.public.Contact.where({ idMdb }).first())!.id,
+    ).toBe(contact!.id);
+  });
+
   test("permet de passer des administrateurs et formateurs au rôle apprenant", async () => {
     const owner = await account("owner@test.fr", rootRole);
     const admin = await account("admin@test.fr", adminRole);

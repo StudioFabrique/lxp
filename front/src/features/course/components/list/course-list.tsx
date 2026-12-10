@@ -33,6 +33,8 @@ import useDeleteCourse from "../../hooks/useDeleteCourse";
 import CourseHeader from "./course-header";
 import type CustomCourse from "./interfaces/custom-course";
 import { formatNumber } from "../../../../utils/helpers/format-number";
+import ModalSubject from "../../../../components/UI/modal/modal-subject";
+import DeletionImpactList from "../../../../components/UI/modal/DeletionImpactList";
 
 type CourseListProps = {
   coursesList: CustomCourse[];
@@ -384,7 +386,6 @@ export default function CourseList({
                   />
                 ),
               }))}
-              maxItemsShown={3}
               emptyState={
                 <EmptyStatePlaceholder compact withBorder={false} icon={BookOpen} title="Aucune leçon associée">
                   <PermissionGuard action="write" object="lesson">
@@ -448,9 +449,9 @@ export default function CourseList({
           rightLabel="Confirmer"
         >
           <p className="py-4">
-            Le cours et les ressources qui lui sont associées seront
-            définitivement supprimés.
+            Le cours sera définitivement supprimé, ainsi que :
           </p>
+          <DeletionImpactList type="course" id={showModal.id!} />
         </Modal>
       ) : null}
 
@@ -464,9 +465,10 @@ export default function CourseList({
           isSubmitting={isDeletingLesson}
         >
           <p className="py-4">
-            La leçon du cours « {lessonToDelete.courseTitle} » et ses ressources
-            associées seront définitivement supprimées.
+            La leçon du cours «&nbsp;<ModalSubject>{lessonToDelete.courseTitle}</ModalSubject>&nbsp;» sera
+            définitivement supprimée, ainsi que :
           </p>
+          <DeletionImpactList type="lesson" id={lessonToDelete.id!} />
         </Modal>
       ) : null}
     </PageWrapper>

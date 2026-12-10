@@ -6,8 +6,7 @@ import type { IHobby } from "../../utils/interfaces/db/hobby.ts";
 import type { ILink } from "../../utils/interfaces/db/link.ts";
 import editUser from "../../models/user/edit-user.ts";
 import editManyGraduations from "../../models/graduation/edit-many-graduations.ts";
-import editManyLinks from "../../models/links/edit-many-links.ts";
-import editManyHobbies from "../../models/user/hobby/edit-many-hobbies.ts";
+import removeProfileItems from "../../models/user/remove-profile-items.ts";
 
 /**
  * HTTP handler for updating user information including their profile, graduations, links, and hobbies
@@ -55,15 +54,11 @@ export default async function httpUpdateUser(
       graduationsDataRequest,
     );
 
-    await editManyLinks(
-      userResponse!.updatedUser!._id.toString(),
-      linksDataRequest,
-    );
-
-    await editManyHobbies(
-      userResponse!.updatedUser!._id.toString(),
-      hobbiesDataRequest,
-    );
+    // Un tiers peut retirer des centres d'intérêt et des liens, pas en ajouter.
+    await removeProfileItems(userResponse!.updatedUser!._id.toString(), {
+      links: linksDataRequest,
+      hobbies: hobbiesDataRequest,
+    });
 
     // Clean up uploaded file after processing
     if (uploadedFile) {

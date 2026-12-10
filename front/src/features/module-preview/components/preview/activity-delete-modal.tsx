@@ -1,6 +1,7 @@
 import { useRef, useEffect } from "react";
 import { LoaderCircle } from "lucide-react";
 import { usePendingAction } from "../../../../hooks/usePendingAction";
+import ModalSubject from "../../../../components/UI/modal/modal-subject";
 
 type Props = {
   textActivityTitle: string;
@@ -32,7 +33,8 @@ const ActivityDeleteModal = ({
       <div className="modal-box">
         <h3 className="font-bold text-lg">Supprimer l'activité</h3>
         <p className="py-4">
-          Êtes-vous sûr de vouloir supprimer l'activité "{textActivityTitle}" ?
+          Êtes-vous sûr de vouloir supprimer l'activité «&nbsp;
+          <ModalSubject>{textActivityTitle}</ModalSubject>&nbsp;» ?
           Cette action est irréversible.
         </p>
         <div className="modal-action">

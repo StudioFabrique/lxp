@@ -21,6 +21,17 @@ import EditIcon from "../../../../../../src/components/UI/svg/edit-icon";
 import { courseApi } from "../../../api/course.api";
 import Modal from "../../../../../components/UI/modal/modal";
 import { getApiErrorMessage } from "../../../../../utils/helpers/api-error-message";
+import ModifiedFieldsProvider from "../../../../../components/form/ModifiedFieldsProvider";
+import { useHasFormChanges } from "../../../../../components/form/useHasFormChanges";
+import DisabledReason from "../../../../../components/UI/disabled-reason";
+import {
+  EMPTY_FORM_REASON,
+  NO_CHANGES_REASON,
+} from "../../../../../components/form/save-block-reasons";
+import { confirmChanges } from "../../../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../../../components/UI/changes-confirmation/describe-changes";
+import ModalSubject from "../../../../../components/UI/modal/modal-subject";
+import DeletionImpactList from "../../../../../components/UI/modal/DeletionImpactList";
 
 interface LinearScenarioLessonsProps {
   lessons: Lesson[];
@@ -28,23 +39,23 @@ interface LinearScenarioLessonsProps {
   success: boolean;
 }
 
+const emptyLesson = {
+  title: "",
+  description: "",
+  modalite: "hybride",
+  tagId: 0,
+};
+
 const LinearScenarioLessons = (props: LinearScenarioLessonsProps) => {
   const { courseId } = useParams();
   const dispatch = useCourseDispatch();
   const form = useForm({
     resolver: zodResolver(lessonDetailsSchema),
-    defaultValues: {
-      title: "",
-      description: "",
-      modalite: "hybride",
-      tagId: 0,
-    },
+    defaultValues: emptyLesson,
   });
+  const hasChanges = useHasFormChanges(form.control);
   const [mode, setMode] = useFormField(form, "modalite");
   const tagId = form.watch("tagId");
-  const newTitle = (value: string) => form.setValue("title", value);
-  const newDescription = (value: string) =>
-    form.setValue("description", value ?? "");
   const setTag = (value: Tag | null) =>
     form.setValue("tagId", value?.id ?? 0, { shouldDirty: true });
   const tagsList = useCourseSelector((state) => state.course?.tags) as Tag[];
@@ -72,6 +83,16 @@ const LinearScenarioLessons = (props: LinearScenarioLessonsProps) => {
 
   const handleUpdateLesson = form.handleSubmit(async (values) => {
     if (isLoading) return;
+    const changes = describeChanges(form.formState.defaultValues, values, {
+      title: "Titre du contenu",
+      description: "Description",
+      tagId: {
+        label: "Tag",
+        format: (id) => tagsList?.find((item) => item.id === id)?.name,
+      },
+      modalite: "Modalité",
+    });
+    if (!(await confirmChanges(changes))) return;
     setIsLoading(true);
     try {
       const data = await courseApi.mutations.updateLesson({
@@ -90,10 +111,13 @@ const LinearScenarioLessons = (props: LinearScenarioLessonsProps) => {
   const handleEditLesson = (lesson: Lesson) => {
     setEditedLesson(lesson);
     setEditionMode(true);
-    newTitle(lesson.title);
-    newDescription(lesson.description);
-    setTag(lesson.tag);
-    setMode(lesson.modalite);
+    // `reset` : la leçon chargée devient la référence des champs modifiés.
+    form.reset({
+      title: lesson.title,
+      description: lesson.description ?? "",
+      tagId: lesson.tag?.id ?? 0,
+      modalite: lesson.modalite,
+    });
   };
 
   const setDeletion = (lesson: Lesson) => {
@@ -117,11 +141,7 @@ const LinearScenarioLessons = (props: LinearScenarioLessonsProps) => {
   };
 
   const handleResetForm = () => {
-    form.reset();
-    newTitle("");
-    newDescription("");
-    setTag(null);
-    setMode("hybride");
+    form.reset(emptyLesson);
     setEditionMode(false);
   };
 
@@ -134,81 +154,101 @@ const LinearScenarioLessons = (props: LinearScenarioLessonsProps) => {
 
   return (
     <>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {editionMode ? (
-          <LessonForm
-            ref={formRef}
-            form={form}
-            mode={mode}
-            tag={tag}
-            isLoading={isLoading}
-            onSetTag={setTag}
-            tags={tagsList}
-            onSetMode={setMode}
-            onSubmitLesson={handleUpdateLesson}
-          >
-            <div className="w-full flex justify-between items-center">
-              <button
-                className="btn btn-primary btn-outline"
-                type="button"
-                onClick={handleResetForm}
-              >
-                Annuler
-              </button>
-              <SubmitButton
-                label="Mettre à jour le contenu"
-                loadingLabel="Mise à jour en cours"
-                isLoading={isLoading}
-              >
-                <div className="w-- h-6">
-                  <EditIcon />
-                </div>
-              </SubmitButton>
-            </div>
-          </LessonForm>
-        ) : (
-          <LessonForm
-            ref={formRef}
-            form={form}
-            mode={mode}
-            tag={tag}
-            isLoading={isLoading}
-            onSetTag={setTag}
-            tags={tagsList}
-            onSetMode={setMode}
-            onSubmitLesson={handleSubmitLesson}
-          >
-            <div>
-              <SubmitButton
-                label="Créer un nouveau contenu"
-                loadingLabel="Ajout en cours"
-                isLoading={isLoading}
-              >
-                <div className="w-- h-6">
-                  <AddIcon />
-                </div>
-              </SubmitButton>
-            </div>
-          </LessonForm>
-        )}
-        <LessonsList
-          lessonsList={props.lessons}
-          onEdit={handleEditLesson}
-          onDelete={setDeletion}
-          loading={props.loading}
-          success={props.success}
-        />
-      </div>
+      <ModifiedFieldsProvider control={form.control} enabled={editionMode}>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {editionMode ? (
+            <LessonForm
+              ref={formRef}
+              form={form}
+              mode={mode}
+              tag={tag}
+              isLoading={isLoading}
+              onSetTag={setTag}
+              tags={tagsList}
+              onSetMode={setMode}
+              onSubmitLesson={handleUpdateLesson}
+            >
+              <div className="w-full flex justify-between items-center">
+                <button
+                  className="btn btn-primary btn-outline"
+                  type="button"
+                  onClick={handleResetForm}
+                >
+                  Annuler
+                </button>
+                <DisabledReason
+                  reason={hasChanges ? undefined : NO_CHANGES_REASON}
+                >
+                  <SubmitButton
+                    isDisabled={!hasChanges}
+                    label="Mettre à jour le contenu"
+                    loadingLabel="Mise à jour en cours"
+                    isLoading={isLoading}
+                  >
+                    <div className="w-- h-6">
+                      <EditIcon />
+                    </div>
+                  </SubmitButton>
+                </DisabledReason>
+              </div>
+            </LessonForm>
+          ) : (
+            <LessonForm
+              ref={formRef}
+              form={form}
+              mode={mode}
+              tag={tag}
+              isLoading={isLoading}
+              onSetTag={setTag}
+              tags={tagsList}
+              onSetMode={setMode}
+              onSubmitLesson={handleSubmitLesson}
+            >
+              <div>
+                <DisabledReason
+                  reason={hasChanges ? undefined : EMPTY_FORM_REASON}
+                >
+                  <SubmitButton
+                    isDisabled={!hasChanges}
+                    label="Créer un nouveau contenu"
+                    loadingLabel="Ajout en cours"
+                    isLoading={isLoading}
+                  >
+                    <div className="w-- h-6">
+                      <AddIcon />
+                    </div>
+                  </SubmitButton>
+                </DisabledReason>
+              </div>
+            </LessonForm>
+          )}
+          <LessonsList
+            lessonsList={props.lessons}
+            onEdit={handleEditLesson}
+            onDelete={setDeletion}
+            loading={props.loading}
+            success={props.success}
+          />
+        </div>
+      </ModifiedFieldsProvider>
       {lessonToDelete ? (
         <Modal
           onLeftClick={() => setLessonToDelete(null)}
           onRightClick={handleDeleteLesson}
           title="Supprimer un contenu"
           isSubmitting={isLoading}
-          children="Attention le contenu et les ressources qui lui sont associées seront définitivement supprimées."
           leftLabel="Annuler"
           rightLabel="Confirmer"
-        />
+        >
+          <p className="py-4">
+            Le contenu{" "}
+            <ModalSubject>
+              {props.lessons.find((item) => item.id === lessonToDelete)?.title}
+            </ModalSubject>{" "}
+            sera définitivement supprimé, ainsi que :
+          </p>
+          <DeletionImpactList type="lesson" id={lessonToDelete} />
+        </Modal>
       ) : null}
     </>
   );

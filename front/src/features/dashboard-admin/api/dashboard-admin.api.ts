@@ -31,10 +31,14 @@ const queries = {
     const res = await apiClient.get("/user/last-feedbacks/false");
     return res.data;
   },
-  getLastModules: async (): Promise<ModuleSummary[]> => {
+  getLastModules: async (): Promise<{
+    modules: ModuleSummary[];
+    total: number;
+  }> => {
     const res = await apiClient.get("/modules");
+    const all: ModuleSummary[] = res.data.response ?? [];
     // Trois lignes : l'accueil doit tenir sans défilement.
-    return (res.data.response ?? []).slice(0, 3);
+    return { modules: all.slice(0, 3), total: all.length };
   },
   getUsersCountByRole: async (role: "admin" | "teacher" | "student") => {
     const res = await apiClient.get<{ total: number }>(

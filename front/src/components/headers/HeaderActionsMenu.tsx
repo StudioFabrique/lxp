@@ -65,7 +65,14 @@ const HeaderActionsMenu = ({ actions, className, chatbotTarget }: Props) => {
                     {content}
                   </Link>
                 ) : (
-                  <button type="button" className={itemClassName}>
+                  <button
+                    type="button"
+                    className={cn(
+                      itemClassName,
+                      action.danger &&
+                        "text-error data-[highlighted]:bg-error data-[highlighted]:text-error-content",
+                    )}
+                  >
                     {content}
                   </button>
                 )}

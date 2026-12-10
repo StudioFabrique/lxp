@@ -34,6 +34,10 @@ export const adminUserRoutes: RouteObject[] = [
         path: "data/:studentId",
         lazy: lazyRoute(() => import("./views/UserData")),
       },
+      {
+        path: "data/:studentId/analyses",
+        lazy: lazyRoute(() => import("./views/StudentAnalyses")),
+      },
     ],
   },
 ];

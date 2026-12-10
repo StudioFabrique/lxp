@@ -1,4 +1,5 @@
-import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
+import { ChartNoAxesCombined } from "lucide-react";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 import ElementNotFound from "../../../../components/UI/element-not-found";
 import Loader from "../../../../components/loaders/Loader";
 import type { Indicator } from "../../interfaces/indicators";
@@ -53,7 +54,8 @@ export default function IndicatorsGrid({
   isLoading,
   isError,
 }: Readonly<IndicatorsGridProps>) {
-  if (isLoading) return <Loader variant="cards" label="Chargement des indicateurs" />;
+  if (isLoading)
+    return <Loader variant="cards" label="Chargement des indicateurs" />;
 
   if (isError || !indicators) {
     return (
@@ -62,6 +64,21 @@ export default function IndicatorsGrid({
   }
 
   const ordered = sortIndicators(indicators);
+  // Que des mesures absentes ou nulles : une grille de zéros n'apprendrait rien.
+  const hasData = ordered.some(
+    (indicator) => indicator.available && Boolean(indicator.value),
+  );
+  if (!hasData) {
+    return (
+      <EmptyStatePlaceholder
+        compact
+        withBorder={false}
+        icon={ChartNoAxesCombined}
+        title="Aucune activité à analyser pour le moment"
+        description="Les indicateurs apparaîtront dès que l'apprenant aura utilisé la plateforme."
+      />
+    );
+  }
   const charted = ordered.filter(
     (indicator) =>
       CHARTED.has(indicator.key) && (indicator.series?.length ?? 0) > 0,
@@ -78,9 +95,12 @@ export default function IndicatorsGrid({
       {charted.length > 0 ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {charted.map((indicator) => (
-            <BoxWrapper key={`chart-${indicator.key}`}>
+            <div
+              key={`chart-${indicator.key}`}
+              className="rounded-xl border border-base-300 p-4"
+            >
               <IndicatorChart indicator={indicator} />
-            </BoxWrapper>
+            </div>
           ))}
         </div>
       ) : null}

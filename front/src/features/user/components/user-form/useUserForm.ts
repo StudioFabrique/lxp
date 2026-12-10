@@ -19,7 +19,6 @@ const defaults = (
   city: user?.city ?? "",
   postCode: user?.postCode ?? "",
   phoneNumber: user?.phoneNumber ?? "",
-  description: user?.description ?? "",
   birthDate: user?.birthDate ? new Date(user.birthDate) : null,
   graduations: user?.graduations ?? [],
   links: user?.links ?? [],
@@ -53,7 +52,6 @@ export function useUserForm(user: User | null, initialSendEmail = false) {
   const [city, setCity] = useFormField(form, "city");
   const [postCode, setPostCode] = useFormField(form, "postCode");
   const [phoneNumber, setPhoneNumber] = useFormField(form, "phoneNumber");
-  const [description, setDescription] = useFormField(form, "description");
   const [birthDate, setBirthDate] = useFormField(form, "birthDate");
   const [graduations, setGraduations] = useFormField(form, "graduations");
   const [links, setLinks] = useFormField(form, "links");
@@ -78,10 +76,12 @@ export function useUserForm(user: User | null, initialSendEmail = false) {
     },
     firstname,
     setFirstname,
-    firstnameError: (submitAttempted || Boolean(firstname)) && invalid("firstname"),
+    firstnameError:
+      (submitAttempted || Boolean(firstname)) && invalid("firstname"),
     lastname,
     setLastname,
-    lastnameError: (submitAttempted || Boolean(lastname)) && invalid("lastname"),
+    lastnameError:
+      (submitAttempted || Boolean(lastname)) && invalid("lastname"),
     nickname,
     setNickname,
     nicknameError: Boolean(nickname) && invalid("nickname"),
@@ -97,8 +97,6 @@ export function useUserForm(user: User | null, initialSendEmail = false) {
     phoneNumber,
     setPhoneNumber,
     phoneError: Boolean(phoneNumber) && invalid("phoneNumber"),
-    description,
-    setDescription,
     birthDate,
     setBirthDate,
     file,

@@ -10,19 +10,24 @@ import FormNumberInput from "../../../../../components/form/FormNumberInput";
 import TrophyIcon from "../../../../../components/UI/svg/trophy-icon.component";
 import type Skill from "../../../../../utils/interfaces/skill";
 import type { ModuleCreateFormValues } from "../../../parcours.schema";
-import { cn } from "../../../../../utils/cn";
+import ModifiedIndicator from "../../../../../components/form/ModifiedIndicator";
+import DisabledReason from "../../../../../components/UI/disabled-reason";
+import {
+  NO_CHANGES_REASON,
+  EMPTY_FORM_REASON,
+} from "../../../../../components/form/save-block-reasons";
 
 type ModuleFormProps = {
   mode: "create" | "edit";
   register: UseFormRegister<ModuleCreateFormValues>;
   errors: FieldErrors<ModuleCreateFormValues>;
   isSubmitting: boolean;
+  hasChanges?: boolean;
   duplicatedSkills?: Skill[];
   existingImage?: string | null;
   onSetFile: (file: File | null) => void;
   onSubmit: (e: React.FormEvent) => void;
   onCancel: () => void;
-  footerClassName?: string;
 };
 
 /**
@@ -33,12 +38,12 @@ export default function ModuleForm({
   register,
   errors,
   isSubmitting,
+  hasChanges = true,
   duplicatedSkills,
   existingImage,
   onSetFile,
   onSubmit,
   onCancel,
-  footerClassName,
 }: Readonly<ModuleFormProps>) {
   const [temporaryImage, setTemporaryImage] = useState<TemporaryImage>({
     file: null,
@@ -56,6 +61,9 @@ export default function ModuleForm({
         {mode === "edit"
           ? "Modifier l’image du module"
           : "Image du module (optionnel)"}
+        <ModifiedIndicator
+          when={mode === "edit" && temporaryImage.file !== null}
+        />
       </p>
       <ImageFileUpload
         temporaryImage={temporaryImage}
@@ -87,17 +95,10 @@ export default function ModuleForm({
         noValidate
       >
         <section className="mx-auto flex max-w-3xl min-w-0 flex-col gap-5">
-          <header>
-            <h4 className="font-semibold">Informations générales</h4>
-            <p className="mt-1 text-sm text-base-content/60">
-              Définissez le contenu et la durée estimée du module.
-            </p>
-          </header>
-
           <ModuleFields
             register={register}
             errors={errors}
-            titleAside={imageField}
+            header={imageField}
           >
             <div>
               <FormNumberInput
@@ -157,12 +158,7 @@ export default function ModuleForm({
           ) : null}
         </section>
       </form>
-      <footer
-        className={cn(
-          "relative z-10 -mx-5 mt-6 flex shrink-0 justify-end gap-3 border-t border-base-300 bg-base-100 px-5 pb-5 pt-4 sm:-mx-7 sm:px-7 sm:pb-7",
-          footerClassName,
-        )}
-      >
+      <footer className="relative z-10 -mx-5 mt-6 flex shrink-0 justify-end gap-3 border-t border-base-300 bg-base-100 px-5 pb-5 pt-4 sm:-mx-7 sm:px-7 sm:pb-7">
         <button
           type="button"
           className="btn btn-ghost"
@@ -171,15 +167,25 @@ export default function ModuleForm({
         >
           Annuler
         </button>
-        <button
-          type="submit"
-          form="module-form"
-          className="btn btn-primary min-w-44"
-          disabled={isSubmitting}
+        <DisabledReason
+          reason={
+            hasChanges
+              ? undefined
+              : mode === "edit"
+                ? NO_CHANGES_REASON
+                : EMPTY_FORM_REASON
+          }
         >
-          {isSubmitting && <LoaderCircle className="size-4 animate-spin" />}
-          {isSubmitting ? "Enregistrement..." : "Enregistrer le module"}
-        </button>
+          <button
+            type="submit"
+            form="module-form"
+            className="btn btn-primary min-w-44"
+            disabled={isSubmitting || !hasChanges}
+          >
+            {isSubmitting && <LoaderCircle className="size-4 animate-spin" />}
+            {isSubmitting ? "Enregistrement..." : "Enregistrer le module"}
+          </button>
+        </DisabledReason>
       </footer>
     </>
   );

@@ -9,6 +9,8 @@ import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 import { courseApi } from "../../course/api/course.api";
 import ModuleHomeList from "../components/list/module-home";
 import { moduleApi, type ModuleListItem } from "../api/module.api";
+import ModalSubject from "../../../components/UI/modal/modal-subject";
+import DeletionImpactList from "../../../components/UI/modal/DeletionImpactList";
 
 type CourseToDelete = ModuleListItem["courses"][number] & {
   moduleTitle: string;
@@ -131,9 +133,9 @@ const ModuleHome = () => {
           onRightClick={handleConfirmDelete}
         >
           <p className="py-4">
-            Le module, ses cours, ses leçons et les ressources associées seront
-            définitivement supprimés.
+            Le module sera définitivement supprimé, ainsi que :
           </p>
+          <DeletionImpactList type="module" id={moduleToDelete.id!} />
         </Modal>
       ) : null}
 
@@ -147,9 +149,11 @@ const ModuleHome = () => {
           onRightClick={handleConfirmCourseDelete}
         >
           <p className="py-4">
-            Le cours du module « {courseToDelete.moduleTitle} » et ses
-            ressources associées seront définitivement supprimés.
+            Le cours du module «&nbsp;
+            <ModalSubject>{courseToDelete.moduleTitle}</ModalSubject>&nbsp;»
+            sera définitivement supprimé, ainsi que :
           </p>
+          <DeletionImpactList type="course" id={courseToDelete.id!} />
         </Modal>
       ) : null}
     </main>

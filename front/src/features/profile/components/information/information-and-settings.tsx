@@ -12,6 +12,9 @@ import ProfileItemsEditor from "./ProfileItemsEditor";
 import type Hobby from "../../../user/interfaces/hobby";
 import type { Link } from "../../../user/interfaces/link";
 import type { z } from "zod";
+import ModifiedFieldsProvider from "../../../../components/form/ModifiedFieldsProvider";
+import { confirmChanges } from "../../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../../components/UI/changes-confirmation/describe-changes";
 
 type UserInformation = {
   _id: string;
@@ -64,6 +67,19 @@ const InformationAndSettings: FC<{
   const [userData, setUserData] = useState<UserInformation>();
   const onSubmit = async (data: z.infer<typeof profileInformationSchema>) => {
     if (isSubmitting) return;
+    const changes = describeChanges(form.formState.defaultValues, data, {
+      firstname: "Prénom",
+      lastname: "Nom",
+      nickname: "Pseudo",
+      email: "Email",
+      address: "Adresse",
+      city: "Ville",
+      postCode: "Code postal",
+      phoneNumber: "Téléphone",
+      hobbies: "Mes passions",
+      links: "Mes liens",
+    });
+    if (!(await confirmChanges(changes))) return;
     const formData = new FormData();
     formData.append("data", JSON.stringify({ user: data }));
 
@@ -124,6 +140,7 @@ const InformationAndSettings: FC<{
   if (isLoading) return <Loader />;
 
   return (
+    <ModifiedFieldsProvider control={form.control}>
     <form
       ref={formRef}
       onSubmit={handleSubmit(onSubmit, (errs) => {
@@ -145,6 +162,7 @@ const InformationAndSettings: FC<{
         />
       )}
     </form>
+    </ModifiedFieldsProvider>
   );
 };
 

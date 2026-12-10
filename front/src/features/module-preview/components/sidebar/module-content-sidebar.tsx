@@ -55,8 +55,8 @@ const ModuleContentSidebar = ({
 
   return (
     <>
-      {/* Pleine hauteur de la colonne : la liste (`sticky`) reste visible pendant le défilement du contenu. */}
-      <div className={cn("md:h-full", calendar ? "block" : "hidden md:block")}>
+      {/* Occupe toute la hauteur de la colonne, pour que la carte atteigne le bas du contenu de droite. */}
+      <div className={cn("flex-1 flex-col", calendar ? "flex" : "hidden md:flex")}>
         <SidebarCoursesList
           calendarMode={Boolean(calendar)}
           calendarSelectedCourseId={calendar?.selection?.courseId}

@@ -1,6 +1,7 @@
 import { Mail, Phone, Rocket } from "lucide-react";
 import { AvatarSmall } from "../../../../components/avatar/AvatarSmall";
 import type User from "../../../../utils/interfaces/user";
+import StudentInterests from "./StudentInterests";
 
 type Props = {
   student: User;
@@ -56,6 +57,7 @@ export default function StudentIdentity({ student, parcoursTitle, imageUrl }: Re
             </li>
           </ul>
         </div>
+        <StudentInterests student={student} />
       </div>
     </header>
   );

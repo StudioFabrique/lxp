@@ -7,6 +7,7 @@ import useUpdateResources from "./use-update-resources";
 import ResourceUpdate from "./resource-update";
 import CreateResource from "../CreateResource";
 import EmptyStatePlaceholder from "../../../../../../../components/UI/empty-state-placeholder";
+import ModalSubject from "../../../../../../../components/UI/modal/modal-subject";
 
 type Props = {
   activity: Activity;
@@ -118,7 +119,11 @@ function ResourcePreview({
           leftLabel="Annuler"
           rightLabel="Confirmer"
         >
-          Votre ressource sera supprimée de manière définitive, confirmer ?
+          La ressource{" "}
+          <ModalSubject>
+            {resources?.find((resource) => resource.id === isDeleting)?.label}
+          </ModalSubject>{" "}
+          sera supprimée de manière définitive, confirmer ?
         </Modal>
       ) : null}
 

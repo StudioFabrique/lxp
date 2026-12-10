@@ -1,4 +1,5 @@
 import Modal from "../../../../components/UI/modal/modal";
+import ModalSubject from "../../../../components/UI/modal/modal-subject";
 
 type Props = {
   title: string;
@@ -25,7 +26,7 @@ const DeleteConfirmationModal = ({
   >
     <div className="flex flex-col gap-y-3 py-4">
       <p className="wrap-break-word rounded-lg bg-base-200 px-3 py-2">
-        {itemLabel}
+        <ModalSubject>{itemLabel}</ModalSubject>
       </p>
       <p>Cette action est irréversible.</p>
     </div>

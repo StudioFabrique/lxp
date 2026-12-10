@@ -64,10 +64,6 @@ export const userValidator = (isFormData: boolean = false) => {
       .trim()
       .custom(stringValidateOptional)
       .withMessage("nickname"),
-    body(validatorSubject + ".description")
-      .trim()
-      .custom(stringValidateOptional)
-      .withMessage("description"),
     body(validatorSubject + ".address")
       .trim()
       .custom(stringValidateOptional)
@@ -153,12 +149,6 @@ export const userProfileValidator = (isFormData: boolean = false) => {
       .trim()
       .custom(stringValidateOptional)
       .withMessage("nickname"),
-    body(validatorSubject + ".description")
-      .optional()
-      .isString()
-      .trim()
-      .custom(stringValidateOptional)
-      .withMessage("description"),
     body(validatorSubject + ".address")
       .optional()
       .isString()

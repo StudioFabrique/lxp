@@ -23,6 +23,8 @@ import { Activity } from "../../../utils/interfaces/activity";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 import { formatNumber } from "../../../utils/helpers/format-number";
 import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
+import ModalSubject from "../../../components/UI/modal/modal-subject";
+import DeletionImpactList from "../../../components/UI/modal/DeletionImpactList";
 
 export type ResourceListItem = {
   id: number;
@@ -33,6 +35,7 @@ export type ResourceListItem = {
   imageUrl?: string | null;
   activities?: Pick<Activity, "id" | "title" | "type" | "order">[];
 };
+
 
 export default function ResourcesHome() {
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -171,8 +174,11 @@ export default function ResourcesHome() {
           onLeftClick={() => setResourceToDelete(null)}
           onRightClick={handleDeleteResource}
         >
-          La ressource « {formatTitle(resourceToDelete.title)} » et toutes ses activités
-          seront supprimées définitivement.
+          <p className="py-4">
+            La ressource «&nbsp;<ModalSubject>{formatTitle(resourceToDelete.title)}</ModalSubject>&nbsp;» sera
+            définitivement supprimée, ainsi que :
+          </p>
+          <DeletionImpactList type="resource" id={resourceToDelete.id} />
         </Modal>
       )}
     </PageWrapper>

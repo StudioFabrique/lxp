@@ -35,7 +35,7 @@ const ModuleContentLayout = ({
 }: ModuleContentLayoutProps) => {
   const gridRef = useRef<HTMLDivElement>(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
-  // La colonne de gauche s'arrête au bas de la carte de contenu de droite (hors boutons de navigation).
+  // La colonne de gauche descend au moins jusqu'au bas de la carte de contenu de droite.
   useSidebarBottomLimit(gridRef, sidebarRef, !isSidebarCollapsed);
   return (
     <div className="w-full overflow-x-clip">
@@ -57,9 +57,7 @@ const ModuleContentLayout = ({
         {!isSidebarCollapsed && (
           <motion.div
             ref={sidebarRef}
-            // Sans carte de contenu à suivre, la cellule déborde de la marge basse de la page (`mb-[4vh]` d'`AppWrapper`) : la carte collée peut ainsi
-            // aller jusqu'au bas de l'écran en fin de page, au lieu d'être arrêtée 4 vh plus haut par la fin de sa cellule.
-            className={cn("min-w-0 md:-mb-[4vh]", !showSidebarOnMobile && "hidden md:block")}
+            className={cn("min-w-0 flex-col", showSidebarOnMobile ? "flex" : "hidden md:flex")}
             initial={{ width: 0, opacity: 0 }}
             animate={{ width: "auto", opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
@@ -71,7 +69,8 @@ const ModuleContentLayout = ({
         <div
           data-chatbot-target="module-content"
           className={cn(
-            "flex flex-col gap-2 min-w-0 min-h-[80vh]",
+            // `self-start` : sa hauteur ne dépend que de son contenu, sur lequel la colonne de gauche se règle.
+            "flex flex-col gap-2 min-w-0 min-h-[80vh] self-start",
             isSidebarCollapsed
               ? showSidebarOnMobile
                 ? "col-span-2 lg:col-span-3"

@@ -2,11 +2,13 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router";
+import { AxiosError, type AxiosResponse } from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { dashboardAdminApi } from "../../../dashboard-admin/api/dashboard-admin.api";
 import { parcoursApi } from "../../api/parcours.api";
 import ParcoursCreationModal from "./ParcoursCreationModal";
+import apiClient from "../../../../lib/axios";
 
 vi.mock("../../../../components/guards/RoleRankGuard", () => ({
   default: ({ children }: { children: React.ReactNode }) => children,
@@ -64,7 +66,7 @@ describe("ParcoursCreationModal", () => {
   it("remplace le formulaire par les modèles dans la même modale", async () => {
     await renderModal(root, container);
 
-    expect(container.textContent).toContain("Créer un nouveau parcours");
+    expect(container.textContent).toContain("Formation choisie");
     await vi.waitFor(() =>
       expect(
         [...container.querySelectorAll("button")].find((button) =>
@@ -79,14 +81,33 @@ describe("ParcoursCreationModal", () => {
 
     expect(container.querySelectorAll("dialog")).toHaveLength(1);
     await vi.waitFor(() => expect(container.textContent).toContain("Parcours modèle"));
-    expect(container.textContent).not.toContain("Créer un nouveau parcours");
+    expect(container.textContent).not.toContain("Formation choisie");
 
     const backButton = [...container.querySelectorAll("button")].find((button) =>
       button.textContent === "Retour",
     );
     await act(async () => backButton?.click());
     expect(container.querySelectorAll("dialog")).toHaveLength(1);
-    expect(container.textContent).toContain("Créer un nouveau parcours");
+    expect(container.textContent).toContain("Formation choisie");
+  });
+
+  it("propose de créer une formation quand il n'en existe aucune", async () => {
+    // La réponse réelle de l'API quand aucune formation n'existe.
+    vi.mocked(parcoursApi.queries.getFormations).mockRestore();
+    vi.spyOn(apiClient, "get").mockRejectedValue(
+      new AxiosError("introuvable", undefined, undefined, undefined, {
+        status: 404,
+      } as AxiosResponse),
+    );
+    await renderModal(root, container);
+
+    await vi.waitFor(() =>
+      expect(container.textContent).toContain("Aucune formation pour le moment"),
+    );
+    expect(container.textContent).not.toContain("Formation choisie");
+    expect(
+      container.querySelector('a[href="/admin/parcours?createFormation=true"]')?.textContent,
+    ).toContain("Créer une formation");
   });
 
   it("grise la création depuis un modèle quand aucun parcours n'existe", async () => {
@@ -117,6 +138,6 @@ describe("ParcoursCreationModal", () => {
 
     expect(container.querySelectorAll("dialog")).toHaveLength(1);
     expect(container.textContent).toContain("Archive sélectionnée : parcours.zip");
-    expect(container.textContent).not.toContain("Créer un nouveau parcours");
+    expect(container.textContent).not.toContain("Formation choisie");
   });
 });

@@ -11,15 +11,17 @@ import UserFormContact from "./UserFormContact";
 import UserFormTypeUser from "./UserFormTypeUser";
 import UserInvitationCard from "./UserInvitationCard";
 import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
-import UserFormPresentation from "./UserFormPresentation";
 import UserFormCertifications from "./UserFormCertifications";
+import ProfileItemsEditor from "../../../profile/components/information/ProfileItemsEditor";
 import Header from "../../../../../src/components/headers/Header";
 import PageWrapper from "../../../../components/wrappers/PageWrapper";
-import ItemsAdder from "../../../../../src/components/UI/items-adder";
-import { regexGeneric } from "../../../../config/constantes";
-import { transformLink, urlIsValid } from "../../helpers/link-transform";
-import { cn } from "../../../../utils/cn";
 import { useUserRoleOptions } from "../../hooks/useUserRoleOptions";
+import ModifiedFieldsProvider from "../../../../components/form/ModifiedFieldsProvider";
+import { useHasFormChanges } from "../../../../components/form/useHasFormChanges";
+import DisabledReason from "../../../../components/UI/disabled-reason";
+import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../../components/form/save-block-reasons";
+import { confirmChanges } from "../../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../../components/UI/changes-confirmation/describe-changes";
 
 type Props = {
   user?: User | null;
@@ -84,8 +86,6 @@ const UserForm = ({
     phoneNumber,
     setPhoneNumber,
     phoneError,
-    description,
-    setDescription,
     birthDate,
     setBirthDate,
     file,
@@ -101,6 +101,12 @@ const UserForm = ({
     sendEmail,
     setSendEmail,
   } = useUserForm(user, initialSendEmail);
+  // En création, le rôle et l'invitation sont préremplis : ils ne comptent pas comme une saisie.
+  const hasFormChanges = useHasFormChanges(
+    form.control,
+    editMode ? [] : ["roleId", "invitationSent"],
+  );
+  const hasChanges = hasFormChanges || file !== null;
   const roleOptions = useUserRoleOptions(requiredRoleRank);
 
   useEffect(() => {
@@ -140,7 +146,7 @@ const UserForm = ({
       ? emailConflict.message
       : null;
 
-  const handleSubmit = form.handleSubmit((values) => {
+  const handleSubmit = form.handleSubmit(async (values) => {
     if (fieldsDisabled || isLoading) return;
     if (!values.roleId || !roleOptions.isSuccess || !roleOptions.roles.some((role) => role._id === values.roleId)) {
       const message = requiredRoleRank === 3 ? "Veuillez choisir un rôle apprenant disponible." : requiredRoleRank === 2 ? "Veuillez choisir un rôle d'équipe pédagogique disponible." : "Veuillez choisir un rôle disponible.";
@@ -148,12 +154,40 @@ const UserForm = ({
       toast.error(message);
       return;
     }
+    if (editMode) {
+      const changes = describeChanges(form.formState.defaultValues, values, {
+        firstname: "Prénom",
+        lastname: "Nom",
+        nickname: "Pseudo",
+        email: "Adresse mail",
+        roleId: {
+          label: "Type d'utilisateur",
+          format: (id) => roleOptions.roles.find((role) => role._id === id)?.label,
+        },
+        birthDate: "Date de naissance",
+        address: "Adresse",
+        city: "Ville",
+        postCode: "Code postal",
+        phoneNumber: "Téléphone",
+        hobbies: "Centres d'intérêt",
+        graduations: "Certifications",
+        links: "Liens",
+      });
+      if (file) changes.push({ label: "Avatar" });
+      if (!(await confirmChanges(changes))) return;
+    }
     onSubmitForm(values, file);
   }, (errors) => { validateEmail(); showFormErrors(errors); });
 
   const disabled = fieldsDisabled || isLoading;
+  // Centres d'intérêt et liens ne concernent que les apprenants (rang 3).
+  const selectedRank =
+    roleOptions.roles.find((role) => role._id === roleId)?.rank ??
+    (user?.roles?.[0]?._id === roleId ? user?.roles?.[0]?.rank : undefined);
+  const isStudentRole = selectedRank === 3;
 
   return (
+    <ModifiedFieldsProvider control={form.control} enabled={editMode}>
     <PageWrapper as="form" className="@container min-w-0" onSubmit={handleSubmit} autoComplete="on" data-testid="user-form">
       <Header
         keepActionsInPage
@@ -170,10 +204,11 @@ const UserForm = ({
         >
           Annuler
         </Link>
-        <button
+        <DisabledReason reason={hasChanges ? undefined : editMode ? NO_CHANGES_REASON : EMPTY_FORM_REASON} position="bottom">
+<button
           type="submit"
           className="btn btn-primary normal-case"
-          disabled={disabled}
+          disabled={disabled || !hasChanges}
           data-testid="user-save"
           data-chatbot-target="user-save"
         >
@@ -186,6 +221,7 @@ const UserForm = ({
             "Sauvegarder"
           )}
         </button>
+</DisabledReason>
       </Header>
       {groupCreationContext?.(!editMode ? <UserInvitationCard sendEmail={sendEmail} onSetSendEmail={setSendEmail} disabled={disabled} compact /> : null)}
       <div className="flex flex-col gap-y-5">
@@ -208,6 +244,7 @@ const UserForm = ({
               emailMessage={emailMessage}
               onEmail={setEmail}
               onSetFile={setFile}
+              isEditing={editMode}
               disabled={disabled}
             />
           </div>
@@ -253,85 +290,34 @@ const UserForm = ({
           onChangeDate={setBirthDate}
           disabled={disabled}
         />
-        {editMode && (
-          <div className="grid grid-cols-1 gap-5 @min-[64rem]:grid-cols-3">
-            <ItemsAdder
-              styleOptions={{
-                label: "Centre d'intérêts",
-                placeholder: "Ajouter un nouveau centre d'intérêt",
-                itemsHasColor: true,
-              }}
-              items={hobbies}
-              disabled={disabled}
-              getValue={(item) => item.title}
-              onValidate={(value) => {
-                if (!(value.length > 0))
-                  throw new Error("Le centre d'intérêt est vide");
-                if (hobbies.some((hobby) => hobby.title === value))
-                  throw new Error(`Le centre d'intérêt '${value}' existe déjà`);
-                if (!regexGeneric.test(value))
-                  throw new Error("La valeur est incorrecte");
-              }}
-              onAddItem={async (value) => {
-                setHobbies((hobbies) => [...hobbies, { title: value }]);
-                return true;
-              }}
-              onDelete={async (item) => {
-                setHobbies((hobbies) =>
-                  hobbies.filter((hobby) => hobby.title !== item.title),
-                );
-                return true;
-              }}
-            />
-            <div className="min-w-0 @min-[64rem]:col-span-2">
-              <UserFormPresentation
-                description={description}
-                onDescription={setDescription}
-                disabled={disabled}
+        <UserFormCertifications
+          graduations={graduations}
+          setGraduations={setGraduations}
+          disabled={disabled}
+        />
+        {editMode && isStudentRole && (
+          <BoxWrapper className="h-auto">
+            <fieldset disabled={disabled} className="min-w-0">
+              <ProfileItemsEditor
+                className="mt-0 border-t-0 pt-0"
+                removeOnly
+                texts={{
+                  hobbiesTitle: "Centres d’intérêt",
+                  hobbiesHint: "Seul l’apprenant peut en ajouter.",
+                  linksTitle: "Liens",
+                  linksHint: "Seul l’apprenant peut en ajouter.",
+                }}
+                hobbies={hobbies}
+                links={links}
+                onHobbiesChange={setHobbies}
+                onLinksChange={setLinks}
               />
-            </div>
-          </div>
+            </fieldset>
+          </BoxWrapper>
         )}
-        <div className="grid grid-cols-1 gap-5 @min-[64rem]:grid-cols-3">
-          <div className={cn("min-w-0", editMode ? "@min-[64rem]:col-span-2" : "@min-[64rem]:col-span-3")}>
-            <UserFormCertifications
-              graduations={graduations}
-              setGraduations={setGraduations}
-              disabled={disabled}
-            />
-          </div>
-          {editMode && (
-            <ItemsAdder
-              styleOptions={{
-                label: "Liens",
-                placeholder:
-                  "Ajouter de nouveaux liens vers les réseaux sociaux, sites web...",
-                itemsHasColor: true,
-              }}
-              items={links}
-              disabled={disabled}
-              getValue={(item) => item.url}
-              onValidate={(value) => {
-                if (!(value.length > 0)) throw new Error("L'url est vide");
-                if (links.some((hobby) => hobby.url === value))
-                  throw new Error(`L'url '${value}' existe déjà`);
-                if (!urlIsValid(value)) throw new Error("L'url est incorrecte");
-              }}
-              onAddItem={async (value) => {
-                setLinks((links) => [...links, { ...transformLink(value) }]);
-                return true;
-              }}
-              onDelete={async (item) => {
-                setLinks((hobbies) =>
-                  hobbies.filter((hobby) => hobby.url !== item.url),
-                );
-                return true;
-              }}
-            />
-          )}
-        </div>
       </div>
     </PageWrapper>
+    </ModifiedFieldsProvider>
   );
 };
 

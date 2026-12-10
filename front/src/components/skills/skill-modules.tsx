@@ -17,7 +17,7 @@ export default function SkillModules({ skill, onNavigate }: Readonly<{ skill: Sk
   return (
     <ul aria-label={`Modules associés à ${skill.description}`} className="flex w-full flex-col gap-2 text-left text-sm">
       {skill.modules.map((module) => (
-        <li key={module.id} className={cn("rounded-lg bg-base-200 p-3", module.hasContent === false && "opacity-60")}>
+        <li key={module.id} className={cn("rounded-xl border border-base-300 p-3", module.hasContent === false && "opacity-60")}>
           {module.hasContent === false ? (
             <span className="tooltip tooltip-right inline-flex items-center gap-2 font-medium" data-tip="Aucun contenu disponible dans ce module" title="Aucun contenu disponible dans ce module">
               <LockKeyhole className="size-4 shrink-0" aria-hidden="true" />

@@ -210,7 +210,6 @@ export default function TeacherAssignments() {
                       : undefined,
                   };
                 })}
-                maxItemsShown={5}
                 emptyMessage="Aucun apprenant inscrit à ce parcours"
                 moreItemsLabel={(count) =>
                   `Afficher plus d’apprenants (${formatNumber(count)})`

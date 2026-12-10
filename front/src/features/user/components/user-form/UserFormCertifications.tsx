@@ -11,6 +11,7 @@ import DatePicker from "../../../../../src/components/UI/date-picker/date-picker
 import { parseDateValue } from "../../../../../src/components/UI/date-picker/date-picker.utils";
 import { cn } from "../../../../../src/utils/cn";
 import { Pencil, Trash2 } from "lucide-react";
+import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
 
 type EditState = {
   isActive: boolean;
@@ -96,6 +97,7 @@ const UserFormCertifications = ({
   return (
     <UserFormOptionalSection
       title="Certifications"
+      titleAddon={<ModifiedIndicator name="graduations" />}
       hint="Facultatif : diplômes et titres obtenus"
       defaultOpen={graduations.length > 0}
     >

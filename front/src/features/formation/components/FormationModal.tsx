@@ -15,6 +15,9 @@ import ParcoursImportModal from "../../parcours/components/import/ParcoursImport
 import ParcoursCreationModal from "../../parcours/components/create/ParcoursCreationModal";
 import FormationFirstParcoursModal from "./FormationFirstParcoursModal";
 import { formatNumber } from "../../../utils/helpers/format-number";
+import ModifiedFieldsProvider from "../../../components/form/ModifiedFieldsProvider";
+import ModalSubject from "../../../components/UI/modal/modal-subject";
+import DeletionImpactList from "../../../components/UI/modal/DeletionImpactList";
 
 type FormationModalProps = {
   formationId?: number | null;
@@ -30,6 +33,8 @@ const FormationModal = ({ formationId, onClose }: FormationModalProps) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const {
+    control,
+    hasChanges,
     title,
     setTitle,
     description,
@@ -173,10 +178,12 @@ const FormationModal = ({ formationId, onClose }: FormationModalProps) => {
         onLeftClick={() => setShowDeleteConfirmation(false)}
         onRightClick={confirmDelete}
       >
-        <p className="py-5">
-          La suppression de la formation « {formatTitle(formationToEdit.title)}{" "}
-          » est définitive.
+        <p className="py-4">
+          La suppression de la formation «&nbsp;
+          <ModalSubject>{formatTitle(formationToEdit.title)}</ModalSubject>
+          &nbsp;» est définitive.
         </p>
+        <DeletionImpactList type="formation" id={formationToEdit.id} />
       </Modal>
     );
   }
@@ -186,57 +193,60 @@ const FormationModal = ({ formationId, onClose }: FormationModalProps) => {
       title={isEditing ? "Modifier la formation" : "Créer une formation"}
       modalBoxStyle="max-w-2xl"
     >
-      <FormationForm
-        title={title}
-        onTitle={setTitle}
-        description={description}
-        onDescription={setDescription}
-        code={code}
-        onCode={setCode}
-        level={level}
-        onLevel={setLevel}
-        tagInput={tagInput}
-        onTagInput={setTagInput}
-        currentTags={currentTags}
-        onTagSubmit={handleTagSubmit}
-        onRemoveTag={handleRemoveTag}
-        isEditing={isEditing}
-        isPending={isPending || isImporting}
-        isDeleting={isDeleting}
-        deleteDisabled={(formationToEdit?.parcours ?? 0) > 0}
-        onSubmit={handleSubmit}
-        onCancel={handleClose}
-        onDelete={() => setShowDeleteConfirmation(true)}
-        alternativeCreation={
-          <div className="flex flex-col gap-3">
-            <div className="divider">ou</div>
-            <input
-              ref={archiveInputRef}
-              type="file"
-              accept=".zip,application/zip"
-              className="hidden"
-              onChange={handleArchiveSelection}
-            />
-            <button
-              type="button"
-              className="btn btn-outline btn-secondary w-full"
-              disabled={isPending || isImporting}
-              onClick={() => archiveInputRef.current?.click()}
-            >
-              {isImporting ? (
-                <LoaderCircle className="size-4 animate-spin" />
-              ) : (
-                <Upload className="size-4" />
-              )}
-              Créer depuis un parcours (.zip)
-            </button>
-            <p className="text-center text-xs text-base-content/60">
-              La formation et toutes les données du parcours seront créées
-              automatiquement depuis l’archive.
-            </p>
-          </div>
-        }
-      />
+      <ModifiedFieldsProvider control={control} enabled={isEditing}>
+        <FormationForm
+          title={title}
+          onTitle={setTitle}
+          description={description}
+          onDescription={setDescription}
+          code={code}
+          onCode={setCode}
+          level={level}
+          onLevel={setLevel}
+          tagInput={tagInput}
+          onTagInput={setTagInput}
+          currentTags={currentTags}
+          onTagSubmit={handleTagSubmit}
+          onRemoveTag={handleRemoveTag}
+          isEditing={isEditing}
+          hasChanges={hasChanges}
+          isPending={isPending || isImporting}
+          isDeleting={isDeleting}
+          deleteDisabled={(formationToEdit?.parcours ?? 0) > 0}
+          onSubmit={handleSubmit}
+          onCancel={handleClose}
+          onDelete={() => setShowDeleteConfirmation(true)}
+          alternativeCreation={
+            <div className="flex flex-col gap-3">
+              <div className="divider">ou</div>
+              <input
+                ref={archiveInputRef}
+                type="file"
+                accept=".zip,application/zip"
+                className="hidden"
+                onChange={handleArchiveSelection}
+              />
+              <button
+                type="button"
+                className="btn btn-outline btn-secondary w-full"
+                disabled={isPending || isImporting}
+                onClick={() => archiveInputRef.current?.click()}
+              >
+                {isImporting ? (
+                  <LoaderCircle className="size-4 animate-spin" />
+                ) : (
+                  <Upload className="size-4" />
+                )}
+                Créer depuis un parcours (.zip)
+              </button>
+              <p className="text-center text-xs text-base-content/60">
+                La formation et toutes les données du parcours seront créées
+                automatiquement depuis l’archive.
+              </p>
+            </div>
+          }
+        />
+      </ModifiedFieldsProvider>
     </Modal>
   );
 };

@@ -15,19 +15,19 @@ const ManagePassword: FC<{ formProps: FormProps }> = ({ formProps }) => {
       <BoxWrapper>
         <div className="flex flex-col gap-4">
           <FormPasswordInput
-            label="Ancien mot de passe"
+            label="Ancien mot de passe *"
             name="oldPass"
             register={formProps.register}
             error={formProps.errors.oldPass}
           />
           <FormPasswordInput
-            label="Nouveau mot de passe"
+            label="Nouveau mot de passe *"
             name="newPass"
             register={formProps.register}
             error={formProps.errors.newPass}
           />
           <FormPasswordInput
-            label="Confirmer le nouveau mot de passe"
+            label="Confirmer le nouveau mot de passe *"
             name="confirmNewPass"
             register={formProps.register}
             error={formProps.errors.confirmNewPass}

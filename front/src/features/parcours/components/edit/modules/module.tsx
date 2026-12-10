@@ -3,7 +3,6 @@ import DuplicateModuleModal from "./duplicate-module-modal";
 import ModuleHeader from "./ModuleHeader";
 import ModuleGrid from "./ModuleGrid";
 import ModuleForm from "./ModuleForm";
-import ModuleEditDrawer from "./ModuleEditDrawer";
 import ModuleDrawer from "./ModuleDrawer";
 import Modal from "../../../../../components/UI/modal/modal";
 import { createPortal } from "react-dom";
@@ -17,6 +16,9 @@ import {
 import ErrorStatePlaceholder from "../../../../../components/UI/error-state-placeholder";
 import { AuthContext } from "../../../../../store/AuthProvider";
 import { isTeacherUser } from "../../../../../utils/helpers/user-role";
+import ModifiedFieldsProvider from "../../../../../components/form/ModifiedFieldsProvider";
+import ModalSubject from "../../../../../components/UI/modal/modal-subject";
+import DeletionImpactList from "../../../../../components/UI/modal/DeletionImpactList";
 
 type Props = {
   setModuleFormOpened: Dispatch<SetStateAction<boolean>>;
@@ -46,6 +48,8 @@ export default function ModuleComponent({
   const {
     currentSkills,
     register,
+    control,
+    hasChanges,
     errors,
     handleCancelDeletion,
     handleCancelForm,
@@ -100,9 +104,9 @@ export default function ModuleComponent({
     handleSubmitDuplicateModule,
   ]);
 
-  // La création et l'ajout d'un module existant restent dans une modale.
   const isEditingModule = showForm && mode === "edit" && !moduleToDuplicate;
   const formProps = {
+    hasChanges,
     register,
     errors,
     isSubmitting: isSubmittingModule,
@@ -178,30 +182,31 @@ export default function ModuleComponent({
 
         {/* Hors du fondu d'apparition de la page : il enfermerait la modale sous la barre latérale
             quand elle s'ouvre dès l'arrivée (`?create=true`). */}
-        {showForm &&
-          !isEditingModule &&
-          createPortal(
-            <Modal
-              title={
-                mode === "create"
-                  ? "Créer un module"
-                  : "Ajouter un module existant"
-              }
-              modalBoxStyle="flex max-h-[92dvh] w-11/12 max-w-6xl flex-col overflow-hidden px-5 pt-5 pb-0 sm:px-7 sm:pt-7"
-              dialogAdditionalClass="z-[70]"
-            >
-              <ModuleForm
-                {...formProps}
-                mode={mode}
-                duplicatedSkills={
-                  moduleToDuplicate ? (currentSkills ?? []) : undefined
+        <ModifiedFieldsProvider control={control} enabled={isEditingModule}>
+          {showForm &&
+            createPortal(
+              <Modal
+                title={
+                  mode === "create"
+                    ? "Créer un module"
+                    : isEditingModule
+                      ? "Informations générales"
+                      : "Ajouter un module existant"
                 }
-              />
-            </Modal>,
-            document.body,
-          )}
-
-        <ModuleEditDrawer {...formProps} isOpen={isEditingModule} />
+                modalBoxStyle="flex max-h-[92dvh] w-11/12 max-w-6xl flex-col overflow-hidden px-5 pt-5 pb-0 sm:px-7 sm:pt-7"
+                dialogAdditionalClass="z-[70]"
+              >
+                <ModuleForm
+                  {...formProps}
+                  mode={mode}
+                  duplicatedSkills={
+                    moduleToDuplicate ? (currentSkills ?? []) : undefined
+                  }
+                />
+              </Modal>,
+              document.body,
+            )}
+        </ModifiedFieldsProvider>
       </div>
 
       {/* Deletion confirmation modal */}
@@ -213,10 +218,11 @@ export default function ModuleComponent({
           onRightClick={handleDeleteModule}
           onLeftClick={handleCancelDeletion}
         >
-          <>
-            <p>Êtes-vous sûr de vouloir supprimer ce module ?</p>
-            <p>Cette action est irréversible...</p>
-          </>
+          <p className="py-4">
+            Le module «&nbsp;<ModalSubject>{moduleToDelete.title}</ModalSubject>&nbsp;» sera définitivement
+            supprimé, ainsi que :
+          </p>
+          <DeletionImpactList type="module" id={moduleToDelete.id!} />
         </Modal>
       ) : null}
 

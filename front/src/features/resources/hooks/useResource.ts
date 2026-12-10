@@ -10,6 +10,9 @@ import Resource from "../interfaces/resource";
 import { Activity } from "../../../utils/interfaces/activity";
 
 import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
+import { useHasFormChanges } from "../../../components/form/useHasFormChanges";
+import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
 
 export default function useResource({
   onResourceSaved,
@@ -42,6 +45,8 @@ export default function useResource({
     resolver: zodResolver(resourceSchema),
     defaultValues: { title: "", description: "", tags: [], file: null },
   });
+
+  const hasChanges = useHasFormChanges(form.control);
 
   const {
     register,
@@ -143,6 +148,15 @@ export default function useResource({
 
   const handleSubmitForm = handleSubmit(async (values) => {
     if (isSubmitting) return;
+    if (resourceId) {
+      const changes = describeChanges(form.formState.defaultValues, values, {
+        title: "Titre",
+        tags: "Tags",
+        description: "Description",
+        file: "Image",
+      });
+      if (!(await confirmChanges(changes))) return;
+    }
     setIsSubmitting(true);
     const payload = new FormData();
     payload.append(
@@ -161,7 +175,7 @@ export default function useResource({
       );
       if (!result.success) throw new Error(result.message);
       toast.success(result.message);
-      setFile(null);
+      reset({ ...values, file: null });
       if (!resourceId) {
         onResourceSaved?.();
         navigate(`/admin/resources/edit/${result.resource.id}`, {
@@ -211,6 +225,8 @@ export default function useResource({
   };
 
   return {
+    control: form.control,
+    hasChanges,
     resourceId,
     resource,
     tags,

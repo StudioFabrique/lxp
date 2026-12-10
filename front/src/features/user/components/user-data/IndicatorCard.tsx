@@ -1,6 +1,8 @@
-import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
 import FeelingLevel from "../../../../components/UI/feeling-level";
-import { formatIndicatorValue, indicatorEmptyMessage } from "../../helpers/format-indicator";
+import {
+  formatIndicatorValue,
+  indicatorEmptyMessage,
+} from "../../helpers/format-indicator";
 import { type IndicatorCardProps } from "./IndicatorCard.types";
 import { IndicatorHint } from "./IndicatorHint";
 
@@ -8,11 +10,14 @@ import { IndicatorHint } from "./IndicatorHint";
  * Carte générique : l'affichage est piloté par `unit`, si bien qu'ajouter un
  * indicateur côté API ne demande aucun composant supplémentaire ici.
  */
-export default function IndicatorCard({ indicator }: Readonly<IndicatorCardProps>) {
+export default function IndicatorCard({
+  indicator,
+}: Readonly<IndicatorCardProps>) {
   const { available, label, unit, value } = indicator;
 
   return (
-    <BoxWrapper>
+    // Même contour que les blocs du profil d'apprentissage déclaré.
+    <div className="h-full rounded-xl border border-base-300 p-4">
       <div className="flex h-full flex-col justify-between gap-y-2">
         <h3 className="text-sm font-bold text-base-content/70">{label}</h3>
 
@@ -35,6 +40,6 @@ export default function IndicatorCard({ indicator }: Readonly<IndicatorCardProps
 
         {available ? <IndicatorHint indicator={indicator} /> : null}
       </div>
-    </BoxWrapper>
+    </div>
   );
 }

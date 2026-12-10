@@ -6,6 +6,7 @@ import { notificationLimits } from "../notification.schema";
 import type { NotificationAlignment } from "../notification.types";
 import AlignmentButtons from "./AlignmentButtons";
 import VariableButtons from "./VariableButtons";
+import ModifiedIndicator from "../../../components/form/ModifiedIndicator";
 
 type ContentValues = { subject: string; body: string; align?: NotificationAlignment };
 
@@ -69,7 +70,7 @@ const ContentFields = ({ variables, multipleRecipients, alignable = false, actio
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <label htmlFor={`${id}-subject`} className="text-sm font-bold">
-            Objet
+            Objet *<ModifiedIndicator name="subject" />
           </label>
           {actions && <div className="ml-auto flex flex-wrap justify-end gap-2">{actions}</div>}
         </div>
@@ -96,7 +97,7 @@ const ContentFields = ({ variables, multipleRecipients, alignable = false, actio
       <div className="flex min-h-0 flex-1 flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <label htmlFor={`${id}-body`} className="text-sm font-bold">
-            Message
+            Message *<ModifiedIndicator name={["body", "align"]} />
           </label>
           {alignable && (
             <AlignmentButtons

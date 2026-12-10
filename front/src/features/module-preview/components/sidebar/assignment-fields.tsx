@@ -6,6 +6,7 @@ import type {
   AssignmentFile,
   AssignmentFormValue,
 } from "../../interfaces/assignment";
+import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
 
 type Props = {
   value: AssignmentFormValue;
@@ -50,6 +51,7 @@ export default function AssignmentFields({
         <span>
           <span className="block font-semibold">
             Exiger la remise d’un devoir
+            <ModifiedIndicator name="assignment.required" />
           </span>
           <span className="block text-xs text-base-content/60">
             Le devoir devient la dernière étape obligatoire du cours.
@@ -67,7 +69,9 @@ export default function AssignmentFields({
         <div className="flex flex-col gap-5 border-t border-base-300 pt-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
             <label className="flex flex-col gap-2">
-              <span className="text-sm font-medium">Barème *</span>
+              <span className="text-sm font-medium">
+                Barème *<ModifiedIndicator name="assignment.maxScore" />
+              </span>
               <div className="flex items-center gap-2">
                 <span className="text-sm text-base-content/60">Sur</span>
                 <input
@@ -88,6 +92,7 @@ export default function AssignmentFields({
               <DatePicker
                 id="assignment-due-date"
                 label="Date limite de remise *"
+                labelAddon={<ModifiedIndicator name="assignment.dueAt" />}
                 value={dueDate}
                 placeholder="Choisir une date"
                 clearable={false}
@@ -96,7 +101,9 @@ export default function AssignmentFields({
                 }
               />
               <label className="flex flex-col gap-2">
-                <span className="text-sm font-medium">Heure *</span>
+                <span className="text-sm font-medium">
+                  Heure *<ModifiedIndicator name="assignment.dueAt" />
+                </span>
                 <input
                   type="time"
                   className="input input-sm input-bordered w-full"
@@ -113,7 +120,10 @@ export default function AssignmentFields({
 
           <div className="flex flex-col gap-3 border-b border-base-300 pb-10">
             <div className="flex flex-wrap items-center justify-between gap-4 ">
-              <h5 className="text-sm font-semibold">Grille de critères</h5>
+              <h5 className="text-sm font-semibold">
+                Grille de critères
+                <ModifiedIndicator name="assignment.criteria" />
+              </h5>
               <button
                 type="button"
                 className="btn btn-sm btn-outline btn-primary"
@@ -202,6 +212,7 @@ export default function AssignmentFields({
                     <EyeOff className="h-4 w-4" />
                   )}
                   Rendre cette grille visible aux apprenants
+                  <ModifiedIndicator name="assignment.rubricVisible" />
                 </span>
                 <input
                   type="checkbox"
@@ -218,6 +229,7 @@ export default function AssignmentFields({
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold">
               Instructions de remise *
+              <ModifiedIndicator name="assignment.instructions" />
             </span>
             <textarea
               className="textarea textarea-bordered min-h-28 w-full resize-y"
@@ -228,10 +240,15 @@ export default function AssignmentFields({
             />
           </label>
 
-          <FileInputButton
-            label="Fichiers de consigne"
-            onFiles={(added) => patch({ files: [...value.files, ...added] })}
-          />
+          <div className="flex items-center">
+            <FileInputButton
+              label="Fichiers de consigne"
+              onFiles={(added) => patch({ files: [...value.files, ...added] })}
+            />
+            <ModifiedIndicator
+              name={["assignment.files", "assignment.removeFileIds"]}
+            />
+          </div>
 
           {(visibleExistingFiles.length > 0 || value.files.length > 0) && (
             <ul className="space-y-2">

@@ -35,6 +35,9 @@ import { useAssignModuleContacts } from "../../../hooks/useAssignModuleContacts"
 import { useAssignModuleSkills } from "../../../hooks/useAssignModuleSkills";
 import { useRemoveModuleContact } from "../../../hooks/useRemoveModuleContact";
 import { useRemoveModuleSkill } from "../../../hooks/useRemoveModuleSkill";
+import { useHasFormChanges } from "../../../../../components/form/useHasFormChanges";
+import { confirmChanges } from "../../../../../components/UI/changes-confirmation/confirm-changes";
+import { describeChanges } from "../../../../../components/UI/changes-confirmation/describe-changes";
 
 const emptyModuleFormValues = {
   moduleId: undefined,
@@ -70,9 +73,10 @@ const useNewModule = () => {
     : undefined;
 
   const {
+    control,
     register,
     reset,
-    formState: { errors },
+    formState: { errors, defaultValues },
     getValues,
     trigger,
   } = useForm<ModuleCreateFormValues>({
@@ -81,6 +85,7 @@ const useNewModule = () => {
     mode: "onBlur",
     reValidateMode: "onChange",
   });
+  const hasFormChanges = useHasFormChanges(control);
   const highlightedModuleId =
     requestedModuleId !== null &&
     Number.isInteger(requestedModuleId) &&
@@ -351,6 +356,14 @@ const useNewModule = () => {
   const handleSubmitUpdateModule = async (e: React.FormEvent) => {
     e.preventDefault();
     await runModuleSubmission(async (values) => {
+      const changes = describeChanges(defaultValues, values, {
+        title: "Titre du module",
+        duration: "Durée en heures",
+        description: "Description",
+        quizInstructions: "Instructions pour le quiz",
+      });
+      if (moduleImageFile) changes.push({ label: "Image du module" });
+      if (!(await confirmChanges(changes))) return;
       try {
         const updatedModule = {
           id: state.moduleToUpdate,
@@ -497,6 +510,12 @@ const useNewModule = () => {
   return {
     id,
     ...state,
+    control,
+    // Une copie est enregistrable telle quelle.
+    hasChanges:
+      hasFormChanges ||
+      moduleImageFile !== null ||
+      Boolean(state.moduleToDuplicate),
     register,
     errors,
     getValues,

@@ -71,7 +71,7 @@ const ParcoursPreviewModules = (props: ParcoursPreviewModulesProps) => {
                   <Link
                     to={`?step=4&moduleId=${module.id}`}
                     onClick={() => props.onEdit(4)}
-                    className="btn btn-square btn-sm border-white/60 bg-base-100/90 text-base-content shadow-sm tooltip tooltip-left hover:bg-base-100"
+                    className="btn btn-square btn-sm border-0 bg-base-100/90 text-base-content shadow-sm tooltip tooltip-left transition hover:scale-110 hover:bg-primary hover:text-primary-content"
                     data-tip="Modifier le module"
                     aria-label={`Modifier le module ${module.title}`}
                   >

@@ -5,6 +5,7 @@ import Lesson from "../../../../../src/utils/interfaces/lesson";
 import TableActionsModal from "../../../../components/table/TableActionsModal";
 import { ModalCourseType } from "./course-item";
 import { formatTitle } from "../../../../utils/helpers/text-helpers";
+import ModalSubject from "../../../../components/UI/modal/modal-subject";
 
 type CourseActionsModalProps = {
   modalType?: ModalCourseType;
@@ -41,17 +42,45 @@ const CourseActionsModal = ({
   }, [modalType]);
 
   const description = useMemo(() => {
-    const courseName = `« ${formatTitle(course.title)} »`;
-    const lessonName = `« ${formatTitle(lesson?.title)} »`;
+    const courseName = (
+      <>
+        «&nbsp;<ModalSubject>{formatTitle(course.title)}</ModalSubject>&nbsp;»
+      </>
+    );
+    const lessonName = (
+      <>
+        «&nbsp;<ModalSubject>{formatTitle(lesson?.title)}</ModalSubject>&nbsp;»
+      </>
+    );
     switch (modalType) {
       case "visibility":
-        return `Vous allez changer la visibilité du cours ${courseName} auprès des apprenants.`;
+        return (
+          <>
+            Vous allez changer la visibilité du cours {courseName} auprès des
+            apprenants.
+          </>
+        );
       case "publish":
-        return `Vous allez publier le cours ${courseName}. Les apprenants le verront aussitôt, selon sa visibilité.`;
+        return (
+          <>
+            Vous allez publier le cours {courseName}. Les apprenants le verront
+            aussitôt, selon sa visibilité.
+          </>
+        );
       case "deleteCourse":
-        return `Vous allez supprimer le cours ${courseName}. Cette action est irréversible.`;
+        return (
+          <>
+            Vous allez supprimer le cours {courseName}. Cette action est
+            irréversible.
+          </>
+        );
       case "deleteLesson":
-        return `Vous allez supprimer la leçon ${lessonName}. Cette action est irréversible.`;
+        return (
+          <>
+            Vous allez supprimer la leçon {lessonName}. Cette action est
+            irréversible.
+          </>
+        );
       default:
         return "";
     }
