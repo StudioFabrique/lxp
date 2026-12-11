@@ -70,7 +70,7 @@ const AppWrapper = ({ children, sidebar }: PropsWithChildren<Props>) => {
             {/* Children */}
 
             <StickyBarStackProvider>
-              <div className="flex min-w-0 justify-center">
+              <div className="flex min-h-full min-w-0 justify-center">
                 <div data-page-content className="min-w-0 mt-4 md:mt-[8vh] mb-[4vh] max-md:mb-24 xl:w-[80%] w-[90%]">
                   {children}
                 </div>

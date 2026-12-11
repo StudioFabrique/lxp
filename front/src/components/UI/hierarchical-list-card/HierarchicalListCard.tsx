@@ -48,6 +48,8 @@ type HierarchicalListCardProps = {
   hideLastItemDivider?: boolean;
   placeholder?: ReactNode;
   fullWidth?: boolean;
+  /** Étire la carte jusqu'en bas de la page, quand elle en est le bloc principal. */
+  fillPage?: boolean;
   disableHoverScale?: boolean;
   glowIntensity?: number;
   /** Contenu libre affiché à la place de la liste d'éléments. */
@@ -82,6 +84,7 @@ const HierarchicalListCard = ({
   hideLastItemDivider = false,
   placeholder,
   fullWidth = false,
+  fillPage = false,
   disableHoverScale = false,
   glowIntensity = 1,
   children,
@@ -125,6 +128,7 @@ const HierarchicalListCard = ({
         )}
       >
         <ul
+          data-fill-page={fillPage || undefined}
           className={cn(
             "list overflow-visible pb-2 rounded-box border border-base-300",
             // Pied vide (action refusée à l'utilisateur) : la dernière ligne n'a rien à séparer.

@@ -52,7 +52,9 @@ export default function StudentResourceHome() {
         />
       ) : dataList && dataList.length > 0 ? (
         <>
-          <ResourcesListCard resourcesList={dataList} />
+          <div data-fill-page>
+            <ResourcesListCard resourcesList={dataList} />
+          </div>
 
           {totalPages && totalPages > 0 ? (
             <TablePagination

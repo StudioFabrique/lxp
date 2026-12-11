@@ -121,6 +121,7 @@ export default function StudentAssignments() {
       {!query.isPending && !query.isError && (
         <HierarchicalListCard
           fullWidth
+          fillPage
           showMore={false}
           maxItemsShown={assignments.length}
           label={`${formatNumber(assignments.length)} évaluation${assignments.length > 1 ? "s" : ""}`}

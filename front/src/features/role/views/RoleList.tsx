@@ -165,84 +165,86 @@ const RoleList = () => {
         </div>
       ) : null}
 
-      {isLoading ? (
-        <Loader variant="block" label="Chargement des rôles" />
-      ) : (
-        <section
-          className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 xl:grid-cols-3"
-        >
-          {roles.length === 0 ? (
-            <div className="col-span-full">
-              <EmptyStatePlaceholder
-                icon={ShieldCheck}
-                title={
-                  isSearching
-                    ? "Aucun rôle ne correspond à votre recherche"
-                    : "Aucun rôle disponible"
-                }
-                description={
-                  isSearching
-                    ? undefined
-                    : "Créez un rôle pour définir les droits d'accès de vos utilisateurs."
-                }
-              >
-                {isSearching ? null : (
-                  <PermissionGuard action="write" object="role">
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => setFormModal({ mode: "create" })}
-                    >
-                      <PlusCircle className="size-5" />
-                      Créer un rôle
-                    </button>
-                  </PermissionGuard>
-                )}
-              </EmptyStatePlaceholder>
-            </div>
-          ) : null}
+      <div data-fill-page>
+        {isLoading ? (
+          <Loader variant="block" label="Chargement des rôles" />
+        ) : (
+          <section
+            className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 xl:grid-cols-3"
+          >
+            {roles.length === 0 ? (
+              <div className="col-span-full">
+                <EmptyStatePlaceholder
+                  icon={ShieldCheck}
+                  title={
+                    isSearching
+                      ? "Aucun rôle ne correspond à votre recherche"
+                      : "Aucun rôle disponible"
+                  }
+                  description={
+                    isSearching
+                      ? undefined
+                      : "Créez un rôle pour définir les droits d'accès de vos utilisateurs."
+                  }
+                >
+                  {isSearching ? null : (
+                    <PermissionGuard action="write" object="role">
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={() => setFormModal({ mode: "create" })}
+                      >
+                        <PlusCircle className="size-5" />
+                        Créer un rôle
+                      </button>
+                    </PermissionGuard>
+                  )}
+                </EmptyStatePlaceholder>
+              </div>
+            ) : null}
 
-          {(list as RoleCounts[] | null)?.map((role) => (
-            <RoleCard
-              key={role._id}
-              role={role}
-              onEdit={(selectedRole) =>
-                setFormModal({ mode: "edit", role: selectedRole })
-              }
-              onReset={setRoleToReset}
-              onDuplicate={(selectedRole) =>
-                setFormModal({ mode: "duplicate", role: selectedRole })
-              }
-              onDelete={openRoleDeletion}
-              onViewUsers={(selectedRole) =>
-                navigate(
-                  `/admin/user?role=${encodeURIComponent(selectedRole._id)}`,
-                )
-              }
-              onOpenPermissions={(selectedRole, type, label) =>
-                setPermissionDrawer({ role: selectedRole, type, label })
-              }
-            />
-          ))}
-
-          <PermissionGuard action="write" object="role" demoBlock>
-            <div>
-              <HierarchicalListCard
-                placeholder={
-                  <button
-                    type="button"
-                    className="btn btn-dash"
-                    onClick={() => setFormModal({ mode: "create" })}
-                  >
-                    <Plus className="size-[1.2em]" />
-                    Créer un rôle
-                  </button>
+            {(list as RoleCounts[] | null)?.map((role) => (
+              <RoleCard
+                key={role._id}
+                role={role}
+                onEdit={(selectedRole) =>
+                  setFormModal({ mode: "edit", role: selectedRole })
+                }
+                onReset={setRoleToReset}
+                onDuplicate={(selectedRole) =>
+                  setFormModal({ mode: "duplicate", role: selectedRole })
+                }
+                onDelete={openRoleDeletion}
+                onViewUsers={(selectedRole) =>
+                  navigate(
+                    `/admin/user?role=${encodeURIComponent(selectedRole._id)}`,
+                  )
+                }
+                onOpenPermissions={(selectedRole, type, label) =>
+                  setPermissionDrawer({ role: selectedRole, type, label })
                 }
               />
-            </div>
-          </PermissionGuard>
-        </section>
-      )}
+            ))}
+
+            <PermissionGuard action="write" object="role" demoBlock>
+              <div>
+                <HierarchicalListCard
+                  placeholder={
+                    <button
+                      type="button"
+                      className="btn btn-dash"
+                      onClick={() => setFormModal({ mode: "create" })}
+                    >
+                      <Plus className="size-[1.2em]" />
+                      Créer un rôle
+                    </button>
+                  }
+                />
+              </div>
+            </PermissionGuard>
+          </section>
+        )}
+      </div>
 
       {!isLoading && roles.length > 0 ? (
         <TablePagination

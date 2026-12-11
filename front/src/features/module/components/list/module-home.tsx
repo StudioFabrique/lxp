@@ -101,174 +101,176 @@ const ModuleHomeList = ({
         />
       ) : null}
 
-      {list && list.length > 0 ? (
-        <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 xl:grid-cols-3">
-          {(list as ModuleListItem[]).map((module) => (
-            <HierarchicalListCard
-              key={module.id}
-              label="Module"
-              title={module.title}
-              truncateTitle
-              headerBackgroundImage={
-                normalizeImageSource(module.thumb) ?? defaultModuleImage
-              }
-              description={
-                <div className="flex flex-wrap gap-x-2 gap-y-1">
-                  <span>{module.parcours}</span>
-                </div>
-              }
-              action={
-                <div className="flex items-center gap-1">
-                  <PermissionGuard action="read" object="module">
-                    <ImageActionButton
-                      tooltip="Accéder au module"
-                      label={`Accéder au module ${module.title}`}
-                      to={`/admin/parcours/module/${module.id}`}
-                    >
-                      <SquareArrowRightEnter className="size-[1.2em]" />
-                    </ImageActionButton>
-                  </PermissionGuard>
-                  <PermissionGuard action="update" object="module">
-                    <ImageActionButton
-                      tooltip="Modifier le module"
-                      label={`Modifier le module ${module.title}`}
-                      to={`/admin/parcours/edit/${module.parcoursId}?step=4&moduleId=${module.id}&edit=true`}
-                    >
-                      <Pencil className="size-[1.2em]" />
-                    </ImageActionButton>
-                  </PermissionGuard>
-                  <PermissionGuard action="delete" object="module">
-                    <ImageActionButton
-                      tone="danger"
-                      tooltip="Supprimer le module"
-                      label={`Supprimer le module ${module.title}`}
-                      onClick={() => onDeleteModule(module)}
-                    >
-                      <Trash2 className="size-[1.2em]" />
-                    </ImageActionButton>
-                  </PermissionGuard>
-                </div>
-              }
-              items={module.courses.map((course) => ({
-                id: course.id,
-                title: course.title,
-                titleAccessory: !course.visibility ? (
-                  <InvisibleIndicator />
-                ) : null,
-                description: `Cours ${course.order + 1}`,
-                subDescription: course.isPublished ? (
-                  <span className="text-success">Publié</span>
-                ) : (
-                  <span className="text-info">Non publié</span>
-                ),
-                icon: <BookMarked strokeWidth="1.5" />,
-                to: `/admin/parcours/module/${module.id}`,
-                state: course.firstLessonId
-                  ? { lessonId: course.firstLessonId }
-                  : undefined,
-                action: (dismissOverflow, menuControl) => (
-                  <HierarchicalListItemActions
-                    title={course.title}
-                    menuControl={menuControl}
-                    actions={[
-                      ...(!course.isPublished
-                        ? [
-                            {
-                              label: "Publier le cours",
-                              icon: <UploadCloud />,
-                              onSelect: () => onPublishCourse(course.id),
-                              permission: {
-                                action: "update",
-                                object: "course",
+      <div data-fill-page>
+        {list && list.length > 0 ? (
+          <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 xl:grid-cols-3">
+            {(list as ModuleListItem[]).map((module) => (
+              <HierarchicalListCard
+                key={module.id}
+                label="Module"
+                title={module.title}
+                truncateTitle
+                headerBackgroundImage={
+                  normalizeImageSource(module.thumb) ?? defaultModuleImage
+                }
+                description={
+                  <div className="flex flex-wrap gap-x-2 gap-y-1">
+                    <span>{module.parcours}</span>
+                  </div>
+                }
+                action={
+                  <div className="flex items-center gap-1">
+                    <PermissionGuard action="read" object="module">
+                      <ImageActionButton
+                        tooltip="Accéder au module"
+                        label={`Accéder au module ${module.title}`}
+                        to={`/admin/parcours/module/${module.id}`}
+                      >
+                        <SquareArrowRightEnter className="size-[1.2em]" />
+                      </ImageActionButton>
+                    </PermissionGuard>
+                    <PermissionGuard action="update" object="module">
+                      <ImageActionButton
+                        tooltip="Modifier le module"
+                        label={`Modifier le module ${module.title}`}
+                        to={`/admin/parcours/edit/${module.parcoursId}?step=4&moduleId=${module.id}&edit=true`}
+                      >
+                        <Pencil className="size-[1.2em]" />
+                      </ImageActionButton>
+                    </PermissionGuard>
+                    <PermissionGuard action="delete" object="module">
+                      <ImageActionButton
+                        tone="danger"
+                        tooltip="Supprimer le module"
+                        label={`Supprimer le module ${module.title}`}
+                        onClick={() => onDeleteModule(module)}
+                      >
+                        <Trash2 className="size-[1.2em]" />
+                      </ImageActionButton>
+                    </PermissionGuard>
+                  </div>
+                }
+                items={module.courses.map((course) => ({
+                  id: course.id,
+                  title: course.title,
+                  titleAccessory: !course.visibility ? (
+                    <InvisibleIndicator />
+                  ) : null,
+                  description: `Cours ${course.order + 1}`,
+                  subDescription: course.isPublished ? (
+                    <span className="text-success">Publié</span>
+                  ) : (
+                    <span className="text-info">Non publié</span>
+                  ),
+                  icon: <BookMarked strokeWidth="1.5" />,
+                  to: `/admin/parcours/module/${module.id}`,
+                  state: course.firstLessonId
+                    ? { lessonId: course.firstLessonId }
+                    : undefined,
+                  action: (dismissOverflow, menuControl) => (
+                    <HierarchicalListItemActions
+                      title={course.title}
+                      menuControl={menuControl}
+                      actions={[
+                        ...(!course.isPublished
+                          ? [
+                              {
+                                label: "Publier le cours",
+                                icon: <UploadCloud />,
+                                onSelect: () => onPublishCourse(course.id),
+                                permission: {
+                                  action: "update",
+                                  object: "course",
+                                },
                               },
-                            },
-                          ]
-                        : []),
-                      {
-                        label: course.visibility
-                          ? "Rendre le cours invisible"
-                          : "Rendre le cours visible",
-                        icon: course.visibility ? <EyeOff /> : <Eye />,
-                        onSelect: () =>
-                          onToggleCourseVisibility(
-                            course.id,
-                            !course.visibility,
-                          ),
-                        permission: { action: "update", object: "course" },
-                      },
-                      {
-                        label: "Accéder au cours",
-                        icon: <SquareArrowRightEnter />,
-                        to: `/admin/parcours/module/${module.id}`,
-                        state: course.firstLessonId
-                          ? { lessonId: course.firstLessonId }
-                          : undefined,
-                      },
-                      {
-                        label: "Modifier le cours",
-                        icon: <Pencil />,
-                        to: `/admin/parcours/module/${module.id}?editCourseId=${course.id}`,
-                        permission: { action: "update", object: "course" },
-                      },
-                      {
-                        label: "Supprimer le cours",
-                        icon: <Trash2 />,
-                        onSelect: () =>
-                          onDeleteCourse({
-                            ...course,
-                            moduleTitle: module.title,
-                          }),
-                        destructive: true,
-                        permission: { action: "delete", object: "course" },
-                      },
-                    ]}
-                    dismissOverflow={dismissOverflow}
-                  />
-                ),
-              }))}
-              emptyState={
-                <EmptyStatePlaceholder compact withBorder={false} icon={BookOpen} title="Aucun cours associé">
-                  <PermissionGuard action="write" object="course">
-                    <Link className="btn btn-primary btn-sm" to={`/admin/parcours/module/${module.id}?createCourse=true`}>
-                      <Plus className="size-4" aria-hidden="true" />
-                      Ajouter un cours
-                    </Link>
-                  </PermissionGuard>
-                </EmptyStatePlaceholder>
-              }
-              moreItemsLabel={(count) => `Afficher plus de cours (${formatNumber(count)})`}
-              overflowTitle={`Autres cours de ${module.title}`}
-            />
-          ))}
-        </section>
-      ) : (
-        <EmptyStatePlaceholder
-          icon={BookMarked}
-          title={
-            searchQuery || selectedParcours !== null
-              ? "Aucun module ne correspond à votre recherche"
-              : isTeacher
-                ? "Aucun module affecté"
-                : "Aucun module disponible"
-          }
-          description={
-            searchQuery || selectedParcours !== null
-              ? undefined
-              : isTeacher
-                ? "Les modules qui vous seront confiés apparaîtront ici."
-                : "Ajoutez un module depuis l'étape « Modules » d'un parcours."
-          }
-        >
-          {searchQuery || selectedParcours !== null || isTeacher ? null : (
-            <PermissionGuard action="update" object="parcours">
-              <Link className="btn btn-primary" to="/admin/parcours">
-                <GraduationCap className="size-5" />
-                Accéder aux parcours
-              </Link>
-            </PermissionGuard>
-          )}
-        </EmptyStatePlaceholder>
-      )}
+                            ]
+                          : []),
+                        {
+                          label: course.visibility
+                            ? "Rendre le cours invisible"
+                            : "Rendre le cours visible",
+                          icon: course.visibility ? <EyeOff /> : <Eye />,
+                          onSelect: () =>
+                            onToggleCourseVisibility(
+                              course.id,
+                              !course.visibility,
+                            ),
+                          permission: { action: "update", object: "course" },
+                        },
+                        {
+                          label: "Accéder au cours",
+                          icon: <SquareArrowRightEnter />,
+                          to: `/admin/parcours/module/${module.id}`,
+                          state: course.firstLessonId
+                            ? { lessonId: course.firstLessonId }
+                            : undefined,
+                        },
+                        {
+                          label: "Modifier le cours",
+                          icon: <Pencil />,
+                          to: `/admin/parcours/module/${module.id}?editCourseId=${course.id}`,
+                          permission: { action: "update", object: "course" },
+                        },
+                        {
+                          label: "Supprimer le cours",
+                          icon: <Trash2 />,
+                          onSelect: () =>
+                            onDeleteCourse({
+                              ...course,
+                              moduleTitle: module.title,
+                            }),
+                          destructive: true,
+                          permission: { action: "delete", object: "course" },
+                        },
+                      ]}
+                      dismissOverflow={dismissOverflow}
+                    />
+                  ),
+                }))}
+                emptyState={
+                  <EmptyStatePlaceholder compact withBorder={false} icon={BookOpen} title="Aucun cours associé">
+                    <PermissionGuard action="write" object="course">
+                      <Link className="btn btn-primary btn-sm" to={`/admin/parcours/module/${module.id}?createCourse=true`}>
+                        <Plus className="size-4" aria-hidden="true" />
+                        Ajouter un cours
+                      </Link>
+                    </PermissionGuard>
+                  </EmptyStatePlaceholder>
+                }
+                moreItemsLabel={(count) => `Afficher plus de cours (${formatNumber(count)})`}
+                overflowTitle={`Autres cours de ${module.title}`}
+              />
+            ))}
+          </section>
+        ) : (
+          <EmptyStatePlaceholder
+            icon={BookMarked}
+            title={
+              searchQuery || selectedParcours !== null
+                ? "Aucun module ne correspond à votre recherche"
+                : isTeacher
+                  ? "Aucun module affecté"
+                  : "Aucun module disponible"
+            }
+            description={
+              searchQuery || selectedParcours !== null
+                ? undefined
+                : isTeacher
+                  ? "Les modules qui vous seront confiés apparaîtront ici."
+                  : "Ajoutez un module depuis l'étape « Modules » d'un parcours."
+            }
+          >
+            {searchQuery || selectedParcours !== null || isTeacher ? null : (
+              <PermissionGuard action="update" object="parcours">
+                <Link className="btn btn-primary" to="/admin/parcours">
+                  <GraduationCap className="size-5" />
+                  Accéder aux parcours
+                </Link>
+              </PermissionGuard>
+            )}
+          </EmptyStatePlaceholder>
+        )}
+      </div>
 
       {list && list.length > 0 ? (
         <TablePagination

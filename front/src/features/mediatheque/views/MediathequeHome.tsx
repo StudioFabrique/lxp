@@ -155,35 +155,37 @@ function MediathequeHomePage() {
         />
       ) : null}
 
-      {isLoading ? (
-        <LoadingSkeleton variant="block" label="Chargement des médias" />
-      ) : error ? (
-        <ErrorStatePlaceholder
-          title="Les médias n'ont pas pu être chargés"
-          description={error}
-          onRetry={refetch}
-        />
-      ) : list.length > 0 ? (
-        <MediaList
-          medias={list as Media[]}
-          onPreview={setPreviewedMedia}
-          onShowActivities={setActivityMedia}
-        />
-      ) : (
-        <EmptyStatePlaceholder
-          icon={Image}
-          title={
-            searchInput.trim()
-              ? "Aucun média ne correspond à votre recherche"
-              : "Aucun média disponible"
-          }
-          description={
-            searchInput.trim()
-              ? undefined
-              : "Les images, vidéos et fichiers ajoutés dans vos leçons seront regroupés ici."
-          }
-        />
-      )}
+      <div data-fill-page>
+        {isLoading ? (
+          <LoadingSkeleton variant="block" label="Chargement des médias" />
+        ) : error ? (
+          <ErrorStatePlaceholder
+            title="Les médias n'ont pas pu être chargés"
+            description={error}
+            onRetry={refetch}
+          />
+        ) : list.length > 0 ? (
+          <MediaList
+            medias={list as Media[]}
+            onPreview={setPreviewedMedia}
+            onShowActivities={setActivityMedia}
+          />
+        ) : (
+          <EmptyStatePlaceholder
+            icon={Image}
+            title={
+              searchInput.trim()
+                ? "Aucun média ne correspond à votre recherche"
+                : "Aucun média disponible"
+            }
+            description={
+              searchInput.trim()
+                ? undefined
+                : "Les images, vidéos et fichiers ajoutés dans vos leçons seront regroupés ici."
+            }
+          />
+        )}
+      </div>
 
       {total > 0 ? (
         <TablePagination
