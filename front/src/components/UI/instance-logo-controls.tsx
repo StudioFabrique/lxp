@@ -2,6 +2,7 @@ import { Trash2 } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { avatarImageMaxSize } from "../../config/images-sizes";
 import ColorPicker from "./color-picker";
+import ImageActionButton from "./image-action-button";
 import InstanceLogoAdvice from "./instance-logo-advice";
 import { cn } from "../../utils/cn";
 import ImageFileUpload, {
@@ -60,7 +61,7 @@ export default function InstanceLogoControls({
 
       <div
         className={cn(
-          "flex items-end justify-center gap-2",
+          "flex items-end justify-center",
           fillHeight && "sm:flex-1 sm:items-stretch",
         )}
         role="group"
@@ -92,7 +93,7 @@ export default function InstanceLogoControls({
             Ajouter un logo
           </ImageFileUpload>
           {hasPreview && (
-            <div className="absolute right-2 top-2 z-10">
+            <div className="absolute left-2 top-2 z-10">
               <ColorPicker
                 compact
                 defaultColor={backgroundColor}
@@ -100,21 +101,22 @@ export default function InstanceLogoControls({
               />
             </div>
           )}
+          {onRemove && (
+            <div className="absolute right-2 top-2 z-10">
+              <ImageActionButton
+                label="Supprimer le logo"
+                tooltip="Supprimer le logo"
+                tone="danger"
+                onClick={() => {
+                  setHasPreview(false);
+                  onRemove();
+                }}
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              </ImageActionButton>
+            </div>
+          )}
         </div>
-        {onRemove && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm btn-square shrink-0 text-error"
-            onClick={() => {
-              setHasPreview(false);
-              onRemove();
-            }}
-            aria-label="Supprimer le logo"
-            title="Supprimer le logo"
-          >
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
-          </button>
-        )}
       </div>
     </div>
   );
