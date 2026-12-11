@@ -68,3 +68,13 @@ export const parcoursImportSchema = z.object({
     .refine((value) => value !== undefined, "Sélectionnez une formation."),
   publishCourses: z.boolean(),
 });
+
+export const parcoursTemplateSchema = z
+  .object({
+    formationId: z.number().int().positive().optional(),
+    parcoursId: z.number().int().positive().optional(),
+  })
+  .refine(
+    (value) => !!value.formationId && !!value.parcoursId,
+    "Choisissez une formation et un parcours.",
+  );

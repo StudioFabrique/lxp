@@ -1,17 +1,9 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import type { z } from "zod";
+import { parcoursTemplateSchema } from "../../parcours.schema";
 import { useFormField } from "../../../../components/form/useFormField";
 import { showFormErrors } from "../../../../components/form/form-errors";
-const templateSchema = z
-  .object({
-    formationId: z.number().int().positive().optional(),
-    parcoursId: z.number().int().positive().optional(),
-  })
-  .refine(
-    (value) => !!value.formationId && !!value.parcoursId,
-    "Choisissez une formation et un parcours.",
-  );
 import { formatTitle } from "../../../../utils/helpers/text-helpers";
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -83,8 +75,8 @@ export default function ParcoursCreationModal({
   const navigate = useNavigate();
   const archiveInputRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<Mode>(template ? "template" : "create");
-  const templateForm = useForm<z.infer<typeof templateSchema>>({
-    resolver: zodResolver(templateSchema),
+  const templateForm = useForm<z.infer<typeof parcoursTemplateSchema>>({
+    resolver: zodResolver(parcoursTemplateSchema),
     defaultValues: template ?? { formationId: initialFormationId },
   });
   const [formationId, setFormationId] = useFormField(

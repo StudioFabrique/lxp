@@ -2,14 +2,12 @@ import { useEffect, useId } from "react";
 import { HelpCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { optionalWebUrl } from "../utils/validation/fields";
+import { virtualClassSchema } from "./virtual-class.schema";
 import useAutoSave from "../hooks/useAutoSave";
 import QuestionMarkTooltip from "./UI/question-mark-tooltip/question-mark-tooltip";
 import ModifiedIndicator from "./form/ModifiedIndicator";
 import ModifiedFieldsProvider from "./form/ModifiedFieldsProvider";
 
-const schema = z.object({ url: z.string().trim().pipe(optionalWebUrl) });
 interface VirtualClassProps {
   value: string;
   onSave: (url: string) => Promise<void>;
@@ -22,7 +20,7 @@ export default function VirtualClass({
 }: Readonly<VirtualClassProps>) {
   const id = useId();
   const form = useForm({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(virtualClassSchema),
     defaultValues: { url: value },
     mode: "onChange",
   });
@@ -36,7 +34,7 @@ export default function VirtualClass({
   }, [value, reset]);
   const save = async () => {
     if (!(await form.trigger())) throw new Error("Lien invalide");
-    await onSave(schema.parse(form.getValues()).url);
+    await onSave(virtualClassSchema.parse(form.getValues()).url);
   };
   useAutoSave(form.watch, save, !disabled);
   return (

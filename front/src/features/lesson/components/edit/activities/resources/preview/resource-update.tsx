@@ -2,8 +2,10 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { ActivityResource } from "../../../../../../../../src/utils/interfaces/activity";
-import { z } from "zod";
-import { regexGeneric } from "../../../../../../../config/constantes";
+import {
+  resourceLabelSchema,
+  type ResourceLabelValues,
+} from "../../../../../resource.schema";
 import FormInput from "../../../../../../../components/form/FormInput";
 import ModifiedFieldsProvider from "../../../../../../../components/form/ModifiedFieldsProvider";
 import { useHasFormChanges } from "../../../../../../../components/form/useHasFormChanges";
@@ -11,20 +13,6 @@ import DisabledReason from "../../../../../../../components/UI/disabled-reason";
 import { NO_CHANGES_REASON } from "../../../../../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../../../../components/UI/changes-confirmation/describe-changes";
-
-const schema = z.object({
-  label: z
-    .string()
-    .trim()
-    .min(1, "Le nom de la ressource est requis.")
-    .trim()
-    .min(1, "Ce champ est obligatoire.")
-    .regex(regexGeneric, {
-      message: "Le nom de la ressource contient des caractères non autorisés.",
-    }),
-});
-
-type ResourceFormData = z.infer<typeof schema>;
 
 type Props = {
   resource: ActivityResource;
@@ -39,8 +27,8 @@ function ResourceUpdate({ resource, onSubmit, onCancel }: Readonly<Props>) {
     handleSubmit: rhfHandleSubmit,
     formState: { errors },
     reset,
-  } = useForm<ResourceFormData>({
-    resolver: zodResolver(schema),
+  } = useForm<ResourceLabelValues>({
+    resolver: zodResolver(resourceLabelSchema),
     defaultValues: { label: "" },
   });
 
