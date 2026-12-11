@@ -21,12 +21,12 @@ const IntroDetailSection = ({ detail, isActive }: Props) => (
         <li
           key={`${item.title}-${index}`}
           className={cn(
-            "badge badge-outline h-auto max-w-full px-3 py-1.5",
+            "badge badge-outline h-auto max-w-full rounded-lg px-3 py-1.5",
             // Valeur d'exemple : distinguée par le texte atténué, pas par une bordure en tirets.
             item.isPlaceholder && "text-base-content/70",
           )}
         >
-          <span className="truncate">{item.title}</span>
+          <span className="min-w-0 break-words">{item.title}</span>
         </li>
       ))}
     </ul>

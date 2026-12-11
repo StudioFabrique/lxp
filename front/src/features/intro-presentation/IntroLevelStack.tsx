@@ -10,6 +10,7 @@ type Props = {
   visibleLevelCount: number;
   /** Nom de l'organisme, affiché en grand dans le cadre posé derrière la pile. */
   organisationName: string;
+  websiteUrl: string | null;
   /** Logo et fond coloré de l'organisme, affichés dans le cadre. */
   logoUrl: string | null;
   backgroundColor?: string;
@@ -31,6 +32,7 @@ const IntroLevelStack = ({
   activeIndex,
   visibleLevelCount,
   organisationName,
+  websiteUrl,
   logoUrl,
   backgroundColor,
   plateColors,
@@ -67,6 +69,7 @@ const IntroLevelStack = ({
         <div className="relative h-[500px] w-[700px] shrink-0" style={{ zoom: scale }}>
           <IntroOrganisationFrame
             name={organisationName}
+            websiteUrl={websiteUrl}
             logoUrl={logoUrl}
             backgroundColor={backgroundColor}
           />

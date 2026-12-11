@@ -33,7 +33,7 @@ const SHOW_FROM_CLASSNAMES: Record<ColumnBreakpoint, string> = {
   "7xl": "hidden @7xl:table-cell",
 };
 
-interface DataTableProps<TData extends RowData> {
+export interface DataTableProps<TData extends RowData> {
   columns: ColumnDef<StockFeatures, TData>[];
   data: TData[];
   rowSelection?: RowSelectionState;
