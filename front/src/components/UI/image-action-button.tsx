@@ -40,6 +40,8 @@ export default function ImageActionButton({
     overImage
       ? cn(
           "border-0 bg-base-100/90 shadow-sm transition hover:scale-110",
+          // Le fond opaque fait paraître le bouton plus gros qu'un bouton transparent : il est un peu réduit.
+          size === "sm" && "size-7",
           isDanger
             ? "hover:bg-error hover:text-error-content"
             : "text-base-content hover:bg-primary hover:text-primary-content",

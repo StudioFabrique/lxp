@@ -121,7 +121,6 @@ const ModuleHomeList = ({
                 <div className="flex items-center gap-1">
                   <PermissionGuard action="read" object="module">
                     <ImageActionButton
-                      size="xs"
                       tooltip="Accéder au module"
                       label={`Accéder au module ${module.title}`}
                       to={`/admin/parcours/module/${module.id}`}
@@ -131,17 +130,15 @@ const ModuleHomeList = ({
                   </PermissionGuard>
                   <PermissionGuard action="update" object="module">
                     <ImageActionButton
-                      size="xs"
                       tooltip="Modifier le module"
                       label={`Modifier le module ${module.title}`}
-                      to={`/admin/parcours/edit/${module.parcoursId}?step=4&moduleId=${module.id}`}
+                      to={`/admin/parcours/edit/${module.parcoursId}?step=4&moduleId=${module.id}&edit=true`}
                     >
                       <Pencil className="size-[1.2em]" />
                     </ImageActionButton>
                   </PermissionGuard>
                   <PermissionGuard action="delete" object="module">
                     <ImageActionButton
-                      size="xs"
                       tone="danger"
                       tooltip="Supprimer le module"
                       label={`Supprimer le module ${module.title}`}
