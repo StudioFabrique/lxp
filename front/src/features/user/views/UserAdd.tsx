@@ -110,6 +110,7 @@ const UserAdd = () => {
         }
         isLoading={isPending}
         initialRoleRank={initialRoleRank}
+        initialRoleId={searchParams.get("role") ?? undefined}
         requiredRoleRank={safeParcoursReturnTo ? PARCOURS_CONTACT_ROLE_RANK : safeReturnTo ? 3 : undefined}
         initialSendEmail={initialSendEmail}
         cancelTo={safeReturnTo ?? safeParcoursReturnTo ?? undefined}

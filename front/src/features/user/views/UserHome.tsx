@@ -50,9 +50,16 @@ const UserHome = () => {
     );
   }, [requestedRoleId, roles]);
 
+  // Le rôle filtré est présélectionné dans le formulaire de création.
+  const createUserPath =
+    currentRole && currentRole.role !== "everything"
+      ? `/admin/user/add?role=${encodeURIComponent(currentRole._id)}`
+      : "/admin/user/add";
+
   const {
     data,
     isLoading,
+    isInitialLoading,
     searchValue,
     totalItems,
     sortProperty,
@@ -215,7 +222,7 @@ const UserHome = () => {
         description="Créez, modifiez et supprimez des comptes, assignez des rôles et des permissions, et mettez à jour vos utilisateurs"
       >
         <PermissionGuard object="user" action="write">
-          <Link className="btn btn-outline btn-primary" to="/admin/user/add">
+          <Link className="btn btn-outline btn-primary" to={createUserPath}>
             <PlusCircle className="mr-2 h-5 w-5" />
             Créer un utilisateur
           </Link>
@@ -244,17 +251,17 @@ const UserHome = () => {
         </div>
       ) : null}
 
-      {isLoading && data.length === 0 && !searchValue ? (
+      {isInitialLoading && !searchValue ? (
         <LoadingSkeleton variant="block" label="Chargement des utilisateurs" />
       ) : (
         <BoxWrapper
           className={cn(
-            data.length > 0 || isLoading || searchValue,
+            data.length > 0 || isInitialLoading || searchValue,
             "items-center",
           )}
-          unstyled={!isLoading && data.length === 0 && !searchValue}
+          unstyled={!isInitialLoading && data.length === 0 && !searchValue}
         >
-          {isLoading || data.length > 0 || searchValue ? (
+          {isInitialLoading || data.length > 0 || searchValue ? (
             <div className="w-full">
               <MultiCriteriaSearch
                 value={searchValue ?? ""}
@@ -310,7 +317,7 @@ const UserHome = () => {
               columns={columns}
               columnBreakpoints={USER_COLUMN_BREAKPOINTS}
               data={data}
-              isLoading={isLoading}
+              isLoading={isInitialLoading}
               isSearching={Boolean(searchValue)}
               rowSelection={rowSelection}
               setRowSelection={setRowSelection}
@@ -330,7 +337,7 @@ const UserHome = () => {
               emptyDescription="Créez un compte pour inviter un apprenant ou un formateur sur la plateforme."
               emptyAction={
                 <PermissionGuard object="user" action="write">
-                  <Link className="btn btn-primary" to="/admin/user/add">
+                  <Link className="btn btn-primary" to={createUserPath}>
                     <PlusCircle className="size-5" />
                     Créer un utilisateur
                   </Link>

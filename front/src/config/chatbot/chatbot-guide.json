@@ -243,7 +243,7 @@
           "label": "Comment créer un utilisateur ?",
           "steps": [
             {
-              "selector": "#main-scroll-container a[href=\"/admin/user/add\"]",
+              "selector": "#main-scroll-container a[href^=\"/admin/user/add\"]",
               "message": "Cliquez sur « Créer un utilisateur » pour ouvrir le formulaire. Prénom, nom, email et type d'utilisateur sont obligatoires."
             }
           ]
