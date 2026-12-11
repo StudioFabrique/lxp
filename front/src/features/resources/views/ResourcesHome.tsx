@@ -104,47 +104,49 @@ export default function ResourcesHome() {
           placeholder="Rechercher une ressource..."
         />
       ) : null}
-      {query.isPending ? (
-        <LoadingSkeleton variant="block" label="Chargement des ressources" />
-      ) : query.isError ? (
-        <ErrorStatePlaceholder
-          title="Les ressources n'ont pas pu être chargées"
-          description={getApiErrorMessage(query.error, "Réessayez dans un instant.")}
-          onRetry={() => void query.refetch()}
-        />
-      ) : (
-        <ResourcesListCard
-          resourcesList={query.data.list}
-          onDeleteResource={setResourceToDelete}
-        >
-          <EmptyStatePlaceholder
-            icon={FolderOpen}
-            title={
-              searchTerm
-                ? "Aucune ressource ne correspond à votre recherche"
-                : "Aucune ressource disponible"
-            }
-            description={
-              searchTerm
-                ? undefined
-                : "Ajoutez une ressource supplémentaire pour la mettre à disposition des apprenants."
-            }
+      <div data-fill-page>
+        {query.isPending ? (
+          <LoadingSkeleton variant="block" label="Chargement des ressources" />
+        ) : query.isError ? (
+          <ErrorStatePlaceholder
+            title="Les ressources n'ont pas pu être chargées"
+            description={getApiErrorMessage(query.error, "Réessayez dans un instant.")}
+            onRetry={() => void query.refetch()}
+          />
+        ) : (
+          <ResourcesListCard
+            resourcesList={query.data.list}
+            onDeleteResource={setResourceToDelete}
           >
-            {searchTerm ? null : (
-              <PermissionGuard action="write" object="resource">
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => setShowCreateModal(true)}
-                >
-                  <PlusCircle className="size-5" />
-                  Créer une ressource
-                </button>
-              </PermissionGuard>
-            )}
-          </EmptyStatePlaceholder>
-        </ResourcesListCard>
-      )}
+            <EmptyStatePlaceholder
+              icon={FolderOpen}
+              title={
+                searchTerm
+                  ? "Aucune ressource ne correspond à votre recherche"
+                  : "Aucune ressource disponible"
+              }
+              description={
+                searchTerm
+                  ? undefined
+                  : "Ajoutez une ressource supplémentaire pour la mettre à disposition des apprenants."
+              }
+            >
+              {searchTerm ? null : (
+                <PermissionGuard action="write" object="resource">
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => setShowCreateModal(true)}
+                  >
+                    <PlusCircle className="size-5" />
+                    Créer une ressource
+                  </button>
+                </PermissionGuard>
+              )}
+            </EmptyStatePlaceholder>
+          </ResourcesListCard>
+        )}
+      </div>
       {total > 0 && (
         <TablePagination
           currentPage={page}

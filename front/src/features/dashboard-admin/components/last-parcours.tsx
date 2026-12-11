@@ -32,14 +32,7 @@ export default function LastParcours({
   const isTeacher = isTeacherUser(user);
   // Cinq formations au plus : la sixième case est la carte de création.
   const displayedFormations = parcours.slice(0, 5);
-  // Parcours absents de la page : ceux des formations masquées et ceux au-delà de ce qu'une carte montre.
-  const hiddenParcoursCount =
-    parcours.reduce((total, formation) => total + formation.parcours.length, 0) -
-    displayedFormations.reduce(
-      (total, formation) =>
-        total + Math.min(formation.parcours.length, PARCOURS_PER_CARD),
-      0,
-    );
+  const hiddenFormationsCount = parcours.length - displayedFormations.length;
   const usesFullWidthLayout = isTeacher && displayedFormations.length === 1;
   // Carte « Créer ma première formation » seule : elle remplit l'espace au lieu de flotter dans une page vide.
   const isFirstFormationAlone = !isLoading && displayedFormations.length === 0;
@@ -161,9 +154,9 @@ export default function LastParcours({
                 className="text-sm font-semibold text-primary flex items-center gap-1 hover:underline select-none"
                 to="/admin/parcours"
               >
-                Voir tous les parcours
-                {hiddenParcoursCount > 0
-                  ? ` (+${formatNumber(hiddenParcoursCount)})`
+                Voir toutes les formations
+                {hiddenFormationsCount > 0
+                  ? ` (+${formatNumber(hiddenFormationsCount)})`
                   : null}
                 <MoveUpRight className="w-4 h-4" />
               </Link>

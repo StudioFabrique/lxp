@@ -47,3 +47,21 @@
         overflow-y: auto;
     }
 }
+
+/*
+ * Bloc principal d'une page (liste, tableau) : il s'étire au moins jusqu'en bas de l'écran.
+ * Ses parents, jusqu'à la zone de contenu, lui transmettent la hauteur disponible.
+ * Un contenu plus long garde sa hauteur et la page défile.
+ */
+[data-page-content]:has([data-fill-page]) {
+    display: flex;
+    flex-direction: column;
+}
+
+[data-page-content] :has([data-fill-page]),
+[data-page-content] [data-fill-page] {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    height: auto;
+}

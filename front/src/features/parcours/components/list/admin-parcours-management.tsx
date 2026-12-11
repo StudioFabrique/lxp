@@ -187,76 +187,78 @@ const AdminParcoursManagement = ({
         />
       ) : null}
 
-      <section
-        className={cn(
-          "grid items-start gap-5",
-          usesFullWidthLayout
-            ? "grid-cols-1"
-            : "grid-cols-1 lg:grid-cols-2 xl:grid-cols-3",
-        )}
-      >
-        {paginatedFormations?.length === 0 ? (
-          <div className="col-span-full">
-            <EmptyStatePlaceholder
-              icon={Rocket}
-              title={
-                searchQuery
-                  ? "Aucun parcours ne correspond à votre recherche"
-                  : "Aucun parcours disponible"
-              }
-              description={
-                searchQuery
-                  ? undefined
-                  : isAdmin
-                    ? "Créez une formation, puis ajoutez-y vos parcours."
-                    : "Les parcours qui vous sont attribués apparaîtront ici dès leur publication."
-              }
-            >
-              {searchQuery || !isAdmin ? null : (
-                <PermissionGuard action="write" object="formation">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={openFormationCreation}
-                  >
-                    <PlusCircle className="size-5" />
-                    Créer une formation
-                  </button>
-                </PermissionGuard>
-              )}
-            </EmptyStatePlaceholder>
-          </div>
-        ) : null}
-        {(paginatedFormations as FormationParcoursSummary[] | null)?.map(
-          (formation) => (
-            <LastParcoursItem
-              key={formation.id}
-              formation={formation}
-              isManagementView
-              baseRoute={layout}
-              fullWidth={usesFullWidthLayout}
-              onCreateParcours={isAdmin ? setParcoursFormationId : undefined}
-              onEditFormation={isAdmin ? openFormationEdition : undefined}
-              onDeleteParcours={isAdmin ? setParcoursToDelete : undefined}
-              onExportParcours={isAdmin ? parcoursExport.request : undefined}
-              onUseParcoursAsTemplate={
-                isAdmin
-                  ? (parcours) =>
-                      setParcoursTemplate({
-                        formationId: formation.id,
-                        parcoursId: parcours.id,
-                      })
-                  : undefined
-              }
-            />
-          ),
-        )}
-        {isAdmin && formations.length > 0 ? (
-          <PermissionGuard action="write" object="parcours" demoLock={false}>
-            <LastParcoursItem onCreateFormation={openFormationCreation} />
-          </PermissionGuard>
-        ) : null}
-      </section>
+      <div data-fill-page>
+        <section
+          className={cn(
+            "grid items-start gap-5",
+            usesFullWidthLayout
+              ? "grid-cols-1"
+              : "grid-cols-1 lg:grid-cols-2 xl:grid-cols-3",
+          )}
+        >
+          {paginatedFormations?.length === 0 ? (
+            <div className="col-span-full">
+              <EmptyStatePlaceholder
+                icon={Rocket}
+                title={
+                  searchQuery
+                    ? "Aucun parcours ne correspond à votre recherche"
+                    : "Aucun parcours disponible"
+                }
+                description={
+                  searchQuery
+                    ? undefined
+                    : isAdmin
+                      ? "Créez une formation, puis ajoutez-y vos parcours."
+                      : "Les parcours qui vous sont attribués apparaîtront ici dès leur publication."
+                }
+              >
+                {searchQuery || !isAdmin ? null : (
+                  <PermissionGuard action="write" object="formation">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={openFormationCreation}
+                    >
+                      <PlusCircle className="size-5" />
+                      Créer une formation
+                    </button>
+                  </PermissionGuard>
+                )}
+              </EmptyStatePlaceholder>
+            </div>
+          ) : null}
+          {(paginatedFormations as FormationParcoursSummary[] | null)?.map(
+            (formation) => (
+              <LastParcoursItem
+                key={formation.id}
+                formation={formation}
+                isManagementView
+                baseRoute={layout}
+                fullWidth={usesFullWidthLayout}
+                onCreateParcours={isAdmin ? setParcoursFormationId : undefined}
+                onEditFormation={isAdmin ? openFormationEdition : undefined}
+                onDeleteParcours={isAdmin ? setParcoursToDelete : undefined}
+                onExportParcours={isAdmin ? parcoursExport.request : undefined}
+                onUseParcoursAsTemplate={
+                  isAdmin
+                    ? (parcours) =>
+                        setParcoursTemplate({
+                          formationId: formation.id,
+                          parcoursId: parcours.id,
+                        })
+                    : undefined
+                }
+              />
+            ),
+          )}
+          {isAdmin && formations.length > 0 ? (
+            <PermissionGuard action="write" object="parcours" demoLock={false}>
+              <LastParcoursItem onCreateFormation={openFormationCreation} />
+            </PermissionGuard>
+          ) : null}
+        </section>
+      </div>
 
       {paginatedFormations && paginatedFormations.length > 0 ? (
         <TablePagination

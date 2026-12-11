@@ -220,205 +220,207 @@ export default function CourseList({
         />
       ) : null}
 
-      {list && list.length > 0 ? (
-        <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 xl:grid-cols-3">
-          {(list as CustomCourse[]).map((course) => (
-            <HierarchicalListCard
-              key={course.id}
-              label="Cours"
-              labelAccessory={
-                <div className="flex flex-wrap items-center gap-1">
-                  {!course.isPublished && (
-                    <span className="badge badge-info badge-sm gap-1">
-                      <CloudOff className="size-3" aria-hidden="true" />
-                      Non publié
-                    </span>
-                  )}
-                  {!course.visibility ? <InvisibleIndicator /> : null}
-                </div>
-              }
-              title={course.title}
-              description={
-                <div className="flex flex-wrap gap-x-2 gap-y-1">
-                  <span>{course.module}</span>
-                </div>
-              }
-              action={
-                // Mobile : les icônes d'action s'empilent à droite du titre au lieu de le serrer.
-                <div className="flex flex-col items-center gap-1 md:flex-row">
-                  <PermissionGuard action="read" object="course">
-                    <Link
-                      className="btn btn-square btn-sm btn-ghost tooltip tooltip-left"
-                      data-tip="Accéder au cours"
-                      to={`/admin/parcours/module/${course.moduleId}`}
-                      state={{ lessonId: course.lessons[0]?.id }}
-                      aria-label={`Accéder au cours ${course.title}`}
-                    >
-                      <SquareArrowRightEnter className="size-[1.2em]" />
-                    </Link>
-                  </PermissionGuard>
-                  <PermissionGuard action="update" object="course">
-                    {!course.isPublished ? (
-                      <button
-                        type="button"
-                        className="btn btn-square btn-sm btn-ghost text-primary tooltip tooltip-left"
-                        data-tip="Publier le cours"
-                        aria-label={`Publier le cours ${course.title}`}
-                        disabled={pendingCourseAction?.courseId === course.id}
-                        onClick={() => handlePublishCourse(course)}
-                      >
-                        {pendingCourseAction?.courseId === course.id &&
-                        pendingCourseAction.type === "publish" ? (
-                          <LoaderCircle className="size-[1.2em] animate-spin" />
-                        ) : (
-                          <UploadCloud className="size-[1.2em]" />
-                        )}
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-square btn-sm btn-ghost tooltip tooltip-left"
-                        data-tip={
-                          course.visibility
-                            ? "Rendre invisible"
-                            : "Rendre visible"
-                        }
-                        aria-label={`${
-                          course.visibility
-                            ? "Rendre invisible"
-                            : "Rendre visible"
-                        } le cours ${course.title}`}
-                        disabled={pendingCourseAction?.courseId === course.id}
-                        onClick={() => handleToggleCourseVisibility(course)}
-                      >
-                        {visibilityIcon(
-                          pendingCourseAction?.courseId === course.id &&
-                            pendingCourseAction.type === "visibility",
-                          course.visibility,
-                          "size-[1.2em]",
-                          "size-[1.2em] animate-spin",
-                        )}
-                      </button>
+      <div data-fill-page>
+        {list && list.length > 0 ? (
+          <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 xl:grid-cols-3">
+            {(list as CustomCourse[]).map((course) => (
+              <HierarchicalListCard
+                key={course.id}
+                label="Cours"
+                labelAccessory={
+                  <div className="flex flex-wrap items-center gap-1">
+                    {!course.isPublished && (
+                      <span className="badge badge-info badge-sm gap-1">
+                        <CloudOff className="size-3" aria-hidden="true" />
+                        Non publié
+                      </span>
                     )}
-                  </PermissionGuard>
-                  <PermissionGuard action="update" object="course">
-                    <Link
-                      className="btn btn-square btn-sm btn-ghost tooltip tooltip-left"
-                      data-tip="Modifier le cours"
-                      to={`/admin/parcours/module/${course.moduleId}?editCourseId=${course.id}`}
-                      aria-label={`Modifier le cours ${course.title}`}
-                    >
-                      <Pencil className="size-[1.2em]" />
-                    </Link>
-                  </PermissionGuard>
-                  <PermissionGuard action="delete" object="course">
-                    <button
-                      type="button"
-                      className="btn btn-square btn-sm btn-ghost text-error tooltip tooltip-left"
-                      data-tip="Supprimer le cours"
-                      aria-label={`Supprimer le cours ${course.title}`}
-                      onClick={() => handleShowModal(course)}
-                    >
-                      <Trash2 className="size-[1.2em]" />
-                    </button>
-                  </PermissionGuard>
-                </div>
-              }
-              items={course.lessons.map((lesson) => ({
-                id: lesson.id,
-                title: lesson.title,
-                description: `Leçon ${lesson.order + 1}`,
-                titleAccessory: !lesson.visibility ? (
-                  <InvisibleIndicator label="Leçon invisible" />
-                ) : null,
-                icon: <BookOpen strokeWidth="1.5" />,
-                to: `/admin/parcours/module/${course.moduleId}`,
-                state: { lessonId: lesson.id },
-                action: (dismissOverflow, menuControl) => (
-                  <HierarchicalListItemActions
-                    title={lesson.title}
-                    menuControl={menuControl}
-                    actions={[
-                      {
-                        label: "Accéder à la leçon",
-                        icon: <SquareArrowRightEnter />,
-                        to: `/admin/parcours/module/${course.moduleId}`,
-                        state: { lessonId: lesson.id },
-                      },
-                      {
-                        label: lesson.visibility
-                          ? "Rendre invisible"
-                          : "Rendre visible",
-                        icon: visibilityIcon(
-                          pendingLessonVisibilityId === lesson.id,
-                          lesson.visibility,
-                          undefined,
-                          "size-5 animate-spin",
-                        ),
-                        onSelect: () => {
-                          if (pendingLessonVisibilityId !== lesson.id) {
-                            void handleToggleLessonVisibility(lesson);
+                    {!course.visibility ? <InvisibleIndicator /> : null}
+                  </div>
+                }
+                title={course.title}
+                description={
+                  <div className="flex flex-wrap gap-x-2 gap-y-1">
+                    <span>{course.module}</span>
+                  </div>
+                }
+                action={
+                  // Mobile : les icônes d'action s'empilent à droite du titre au lieu de le serrer.
+                  <div className="flex flex-col items-center gap-1 md:flex-row">
+                    <PermissionGuard action="read" object="course">
+                      <Link
+                        className="btn btn-square btn-sm btn-ghost tooltip tooltip-left"
+                        data-tip="Accéder au cours"
+                        to={`/admin/parcours/module/${course.moduleId}`}
+                        state={{ lessonId: course.lessons[0]?.id }}
+                        aria-label={`Accéder au cours ${course.title}`}
+                      >
+                        <SquareArrowRightEnter className="size-[1.2em]" />
+                      </Link>
+                    </PermissionGuard>
+                    <PermissionGuard action="update" object="course">
+                      {!course.isPublished ? (
+                        <button
+                          type="button"
+                          className="btn btn-square btn-sm btn-ghost text-primary tooltip tooltip-left"
+                          data-tip="Publier le cours"
+                          aria-label={`Publier le cours ${course.title}`}
+                          disabled={pendingCourseAction?.courseId === course.id}
+                          onClick={() => handlePublishCourse(course)}
+                        >
+                          {pendingCourseAction?.courseId === course.id &&
+                          pendingCourseAction.type === "publish" ? (
+                            <LoaderCircle className="size-[1.2em] animate-spin" />
+                          ) : (
+                            <UploadCloud className="size-[1.2em]" />
+                          )}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-square btn-sm btn-ghost tooltip tooltip-left"
+                          data-tip={
+                            course.visibility
+                              ? "Rendre invisible"
+                              : "Rendre visible"
                           }
+                          aria-label={`${
+                            course.visibility
+                              ? "Rendre invisible"
+                              : "Rendre visible"
+                          } le cours ${course.title}`}
+                          disabled={pendingCourseAction?.courseId === course.id}
+                          onClick={() => handleToggleCourseVisibility(course)}
+                        >
+                          {visibilityIcon(
+                            pendingCourseAction?.courseId === course.id &&
+                              pendingCourseAction.type === "visibility",
+                            course.visibility,
+                            "size-[1.2em]",
+                            "size-[1.2em] animate-spin",
+                          )}
+                        </button>
+                      )}
+                    </PermissionGuard>
+                    <PermissionGuard action="update" object="course">
+                      <Link
+                        className="btn btn-square btn-sm btn-ghost tooltip tooltip-left"
+                        data-tip="Modifier le cours"
+                        to={`/admin/parcours/module/${course.moduleId}?editCourseId=${course.id}`}
+                        aria-label={`Modifier le cours ${course.title}`}
+                      >
+                        <Pencil className="size-[1.2em]" />
+                      </Link>
+                    </PermissionGuard>
+                    <PermissionGuard action="delete" object="course">
+                      <button
+                        type="button"
+                        className="btn btn-square btn-sm btn-ghost text-error tooltip tooltip-left"
+                        data-tip="Supprimer le cours"
+                        aria-label={`Supprimer le cours ${course.title}`}
+                        onClick={() => handleShowModal(course)}
+                      >
+                        <Trash2 className="size-[1.2em]" />
+                      </button>
+                    </PermissionGuard>
+                  </div>
+                }
+                items={course.lessons.map((lesson) => ({
+                  id: lesson.id,
+                  title: lesson.title,
+                  description: `Leçon ${lesson.order + 1}`,
+                  titleAccessory: !lesson.visibility ? (
+                    <InvisibleIndicator label="Leçon invisible" />
+                  ) : null,
+                  icon: <BookOpen strokeWidth="1.5" />,
+                  to: `/admin/parcours/module/${course.moduleId}`,
+                  state: { lessonId: lesson.id },
+                  action: (dismissOverflow, menuControl) => (
+                    <HierarchicalListItemActions
+                      title={lesson.title}
+                      menuControl={menuControl}
+                      actions={[
+                        {
+                          label: "Accéder à la leçon",
+                          icon: <SquareArrowRightEnter />,
+                          to: `/admin/parcours/module/${course.moduleId}`,
+                          state: { lessonId: lesson.id },
                         },
-                        permission: { action: "update", object: "lesson" },
-                      },
-                      {
-                        label: "Modifier la leçon",
-                        icon: <Pencil />,
-                        to: `/admin/parcours/module/${course.moduleId}?editLessonId=${lesson.id}`,
-                        state: { lessonId: lesson.id },
-                        permission: { action: "update", object: "lesson" },
-                      },
-                      {
-                        label: "Supprimer la leçon",
-                        icon: <Trash2 />,
-                        onSelect: () =>
-                          setLessonToDelete({
-                            id: lesson.id,
-                            title: lesson.title,
-                            courseTitle: course.title,
-                          }),
-                        destructive: true,
-                        permission: { action: "delete", object: "lesson" },
-                      },
-                    ]}
-                    dismissOverflow={dismissOverflow}
-                  />
-                ),
-              }))}
-              emptyState={
-                <EmptyStatePlaceholder compact withBorder={false} icon={BookOpen} title="Aucune leçon associée">
-                  <PermissionGuard action="write" object="lesson">
-                    <Link
-                      className="btn btn-primary btn-sm"
-                      to={`/admin/parcours/module/${course.moduleId}?createLessonCourseId=${course.id}`}
-                    >
-                      <Plus className="size-4" aria-hidden="true" />
-                      Ajouter une leçon
-                    </Link>
-                  </PermissionGuard>
-                </EmptyStatePlaceholder>
-              }
-              moreItemsLabel={(count) => `Afficher plus de leçons (${formatNumber(count)})`}
-              overflowTitle={`Autres leçons de ${course.title}`}
-            />
-          ))}
-        </section>
-      ) : (
-        <EmptyStatePlaceholder
-          icon={BookOpen}
-          title={
-            searchQuery || selectedParcours !== null
-              ? "Aucun cours ne correspond à votre recherche"
-              : "Aucun cours disponible"
-          }
-          description={
-            searchQuery || selectedParcours !== null
-              ? undefined
-              : "Ajoutez un cours depuis la page d'un module."
-          }
-        />
-      )}
+                        {
+                          label: lesson.visibility
+                            ? "Rendre invisible"
+                            : "Rendre visible",
+                          icon: visibilityIcon(
+                            pendingLessonVisibilityId === lesson.id,
+                            lesson.visibility,
+                            undefined,
+                            "size-5 animate-spin",
+                          ),
+                          onSelect: () => {
+                            if (pendingLessonVisibilityId !== lesson.id) {
+                              void handleToggleLessonVisibility(lesson);
+                            }
+                          },
+                          permission: { action: "update", object: "lesson" },
+                        },
+                        {
+                          label: "Modifier la leçon",
+                          icon: <Pencil />,
+                          to: `/admin/parcours/module/${course.moduleId}?editLessonId=${lesson.id}`,
+                          state: { lessonId: lesson.id },
+                          permission: { action: "update", object: "lesson" },
+                        },
+                        {
+                          label: "Supprimer la leçon",
+                          icon: <Trash2 />,
+                          onSelect: () =>
+                            setLessonToDelete({
+                              id: lesson.id,
+                              title: lesson.title,
+                              courseTitle: course.title,
+                            }),
+                          destructive: true,
+                          permission: { action: "delete", object: "lesson" },
+                        },
+                      ]}
+                      dismissOverflow={dismissOverflow}
+                    />
+                  ),
+                }))}
+                emptyState={
+                  <EmptyStatePlaceholder compact withBorder={false} icon={BookOpen} title="Aucune leçon associée">
+                    <PermissionGuard action="write" object="lesson">
+                      <Link
+                        className="btn btn-primary btn-sm"
+                        to={`/admin/parcours/module/${course.moduleId}?createLessonCourseId=${course.id}`}
+                      >
+                        <Plus className="size-4" aria-hidden="true" />
+                        Ajouter une leçon
+                      </Link>
+                    </PermissionGuard>
+                  </EmptyStatePlaceholder>
+                }
+                moreItemsLabel={(count) => `Afficher plus de leçons (${formatNumber(count)})`}
+                overflowTitle={`Autres leçons de ${course.title}`}
+              />
+            ))}
+          </section>
+        ) : (
+          <EmptyStatePlaceholder
+            icon={BookOpen}
+            title={
+              searchQuery || selectedParcours !== null
+                ? "Aucun cours ne correspond à votre recherche"
+                : "Aucun cours disponible"
+            }
+            description={
+              searchQuery || selectedParcours !== null
+                ? undefined
+                : "Ajoutez un cours depuis la page d'un module."
+            }
+          />
+        )}
+      </div>
 
       {list && list.length > 0 ? (
         <TablePagination

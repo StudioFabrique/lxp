@@ -41,6 +41,7 @@ export default function ListTableSection<TData extends RowData>({
     <BoxWrapper
       className={cn("items-center", hasContent && "px-10")}
       unstyled={!hasContent}
+      data-fill-page={hasContent || undefined}
     >
       {hasContent ? (
         <div className="w-full">
@@ -53,7 +54,7 @@ export default function ListTableSection<TData extends RowData>({
       </div>
 
       {hasRows ? (
-        <div className="mt-5 w-full">
+        <div className="mt-auto w-full pt-5 md:pointer-events-none md:sticky md:bottom-3 md:z-20">
           <TablePagination {...pagination} />
         </div>
       ) : null}

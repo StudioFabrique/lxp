@@ -38,6 +38,7 @@ const FeedbacksList = ({ feedbacks, isLoading = false }: Props) => {
     <BoxWrapper
       className="items-center px-10"
       unstyled={!isLoading && sorted.length === 0}
+      data-fill-page={isLoading || sorted.length > 0 || undefined}
     >
       <div className="w-full">
         <DataTable
@@ -56,7 +57,7 @@ const FeedbacksList = ({ feedbacks, isLoading = false }: Props) => {
         />
       </div>
       {sorted.length > 0 ? (
-        <div className="mt-5 w-full">
+        <div className="mt-auto w-full pt-5 md:pointer-events-none md:sticky md:bottom-3 md:z-20">
           <TablePagination
             leftText={`Feedbacks : ${formatNumber(sorted.length)}`}
             currentPage={currentPage}

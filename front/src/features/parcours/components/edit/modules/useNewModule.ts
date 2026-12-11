@@ -56,7 +56,6 @@ const useNewModule = () => {
   const requestedModuleId =
     moduleIdParam !== null ? Number(moduleIdParam) : null;
   const shouldCreateModule = searchParams.get("create") === "true";
-  const shouldEditModule = searchParams.get("edit") === "true";
   const handledCreateRef = useRef(false);
   const queryClient = useQueryClient();
   const assignContactsMutation = useAssignModuleContacts(Number(id));
@@ -487,31 +486,8 @@ const useNewModule = () => {
     state.parcours,
   ]);
 
-  // Arrivée par « Modifier le module » : son formulaire s'ouvre dès que les modules sont chargés.
   useEffect(() => {
-    if (!shouldEditModule || !state.parcours) return;
-
-    const requested = state.modules.find(
-      (module) => module.id === requestedModuleId,
-    );
-    if (requested) handleUpdateModule(requested);
-
-    const nextSearchParams = new URLSearchParams(searchParams);
-    nextSearchParams.delete("edit");
-    nextSearchParams.delete("moduleId");
-    setSearchParams(nextSearchParams, { replace: true });
-  }, [
-    handleUpdateModule,
-    requestedModuleId,
-    searchParams,
-    setSearchParams,
-    shouldEditModule,
-    state.modules,
-    state.parcours,
-  ]);
-
-  useEffect(() => {
-    if (highlightedModuleId === null || shouldEditModule) return;
+    if (highlightedModuleId === null) return;
 
     const timeout = window.setTimeout(() => {
       const nextSearchParams = new URLSearchParams(searchParams);
@@ -519,7 +495,7 @@ const useNewModule = () => {
       setSearchParams(nextSearchParams, { replace: true });
     }, 4000);
     return () => window.clearTimeout(timeout);
-  }, [highlightedModuleId, searchParams, setSearchParams, shouldEditModule]);
+  }, [highlightedModuleId, searchParams, setSearchParams]);
 
   useEffect(() => {
     if (error && error.length > 0) {
