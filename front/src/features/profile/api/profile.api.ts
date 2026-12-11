@@ -80,6 +80,13 @@ const mutations = {
     );
     return res.data;
   },
+  addInstanceTheme: async (theme: string): Promise<InstanceSettings> => {
+    const res = await apiClient.post<InstanceSettings>(
+      "/instance-settings/themes",
+      { theme },
+    );
+    return res.data;
+  },
   sendInstanceTemplateTestEmail: async (): Promise<{ message: string }> => {
     const res = await apiClient.post<{ message: string }>(
       "/instance-settings/test-email",

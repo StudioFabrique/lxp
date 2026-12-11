@@ -68,6 +68,7 @@ describe("Menu du profil", () => {
                 chooseTheme: () => {},
                 availableLightThemes: ["classic"],
                 availableDarkThemes: ["classic-dark"],
+                setEnabledThemes: () => {},
               }}
             >
               <VisualPreferencesProvider>

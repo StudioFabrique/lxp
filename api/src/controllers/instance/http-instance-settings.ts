@@ -137,6 +137,26 @@ export async function httpPutInstanceSettings(
   res.json({ ...settings, hasLogo: await hasInstanceLogo() });
 }
 
+/** Ajoute un thème sans toucher aux autres paramètres de l'instance. */
+export async function httpPostInstanceTheme(
+  req: CustomRequest,
+  res: Response,
+) {
+  const theme: unknown = req.body?.theme;
+  if (typeof theme !== "string" || !allowedThemes.has(theme)) {
+    return res.status(400).json({ message: "Le thème sélectionné est invalide." });
+  }
+
+  const currentSettings = await readInstanceSettings();
+  const settings = {
+    ...currentSettings,
+    enabledThemes: [...new Set([...currentSettings.enabledThemes, theme])],
+  };
+  await writeInstanceSettings(settings);
+
+  res.json({ ...settings, hasLogo: await hasInstanceLogo() });
+}
+
 export async function httpPostInstanceTemplateTestEmail(
   req: CustomRequest,
   res: Response,
