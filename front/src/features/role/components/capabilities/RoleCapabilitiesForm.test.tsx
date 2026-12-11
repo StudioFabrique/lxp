@@ -4,12 +4,18 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { confirmChanges } from "../../../../components/UI/changes-confirmation/confirm-changes";
 import { roleApi } from "../../api/role.api";
 import RoleCapabilitiesForm from "./RoleCapabilitiesForm";
 
 (
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
+
+vi.mock(
+  "../../../../components/UI/changes-confirmation/confirm-changes",
+  () => ({ confirmChanges: vi.fn().mockResolvedValue(true) }),
+);
 
 vi.mock("../../api/role.api", () => ({
   roleApi: {
@@ -94,6 +100,23 @@ describe("RoleCapabilitiesForm", () => {
         { grant: ["read:stats"], revoke: ["update:parcours"] },
       ),
     );
+  });
+
+  it("récapitule les changements et n'enregistre rien sans confirmation", async () => {
+    vi.mocked(confirmChanges).mockResolvedValueOnce(false);
+    render();
+
+    act(() => checkbox("Gérer les groupes").click());
+    await act(async () => {
+      container.querySelector("form")?.requestSubmit();
+    });
+
+    await vi.waitFor(() =>
+      expect(confirmChanges).toHaveBeenCalledWith([
+        { label: "Gérer les groupes", before: "Refusé", after: "Accordé" },
+      ]),
+    );
+    expect(roleApi.mutations.updatePermissions).not.toHaveBeenCalled();
   });
 
   it("empêche toute modification d'un rôle verrouillé", () => {

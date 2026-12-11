@@ -9,6 +9,7 @@ import { Link } from "react-router";
 import { useHasFormChanges } from "../../../../components/form/useHasFormChanges";
 import { NO_CHANGES_REASON } from "../../../../components/form/save-block-reasons";
 import PageHeader from "../../../../components/headers/PageHeader";
+import { confirmChanges } from "../../../../components/UI/changes-confirmation/confirm-changes";
 import DisabledReason from "../../../../components/UI/disabled-reason";
 import { useUnsavedChanges } from "../../../../components/UI/unsaved-changes/useUnsavedChanges";
 import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
@@ -17,8 +18,8 @@ import { getApiErrorMessage } from "../../../../utils/helpers/api-error-message"
 import type Role from "../../../../utils/interfaces/role";
 import { roleApi } from "../../api/role.api";
 import {
-  capabilities as allCapabilities,
   capabilityGroups,
+  describeCapabilityChanges,
   getCapabilityStates,
   getPermissionChanges,
   type CapabilityState,
@@ -33,12 +34,6 @@ import CapabilityField from "./CapabilityField";
 type RoleCapabilitiesFormProps = {
   role: Role;
   permissions: string[];
-};
-
-const stateLabels: Record<CapabilityState, string> = {
-  granted: "Accordé",
-  partial: "Partiel",
-  denied: "Refusé",
 };
 
 export default function RoleCapabilitiesForm({
@@ -62,16 +57,9 @@ export default function RoleCapabilitiesForm({
   });
   const hasChanges = useHasFormChanges(form.control);
 
-  useUnsavedChanges(() => {
-    const current = form.getValues("capabilities");
-    return allCapabilities
-      .filter(({ id }) => current[id] !== values.capabilities[id])
-      .map(({ id, label }) => ({
-        label,
-        before: stateLabels[values.capabilities[id]],
-        after: stateLabels[current[id]],
-      }));
-  });
+  const listChanges = (current: Record<string, CapabilityState>) =>
+    describeCapabilityChanges(values.capabilities, current);
+  useUnsavedChanges(() => listChanges(form.getValues("capabilities")));
 
   const mutation = useMutation({
     mutationFn: (capabilities: Record<string, CapabilityState>) =>
@@ -94,8 +82,9 @@ export default function RoleCapabilitiesForm({
     },
   });
 
-  const handleSubmit = form.handleSubmit(({ capabilities }) => {
+  const handleSubmit = form.handleSubmit(async ({ capabilities }) => {
     if (mutation.isPending) return;
+    if (!(await confirmChanges(listChanges(capabilities)))) return;
     mutation.mutate(capabilities);
   });
 

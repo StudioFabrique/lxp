@@ -1,3 +1,5 @@
+import type { Change } from "../../../components/UI/changes-confirmation/describe-changes";
+
 /**
  * Droits présentés en langage métier. Chaque capacité regroupe des permissions
  * `<action>:<ressource>` vérifiées par l'API. Une permission n'appartient qu'à
@@ -226,4 +228,24 @@ export function getPermissionChanges(
     grant: permissionsWithState("granted"),
     revoke: permissionsWithState("denied"),
   };
+}
+
+const stateLabels: Record<CapabilityState, string> = {
+  granted: "Accordé",
+  partial: "Partiel",
+  denied: "Refusé",
+};
+
+/** Capacités dont l'état diffère, présentées avant et après pour confirmation. */
+export function describeCapabilityChanges(
+  before: Record<string, CapabilityState>,
+  after: Record<string, CapabilityState>,
+): Change[] {
+  return capabilities
+    .filter(({ id }) => before[id] !== after[id])
+    .map(({ id, label }) => ({
+      label,
+      before: stateLabels[before[id]],
+      after: stateLabels[after[id]],
+    }));
 }
