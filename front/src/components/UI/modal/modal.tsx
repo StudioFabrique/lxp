@@ -76,6 +76,7 @@ const Modal = (props: PropsWithChildren<ModalProps>) => {
         <div
           className={cn(
             "flex justify-between gap-5",
+            props.title && "mb-4",
             props.headerActions && "flex-wrap items-center gap-3",
           )}
         >
