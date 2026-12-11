@@ -47,6 +47,7 @@ type CourseItemProps = {
   selectedLesson: Lesson | undefined;
   assignmentSelected?: boolean;
   onSelectAssignment: () => void;
+  onAddAssignment?: () => void;
   onSelectLesson: (lesson: Lesson) => void;
   onDeleteCourse: (courseId: number) => Promise<void>;
   onEnableCourse: (courseId: number, visibility: boolean) => Promise<void>;
@@ -105,6 +106,7 @@ const CourseItem = ({
   selectedLesson,
   assignmentSelected,
   onSelectAssignment,
+  onAddAssignment,
   onSelectLesson,
   onDeleteCourse,
   onEnableCourse,
@@ -434,6 +436,14 @@ const CourseItem = ({
                           ? (event) => {
                               event.stopPropagation();
                               setIsImportingContent(true);
+                            }
+                          : undefined
+                      }
+                      onAddAssignment={
+                        onAddAssignment
+                          ? (event) => {
+                              event.stopPropagation();
+                              onAddAssignment();
                             }
                           : undefined
                       }

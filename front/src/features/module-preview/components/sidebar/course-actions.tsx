@@ -1,4 +1,5 @@
 import {
+  ClipboardPlus,
   Edit,
   Eye,
   EyeOff,
@@ -18,6 +19,8 @@ type CourseActionsProps = {
   onOpenModal: (modalType: ModalCourseType, e: React.MouseEvent) => void;
   onEdit: (event: React.MouseEvent) => void;
   onImportContent?: (event: React.MouseEvent) => void;
+  /** Proposé tant que le cours n'a pas de devoir. */
+  onAddAssignment?: (event: React.MouseEvent) => void;
   onClickMenu: (e: React.MouseEvent) => void;
 };
 
@@ -26,6 +29,7 @@ const CourseActions = ({
   onOpenModal,
   onEdit,
   onImportContent,
+  onAddAssignment,
   onClickMenu,
 }: CourseActionsProps) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -53,6 +57,11 @@ const CourseActions = ({
   const handleClickImport = (e: React.MouseEvent) => {
     setIsOpen(false);
     onImportContent?.(e);
+  };
+
+  const handleClickAddAssignment = (e: React.MouseEvent) => {
+    setIsOpen(false);
+    onAddAssignment?.(e);
   };
 
   return (
@@ -124,6 +133,19 @@ const CourseActions = ({
                 >
                   <Import className="w-4 h-4 mr-3 shrink-0" />
                   Importer des leçons existantes
+                </button>
+              </PermissionGuard>
+            )}
+
+            {onAddAssignment && !course.assignment && (
+              <PermissionGuard action="update" object="course">
+                <button
+                  type="button"
+                  onClick={handleClickAddAssignment}
+                  className="cursor-default flex w-full items-center whitespace-nowrap px-4 py-3 text-left text-sm hover:bg-primary/20 transition-all"
+                >
+                  <ClipboardPlus className="w-4 h-4 mr-3 shrink-0" />
+                  Ajouter un devoir
                 </button>
               </PermissionGuard>
             )}

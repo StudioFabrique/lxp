@@ -33,6 +33,8 @@ import type {
 import type { LessonFormValues } from "../components/sidebar/lesson-form.types";
 import { cleanActivityTextContent } from "../../../utils/helpers/text-helpers";
 import { useQueryClient } from "@tanstack/react-query";
+import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
+import type { AssignmentFormValue } from "../interfaces/assignment";
 import { AuthContext } from "../../../store/AuthProvider";
 import { getUserArea } from "../../../utils/helpers/user-role";
 import { parcoursKeys } from "../../parcours/api/parcours.keys";
@@ -513,6 +515,27 @@ const useModuleContent = () => {
       }
     },
     [fetchModuleData],
+  );
+
+  const saveAssignment = useCallback(
+    async (courseId: number, assignment: AssignmentFormValue) => {
+      try {
+        await modulePreviewApi.mutations.saveCourseAssignment(
+          courseId,
+          assignment,
+        );
+        queryClient.removeQueries({ queryKey: ["course-assignment", courseId] });
+        await fetchModuleData();
+        toast.success("Devoir enregistré");
+        return true;
+      } catch (error) {
+        toast.error(
+          getApiErrorMessage(error, "Impossible d'enregistrer le devoir"),
+        );
+        return false;
+      }
+    },
+    [fetchModuleData, queryClient],
   );
 
   const createLesson = useCallback(
@@ -1062,6 +1085,7 @@ const useModuleContent = () => {
       createCourse,
       addCourseContent,
       updateCourse,
+      saveAssignment,
       courseReorder,
     },
     lessonActions: {

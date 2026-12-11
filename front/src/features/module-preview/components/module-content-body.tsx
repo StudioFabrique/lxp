@@ -4,6 +4,7 @@ import useCourseQuiz from "../../quiz/hooks/use-course-quiz";
 import useSmartQuizPrompt from "../../quiz/hooks/use-smart-quiz-prompt";
 import type { ModuleContentStore } from "../hooks/use-module-content";
 import type { ModuleCalendarStore } from "../hooks/use-module-calendar";
+import AssignmentEditor from "./assignment/assignment-editor";
 import CourseAssignmentView from "./assignment/course-assignment";
 import ModuleCourseCalendar from "./calendar/module-course-calendar";
 import ModuleData from "./module-data/module-data";
@@ -23,6 +24,7 @@ type ModuleContentBodyProps = {
   canNavigateAsAdmin: boolean;
   isStaff: boolean;
   onSelectAssignment: (courseId?: number) => void;
+  isEditingAssignment: boolean;
   /** Mobile : zone de la barre du bas où déposer les boutons précédent / suivant de l'activité. */
   mobileNavigationSlot?: HTMLElement | null;
 };
@@ -40,12 +42,34 @@ export default function ModuleContentBody({
   canNavigateAsAdmin,
   isStaff,
   onSelectAssignment,
+  isEditingAssignment,
   mobileNavigationSlot,
 }: Readonly<ModuleContentBodyProps>) {
   const { scrollTopRef } = store;
 
   if (calendar) {
     return <ModuleCourseCalendar module={module} store={calendar} />;
+  }
+
+  if (isEditingAssignment && isStaff && selectedCourse) {
+    const closeEditor = () =>
+      onSelectAssignment(
+        selectedCourse.assignment ? selectedCourse.id : undefined,
+      );
+    return (
+      <AssignmentEditor
+        key={selectedCourse.id}
+        course={selectedCourse}
+        onCancel={closeEditor}
+        onSave={async (assignment) => {
+          const saved = await store.courseActions.saveAssignment(
+            selectedCourse.id,
+            assignment,
+          );
+          if (saved) onSelectAssignment(selectedCourse.id);
+        }}
+      />
+    );
   }
 
   if (selectedAssignmentCourseId && selectedCourse?.assignment) {

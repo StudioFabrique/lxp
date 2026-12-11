@@ -17,6 +17,7 @@ type Props = {
   canEditSelectedLesson?: boolean;
   selectedAssignmentCourseId?: number;
   onSelectAssignment: (courseId?: number) => void;
+  onEditAssignment: (courseId: number) => void;
   isReorderingCourses?: boolean;
 };
 
@@ -27,6 +28,7 @@ const ModuleContentSidebar = ({
   canEditSelectedLesson,
   selectedAssignmentCourseId,
   onSelectAssignment,
+  onEditAssignment,
   isReorderingCourses = false,
 }: Props) => {
   const { state, dispatch, courseActions, lessonActions, activityActions } =
@@ -69,6 +71,7 @@ const ModuleContentSidebar = ({
           selectedLesson={selectedLesson}
           selectedAssignmentCourseId={selectedAssignmentCourseId}
           onSelectAssignment={(courseId) => onSelectAssignment(courseId)}
+          onAddAssignment={onEditAssignment}
           onSelectLesson={(lesson: Lesson) => {
             onSelectAssignment(undefined);
             if (lesson.id)

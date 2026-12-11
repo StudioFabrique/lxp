@@ -38,6 +38,7 @@ type SidebarCoursesListProps = {
   selectedLesson: Lesson | undefined;
   selectedAssignmentCourseId?: number;
   onSelectAssignment?: (courseId: number) => void;
+  onAddAssignment?: (courseId: number) => void;
   onSelectLesson: (lesson: Lesson) => void;
   onDeleteCourse: (courseId: number) => Promise<void>;
   onEnableCourse: (courseId: number, visibility: boolean) => Promise<void>;
@@ -88,6 +89,7 @@ const SidebarCoursesList = ({
   selectedLesson,
   selectedAssignmentCourseId,
   onSelectAssignment,
+  onAddAssignment,
   onSelectLesson,
   onDeleteCourse,
   onEnableCourse,
@@ -261,6 +263,9 @@ const SidebarCoursesList = ({
               selectedLesson={selectedLesson}
               assignmentSelected={selectedAssignmentCourseId === course.id}
               onSelectAssignment={() => onSelectAssignment?.(course.id)}
+              onAddAssignment={
+                onAddAssignment ? () => onAddAssignment(course.id) : undefined
+              }
               onSelectLesson={onSelectLesson}
               onDeleteCourse={onDeleteCourse}
               onEnableCourse={onEnableCourse}
