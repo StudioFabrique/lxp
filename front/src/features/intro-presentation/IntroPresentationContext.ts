@@ -10,6 +10,8 @@ export type IntroPresentationContextValue = {
   /** Vrai quand la présentation remplace le contenu de la page. */
   isOpen: boolean;
   isSaving: boolean;
+  /** Vrai tant que la présentation n'a été ni passée ni terminée : la quitter demande alors confirmation. */
+  needsSkipConfirmation: boolean;
   /** Vrai pendant la détection du rôle qui suit la présentation. */
   isRoleRevealOpen: boolean;
   /** Vrai un court instant après la découverte du rôle : l'interface réelle se substitue à la séquence. */
@@ -29,6 +31,7 @@ export const IntroPresentationContext =
   createContext<IntroPresentationContextValue>({
     isOpen: false,
     isSaving: false,
+    needsSkipConfirmation: false,
     isRoleRevealOpen: false,
     hasJustRevealed: false,
     sidebarPhase: "normal",

@@ -1,16 +1,10 @@
-import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref, type RefObject } from "react";
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 
 import { INTRO_ROW_COUNT, type IntroCard } from "./intro-content";
 import { INTRO_LEVELS } from "./intro-levels";
 import { gsap, prefersReducedMotion } from "./intro-motion";
 import {
-  FINAL_STACK_ROTATION,
-  LEAF_STACK_PITCH,
-  LEAF_STACK_SHIFT_X,
-  LEAF_STACK_YAW,
   STACK_DEPTH,
-  activityFacingTransform,
-  activityTypeBox,
   childBox,
   layerBox,
 } from "./intro-stack-layout";
@@ -25,7 +19,6 @@ type Props = {
   ref?: Ref<IntroChildrenStackHandle>;
   /** Carte du niveau expliqué ; absente tant que la pyramide complète est affichée. */
   card?: IntroCard;
-  formationSelectorRef?: RefObject<HTMLDivElement | null>;
   /** Rang du niveau de la carte dans `INTRO_LEVELS`, 0 pour l'introduction. */
   levelIndex: number;
   /** Élément survolé, à gauche comme dans la liste de droite : -1 si aucun. */
@@ -34,15 +27,7 @@ type Props = {
   /** Sélection d’une couche existante ou découverte du niveau enfant. */
   onSelectLevel: (level: number) => void;
   onSelectChild: (rowIndex: number) => void;
-  /** Au dernier niveau, clic sur la carte d'un type d'activité (son intitulé). */
-  onSelectActivity?: (title: string) => void;
 };
-
-/** Remontée du sélecteur de formation quand les cartes d'activité se relèvent. */
-const SELECTOR_LIFT = -56;
-
-/** Roulis supplémentaire (en degrés, négatif = sens antihoraire) au dernier niveau : nul, pour garder le texte horizontal. */
-const STRAIGHTEN_ROLL = 0;
 
 type Shown = { levelIndex: number; card: IntroCard };
 
@@ -66,13 +51,11 @@ const toBoxProps = (box: ReturnType<typeof layerBox>) => ({
 const IntroChildrenStack = ({
   ref,
   card,
-  formationSelectorRef,
   levelIndex,
   highlightedRow,
   onHighlightRow,
   onSelectLevel,
   onSelectChild,
-  onSelectActivity,
 }: Props) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const target: Shown | null =
@@ -180,12 +163,6 @@ const IntroChildrenStack = ({
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    // Hors du dernier niveau, la pyramide retrouve sa place d'origine, même si une
-    // animation interrompue a laissé son décalage ou ses rotations.
-    const pyramid = root.closest<HTMLElement>(".intro-tilt");
-    if (shownLevel !== INTRO_LEVELS.length - 1 && pyramid) {
-      gsap.set(pyramid, { x: 0, rotation: 0, rotationY: 0 });
-    }
     if (!shownLevel) return;
     const plates = gsap.utils.toArray<HTMLElement>(
       ".intro-layer-plate, .intro-child-plate",
@@ -197,33 +174,17 @@ const IntroChildrenStack = ({
     // Les couches qui restent d'un niveau à l'autre ont pu être effacées par la sortie.
     const layers = gsap.utils.toArray<HTMLElement>(".intro-layer-plate", root);
     gsap.set(layers, { clearProps: "opacity" });
-    const selector = formationSelectorRef?.current;
-    if (selector) gsap.set(selector, { y: 0 });
     const childLayer = root.querySelector<HTMLElement>(".intro-child-layer");
+    // Au dernier niveau, aucune carte n'est posée sur la pyramide (les types d'activités sont dans la
+    // liste de droite) : seule la couche « Activités » est mise en avant.
     const isLeaf = shownLevel === INTRO_LEVELS.length - 1;
-    // Au dernier niveau, le roulis de la pile est annulé, puis ajusté par STRAIGHTEN_ROLL : les bords
-    // paraissent plus verticaux, donc plus droits face au lecteur.
-    const tilt = root.closest<HTMLElement>(".intro-tilt");
-    const straightRoll = -FINAL_STACK_ROTATION + STRAIGHTEN_ROLL;
-    const leafPitch = -LEAF_STACK_PITCH;
-    gsap.set(childLayer, {
-      z: isLeaf ? shownLevel * STACK_DEPTH : 0,
-      rotationX: 0,
-      rotationY: 0,
-      rotation: 0,
-    });
+    gsap.set(childLayer, { z: 0, rotationX: 0, rotationY: 0, rotation: 0 });
     if (prefersReducedMotion()) {
       if (isLeaf) {
-        gsap.set(childLayer, {
-          transform: activityFacingTransform(shownLevel),
-        });
-        if (selector) gsap.set(selector, { y: SELECTOR_LIFT });
-        gsap.set(tilt, { rotation: straightRoll, rotationX: leafPitch, rotationY: LEAF_STACK_YAW, x: LEAF_STACK_SHIFT_X });
         const accent = gsap.delayedCall(0, () => setAccentLevel(shownLevel));
         return () => {
           accent.kill();
           setAccentLevel(null);
-          gsap.set(tilt, { rotation: 0, rotationX: 0, rotationY: 0, x: 0 });
         };
       }
       return;
@@ -246,55 +207,30 @@ const IntroChildrenStack = ({
         });
       }
       const delay = isJump ? 0.2 + layers.length * 0.1 : 0;
-      gsap.from(children, {
-        delay,
-        opacity: 0,
-        scale: 0.55,
-        x: (_index: number, plate: HTMLElement) =>
-          isBack
-            ? originX - Number(plate.dataset.x)
-            : -Number(plate.dataset.x) * 0.85,
-        z: (_index: number, plate: HTMLElement) =>
-          Number(plate.dataset.depth) - (isBack ? 0 : STACK_DEPTH),
-        duration: isLeaf ? 0.5 : 0.8,
-        ease: "power3.out",
-        stagger: isLeaf ? 0.07 : 0.12,
-      });
       if (isLeaf) {
-        const facingDelay =
-          delay + 0.5 + Math.max(children.length - 1, 0) * 0.07;
-        gsap.to(childLayer, {
-          transform: activityFacingTransform(shownLevel),
-          delay: facingDelay,
-          duration: 0.6,
-          ease: "power2.inOut",
-        });
-        gsap.to(tilt, {
-          rotation: straightRoll,
-          rotationX: leafPitch,
-          rotationY: LEAF_STACK_YAW,
-          x: LEAF_STACK_SHIFT_X,
-          delay: facingDelay - 0.2,
+        gsap.delayedCall(delay, () => setAccentLevel(shownLevel));
+      } else {
+        gsap.from(children, {
+          delay,
+          opacity: 0,
+          scale: 0.55,
+          x: (_index: number, plate: HTMLElement) =>
+            isBack
+              ? originX - Number(plate.dataset.x)
+              : -Number(plate.dataset.x) * 0.85,
+          z: (_index: number, plate: HTMLElement) =>
+            Number(plate.dataset.depth) - (isBack ? 0 : STACK_DEPTH),
           duration: 0.8,
-          ease: "power2.inOut",
+          ease: "power3.out",
+          stagger: 0.12,
         });
-        if (selector)
-          gsap.to(selector, {
-            y: SELECTOR_LIFT,
-            delay: facingDelay,
-            duration: 0.6,
-            ease: "power2.inOut",
-          });
-        // La couche « Activités » passe en couleur d'accent pendant le relevé des cartes,
-        // au même rythme que lui.
-        gsap.delayedCall(facingDelay, () => setAccentLevel(shownLevel));
       }
     }, root);
     return () => {
       context.revert();
       setAccentLevel(null);
     };
-  }, [shownLevel, formationSelectorRef]);
+  }, [shownLevel]);
 
   const isCurrent = target !== null && shown?.levelIndex === target.levelIndex;
   // Tant que la sortie se joue, `shown` garde les cartes précédentes ; une fois
@@ -329,43 +265,26 @@ const IntroChildrenStack = ({
             );
           })}
           <div className="intro-child-layer absolute left-0 top-0 size-0 [transform-style:preserve-3d]">
-            {displayed.card.rows.map((row, index) => (
-              <IntroStackPlate
-                key={`${displayed.levelIndex}-${index}`}
-                variant="child"
-                label={row.title}
-                icon={childLevel.icon}
-                box={
-                  displayed.levelIndex === INTRO_LEVELS.length - 1
-                    ? activityTypeBox(index, displayed.card.rows.length)
-                    : childBox(
-                        displayed.levelIndex,
-                        index,
-                        displayed.card.rows.length,
-                      )
-                }
-                isActive={isCurrent && index === highlightedRow}
-                onSelect={
-                  displayed.levelIndex < INTRO_LEVELS.length - 1
-                    ? () => {
-                        selectedChildRef.current = index;
-                        onSelectChild(index);
-                      }
-                    : onSelectActivity
-                      ? () => onSelectActivity(row.title)
-                      : undefined
-                }
-                disabled={!isCurrent}
-                selectionLabel={
-                  displayed.levelIndex < INTRO_LEVELS.length - 1
-                    ? `Découvrir ${row.title}`
-                    : `Voir un exemple : ${row.title}`
-                }
-                onHoverChange={(isHovered) =>
-                  onHighlightRow(isHovered ? index : -1)
-                }
-              />
-            ))}
+            {displayed.levelIndex < INTRO_LEVELS.length - 1 &&
+              displayed.card.rows.map((row, index) => (
+                <IntroStackPlate
+                  key={`${displayed.levelIndex}-${index}`}
+                  variant="child"
+                  label={row.title}
+                  icon={childLevel.icon}
+                  box={childBox(displayed.levelIndex, index, displayed.card.rows.length)}
+                  isActive={isCurrent && index === highlightedRow}
+                  onSelect={() => {
+                    selectedChildRef.current = index;
+                    onSelectChild(index);
+                  }}
+                  disabled={!isCurrent}
+                  selectionLabel={`Découvrir ${row.title}`}
+                  onHoverChange={(isHovered) =>
+                    onHighlightRow(isHovered ? index : -1)
+                  }
+                />
+              ))}
           </div>
         </>
       ) : null}

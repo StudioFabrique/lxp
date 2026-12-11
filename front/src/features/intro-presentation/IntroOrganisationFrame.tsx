@@ -37,20 +37,20 @@ const IntroOrganisationFrame = ({
         <div className="size-full rounded-3xl border-[3px] border-dashed border-primary/60" />
         {/* En-tête relevé au-dessus du cadre : titre, puis logo (ou nom) de l'organisme. */}
         <div className="absolute inset-x-0 bottom-full mb-6 flex flex-col items-center gap-3">
-          <span className="flex items-center gap-2 text-base-content/80">
-            <Building2 className="size-6" aria-hidden="true" />
-            <b className="text-xl leading-10">Organisme de formation</b>
+          <span className="flex items-center gap-3 whitespace-nowrap text-base-content">
+            <Building2 className="size-8 shrink-0" aria-hidden="true" />
+            <b className="text-3xl leading-tight">Organisme de formation</b>
           </span>
           {/* Le logo porte déjà le nom de l'organisme : l'un ou l'autre, jamais les deux. */}
           {logoUrl ? (
             <div
               style={{ backgroundColor, color: textColor }}
-              className="flex h-28 w-[380px] items-center justify-center rounded-3xl border-[3px] border-dashed border-primary/60 px-8 text-base-content"
+              className="flex h-48 w-full items-center justify-center rounded-3xl border-[3px] border-dashed border-primary/60 px-8 text-base-content"
             >
               <img
                 src={logoUrl}
                 alt=""
-                className="h-16 max-w-[16rem] object-contain"
+                className="h-40 w-full object-contain"
               />
             </div>
           ) : (

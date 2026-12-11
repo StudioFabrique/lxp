@@ -16,13 +16,14 @@ vi.mock("./intro-motion", () => ({
       if (typeof vars.transform === "string") target.style.transform = vars.transform;
       if (typeof vars.y === "number") target.style.translate = `0 ${vars.y}px`;
     },
-    from: vi.fn(), fromTo: vi.fn(), to: vi.fn(),
+    from: vi.fn(), fromTo: vi.fn(), to: vi.fn(), killTweensOf: vi.fn(),
     delayedCall: (_delay: number, callback: () => void) => { callback(); return { kill: vi.fn() }; },
     timeline: () => {
       const timeline = {
         to: (...args: unknown[]) => { motion.timelineTo(...args); return timeline; },
         set: () => timeline,
         progress: vi.fn(),
+        kill: vi.fn(),
       };
       return timeline;
     },
@@ -95,6 +96,16 @@ describe("IntroOverviewScene", () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 1000, behavior: "auto" });
   });
 
+  it("recalcule la pyramide après un redimensionnement, sans changer de palier", () => {
+    advanceTo(3);
+    const tweens = motion.timelineTo.mock.calls.length;
+    act(() => { window.dispatchEvent(new Event("resize")); });
+    act(() => vi.advanceTimersByTime(100));
+    expect(motion.timelineTo.mock.calls.length).toBe(tweens * 2);
+    expect(scroller.scrollTop).toBe(3000);
+    expect(container.querySelector("[aria-label='Palier 3 sur 6']")).not.toBeNull();
+  });
+
   it("permet de revenir sur les grandes plaques et de découvrir le niveau enfant", () => {
     advanceTo(4);
     const parcours = container.querySelector<HTMLButtonElement>("button[aria-label='Revenir au niveau Parcours']");
@@ -145,19 +156,12 @@ describe("IntroOverviewScene", () => {
     expect(container.querySelector(".intro-scroll-hint")?.classList.contains("invisible")).toBe(true);
   });
 
-  it("présente quatre activités face à l’écran et relève le sélecteur au dernier palier", () => {
+  it("ne pose aucune carte d’activité au-dessus de la pyramide au dernier palier", () => {
     advanceTo(6);
-    const layer = container.querySelector<HTMLElement>(".intro-child-layer");
-    expect(layer?.querySelectorAll(".intro-child-plate")).toHaveLength(4);
-    expect(layer?.style.transform).toContain("rotateX(-22deg)");
-    expect(layer?.style.transform).toContain("translateY(-110px)");
-    const selector = container.querySelector("[aria-label='Choix de la formation présentée']")?.closest("fieldset")?.parentElement;
-    expect(selector?.style.translate).toBe("0 -56px");
-    // Les cartes posées, la couche « Activités » est mise en avant.
+    expect(container.querySelectorAll(".intro-child-plate")).toHaveLength(0);
+    // La couche « Activités » est mise en avant.
     expect(container.querySelector("button[aria-label='Revenir au niveau Activités']")?.getAttribute("data-active")).toBe("true");
     expect(container.querySelector("button[aria-label='Revenir au niveau Leçon']")?.getAttribute("data-active")).toBeNull();
-    advanceTo(5);
-    expect(selector?.style.translate).toBe("0 0px");
   });
 
   it("garde les plaques montées et leur profondeur lors du changement de niveau", () => {
@@ -174,7 +178,7 @@ describe("IntroOverviewScene", () => {
 
   it("masque la consigne au dernier palier et la réaffiche en revenant en arrière", () => {
     const hint = container.querySelector(".intro-scroll-hint");
-    expect(hint?.textContent).toContain("Faire défiler vers le bas");
+    expect(hint?.textContent).toContain("Cliquez sur un niveau");
     for (const step of [1, 3, 6, 0]) {
       advanceTo(step);
       expect(container.querySelector(".intro-scroll-hint")).toBe(hint);
@@ -184,10 +188,5 @@ describe("IntroOverviewScene", () => {
       .filter(([, vars]) => typeof vars === "object" && vars !== null && "autoAlpha" in vars && vars.autoAlpha === 0)
       .flatMap(([target]) => Array.isArray(target) ? target : [target]);
     expect(fadedTargets).not.toContain(hint);
-    advanceTo(6);
-    // Au dernier niveau, chaque type d'activité est une carte cliquable qui ouvre un aperçu.
-    const plates = container.querySelectorAll<HTMLButtonElement>("button.intro-child-plate");
-    expect(plates).toHaveLength(4);
-    expect(plates[0].getAttribute("aria-label")).toBe("Voir un exemple : Texte");
   });
 });

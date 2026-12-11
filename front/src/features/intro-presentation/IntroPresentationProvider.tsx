@@ -97,11 +97,13 @@ export const IntroPresentationProvider = ({
   }, [user, isFirstRunPending]);
   // La démonstration partage son compte : sa barre reste complète. Sur bureau, la barre complète
   // reste aussi affichée pendant la présentation ; seule la barre réduite du mobile est conservée.
-  // Pendant la découverte du rôle, elle est masquée.
+  // Pendant la découverte du rôle, elle est masquée, et déjà avant son ouverture : sinon elle
+  // apparaîtrait un instant entre la connexion et la séquence.
   let sidebarPhase: SidebarPhase = "normal";
   if (!demoMode) {
     if (isRoleRevealOpen) sidebarPhase = "gone";
     else if (isMobile && (isFirstRun || isOpeningSoon)) sidebarPhase = "skeleton";
+    else if (isOpeningSoon) sidebarPhase = "gone";
   }
 
   const close = async (choice: "skipped" | "completed") => {
@@ -126,6 +128,8 @@ export const IntroPresentationProvider = ({
   const value = {
     isOpen,
     isSaving,
+    // En démonstration rien n'est enregistré : il n'y a rien à confirmer.
+    needsSkipConfirmation: !demoMode && isIntroStillPending(status),
     isRoleRevealOpen,
     hasJustRevealed,
     sidebarPhase,

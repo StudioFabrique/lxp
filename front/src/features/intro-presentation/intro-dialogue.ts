@@ -4,15 +4,15 @@ import type { ChatbotHelp } from "../auth/components/AuthChatbotHostContext";
 export const OVERVIEW_DIALOGUE: readonly string[] = [
   "Bonjour ! Je vais vous montrer comment ANDRIA organise vos contenus.",
   "Tout est emboîté : un organisme contient des formations, qui contiennent des parcours, et ainsi de suite jusqu'aux activités.",
-  "Faites défiler vers le bas pour découvrir chaque niveau, un par un.",
+  "Cliquez sur « Continuer » pour découvrir chaque niveau, un par un.",
 ];
 
 /** Réponses aux questions que l'utilisateur peut poser à l’assistant virtuel. */
 export const INTRO_HELP: ChatbotHelp = {
   action:
-    "Faites défiler vers le bas, ou utilisez les flèches à droite, pour découvrir les niveaux un par un.",
-  next: "Lisez mes explications avec « Suivant », puis cliquez sur « Continuer », ou faites défiler vers le bas, pour passer au niveau suivant. Au dernier niveau, « Continuer » termine la présentation.",
-  back: "Faites défiler vers le haut, utilisez la flèche du haut, cliquez sur un niveau à gauche, ou sur « Précédent » dans ma bulle, pour revenir en arrière.",
+    "Cliquez sur « Continuer », ou sur un niveau à gauche, pour découvrir les niveaux un par un.",
+  next: "Lisez mes explications avec « Suivant », puis cliquez sur « Continuer » pour passer au niveau suivant. Au dernier niveau, « Continuer » termine la présentation.",
+  back: "Utilisez la flèche du haut de votre clavier, cliquez sur un niveau à gauche, ou sur « Précédent » dans ma bulle, pour revenir en arrière.",
 };
 
 /**
@@ -26,16 +26,5 @@ export const OPENING_ANIMATION_MS = 1000;
 /** L’assistant virtuel se place après ce délai la première fois, puis après le second. */
 export const FIRST_PLACEMENT_MS = 1300;
 export const NEXT_PLACEMENT_MS = 350;
-/** Points d'attente entre deux niveaux : brefs, pour ne pas ralentir la découverte. */
-export const LEVEL_TYPING_MS = 250;
-
-const MIN_TYPING_MS = 900;
-const MAX_TYPING_MS = 2200;
-const TYPING_MS_PER_CHARACTER = 12;
-
-/** Les points d'attente durent plus longtemps pour un message plus long. */
-export const typingDuration = (message: string): number =>
-  Math.min(
-    MAX_TYPING_MS,
-    MIN_TYPING_MS + message.length * TYPING_MS_PER_CHARACTER,
-  );
+/** Points d'attente à chaque nouvelle étape : brefs, pour ne pas ralentir la découverte. */
+export const TYPING_MS = 600;
