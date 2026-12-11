@@ -8,6 +8,8 @@ import { useDemoMode } from "../../store/DemoContext";
 import { getUserHomePath, hasRoleRank } from "../../utils/helpers/user-role";
 import Modal from "../UI/modal/modal";
 import { useAuthExit } from "../../features/auth/hooks/useAuthExit";
+import { useLeadsToOnboarding } from "../../features/auth/hooks/useLeadsToOnboarding";
+import { AuthExitContext } from "../../features/auth/components/AuthExitContext";
 
 const LoginGuard = () => {
   const { isLoggedIn, isAppInitialized, user, logout } = useContext(AuthContext);
@@ -38,7 +40,10 @@ const LoginGuard = () => {
       !isTokenRoute && !isInstanceSetupRoute && !isStudentOnboardingRoute &&
       !isStaffOnboardingRoute && !isActivationLink && getUserHomePath(user),
   );
-  const { canRedirect } = useAuthExit(isGoingHome);
+  const { isAnimated } = useContext(AuthExitContext);
+  // La sortie animée ouvre sur l'application : avant un onboarding, la redirection est immédiate.
+  const leadsToOnboarding = useLeadsToOnboarding(user, isGoingHome && isAnimated);
+  const { canRedirect } = useAuthExit(isGoingHome && leadsToOnboarding === false);
 
   useEffect(() => {
     let active = true;
@@ -133,7 +138,7 @@ const LoginGuard = () => {
   if (isLoggedIn && user && !isTokenRoute) {
     const homePath = getUserHomePath(user);
     // Le formulaire reste affiché le temps que la page s'efface.
-    if (homePath && !canRedirect) return <Outlet />;
+    if (homePath && !canRedirect && !leadsToOnboarding) return <Outlet />;
     if (homePath) return <Navigate replace to={homePath} />;
     return <Navigate replace to="/access-denied" />;
   }
