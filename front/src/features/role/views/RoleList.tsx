@@ -55,11 +55,14 @@ const RoleList = () => {
               normalizeSearchText(value).includes(normalizedSearch),
             ),
         )
-        .sort((first, second) =>
-          first.label.localeCompare(second.label, "fr", {
-            numeric: true,
-            sensitivity: "base",
-          }),
+        // Par niveau (administrateur, équipe pédagogique, apprenant…), puis par nom.
+        .sort(
+          (first, second) =>
+            first.rank - second.rank ||
+            first.label.localeCompare(second.label, "fr", {
+              numeric: true,
+              sensitivity: "base",
+            }),
         ),
     [normalizedSearch, rawData],
   );
