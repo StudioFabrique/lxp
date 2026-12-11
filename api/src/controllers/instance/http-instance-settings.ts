@@ -60,11 +60,11 @@ export async function httpPutInstanceSettings(
 
   if (
     typeof name !== "string" ||
-    name.trim().length < 2 ||
+    name.trim().length < 1 ||
     name.trim().length > 80
   ) {
     return res.status(400).json({
-      message: "Le nom de l’organisme doit contenir entre 2 et 80 caractères.",
+      message: "Le nom de l’organisme est obligatoire (80 caractères maximum).",
     });
   }
 
