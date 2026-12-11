@@ -35,6 +35,7 @@ import { cleanActivityTextContent } from "../../../utils/helpers/text-helpers";
 import { useQueryClient } from "@tanstack/react-query";
 import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 import type { AssignmentFormValue } from "../interfaces/assignment";
+import { emptyAssignmentForm } from "../components/sidebar/assignment-form.helpers";
 import { AuthContext } from "../../../store/AuthProvider";
 import { getUserArea } from "../../../utils/helpers/user-role";
 import { parcoursKeys } from "../../parcours/api/parcours.keys";
@@ -531,6 +532,27 @@ const useModuleContent = () => {
       } catch (error) {
         toast.error(
           getApiErrorMessage(error, "Impossible d'enregistrer le devoir"),
+        );
+        return false;
+      }
+    },
+    [fetchModuleData, queryClient],
+  );
+
+  const deleteAssignment = useCallback(
+    async (courseId: number) => {
+      try {
+        await modulePreviewApi.mutations.saveCourseAssignment(courseId, {
+          ...emptyAssignmentForm(),
+          required: false,
+        });
+        queryClient.removeQueries({ queryKey: ["course-assignment", courseId] });
+        await fetchModuleData();
+        toast.success("Devoir supprimé");
+        return true;
+      } catch (error) {
+        toast.error(
+          getApiErrorMessage(error, "Impossible de supprimer le devoir"),
         );
         return false;
       }
@@ -1086,6 +1108,7 @@ const useModuleContent = () => {
       addCourseContent,
       updateCourse,
       saveAssignment,
+      deleteAssignment,
       courseReorder,
     },
     lessonActions: {

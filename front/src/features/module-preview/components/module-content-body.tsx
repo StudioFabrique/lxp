@@ -25,6 +25,7 @@ type ModuleContentBodyProps = {
   isStaff: boolean;
   onSelectAssignment: (courseId?: number) => void;
   isEditingAssignment: boolean;
+  onEditAssignment: (courseId: number) => void;
   /** Mobile : zone de la barre du bas où déposer les boutons précédent / suivant de l'activité. */
   mobileNavigationSlot?: HTMLElement | null;
 };
@@ -43,6 +44,7 @@ export default function ModuleContentBody({
   isStaff,
   onSelectAssignment,
   isEditingAssignment,
+  onEditAssignment,
   mobileNavigationSlot,
 }: Readonly<ModuleContentBodyProps>) {
   const { scrollTopRef } = store;
@@ -79,6 +81,13 @@ export default function ModuleContentBody({
         staff={isStaff}
         initialSubmissionId={requestedAssignmentSubmissionId}
         onChanged={store.moduleActions.fetchModuleData}
+        onEdit={() => onEditAssignment(selectedCourse.id)}
+        onDelete={async () => {
+          const deleted = await store.courseActions.deleteAssignment(
+            selectedCourse.id,
+          );
+          if (deleted) onSelectAssignment(undefined);
+        }}
       />
     );
   }

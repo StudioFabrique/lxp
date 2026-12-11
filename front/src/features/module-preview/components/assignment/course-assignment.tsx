@@ -3,6 +3,7 @@ import LoadingSkeleton from "../../../../components/loaders/LoadingSkeleton";
 import { modulePreviewApi } from "../../api/module-preview.api";
 import { type Props } from "./course-assignment.types";
 import { AssignmentHeader } from "./assignment-header";
+import AssignmentActions from "./assignment-actions";
 import { StaffAssignment } from "./staff-assignment";
 import { StudentAssignment } from "./student-assignment";
 
@@ -11,7 +12,9 @@ export default function CourseAssignmentView({
   staff,
   initialSubmissionId,
   onChanged,
-}: Readonly<Props>) {
+  onEdit,
+  onDelete,
+}: Readonly<Props & { onEdit: () => void; onDelete: () => Promise<void> }>) {
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({
     queryKey: ["course-assignment", course.id],
@@ -34,7 +37,9 @@ export default function CourseAssignmentView({
 
   return (
     <div className="flex flex-col gap-6">
-      <AssignmentHeader course={hydratedCourse} />
+      <AssignmentHeader course={hydratedCourse}>
+        {staff && <AssignmentActions onEdit={onEdit} onDelete={onDelete} />}
+      </AssignmentHeader>
       {staff ? (
         <StaffAssignment
           course={hydratedCourse}

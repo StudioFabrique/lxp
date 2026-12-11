@@ -356,6 +356,7 @@ const ModuleContent = () => {
             isStaff={userArea === "staff"}
             onSelectAssignment={handleSelectAssignment}
             isEditingAssignment={isEditingAssignment}
+            onEditAssignment={handleEditAssignment}
             mobileNavigationSlot={mobileNavigationSlot}
           />
         </ModuleContentLayout>
