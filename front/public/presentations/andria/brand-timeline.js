@@ -34,15 +34,18 @@
     tl.set(avatar, {x: 0, y: 0, rotation: 0, scale: 1, scaleY: 1}, 93.3 + shift);
   } else {
     document.querySelectorAll('#intro-logo .logo-pixel').forEach((pixel, index) => {
-      tl.fromTo(pixel, {opacity: 0, y: (index % 5) * 2 + 4},
-        {opacity: 1, y: 0, duration: .5, ease: 'power2.out'}, .05 + (index % 32) * .012);
+      const start = .05 + (index % 32) * .012;
+      // Blocks turn opaque quickly: while half transparent, their seams show up as a faint grid.
+      tl.fromTo(pixel, {opacity: 0}, {opacity: 1, duration: .16, ease: 'none'}, start);
+      tl.fromTo(pixel, {y: (index % 5) * 2 + 4}, {y: 0, duration: .38, ease: 'power3.out'}, start);
     });
     tl.fromTo('#intro-logo', {rotationY: -12, scale: .96},
       {rotationY: 0, scale: 1, duration: 1.1, ease: 'power3.out'}, 0);
     // The settled layer fades in over the still-visible masked one: fading both out of phase dips the
     // combined opacity mid-way, which reads as a light flash.
+    // It starts while the blocks are still settling, so their last sub-pixel gaps never show.
     tl.fromTo('#intro-logo .logo-settled', {opacity: 0},
-      {opacity: 1, duration: .22, ease: 'power2.inOut'}, 1.1);
+      {opacity: 1, duration: .28, ease: 'power1.out'}, .52);
   }
   return tl;
   };

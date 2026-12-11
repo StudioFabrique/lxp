@@ -564,7 +564,12 @@ const opening={"id": "identity", "start": 0.0, "duration": 3.0};
     }
   });
   window.addEventListener('resize',fit);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  // A hidden tab pauses the film; coming back resumes it where it stopped.
+  let resumeOnReturn = false;
+  document.addEventListener('visibilitychange',()=>{
+    if (document.hidden) { if (playing) { resumeOnReturn = true; pause(); } }
+    else if (resumeOnReturn) { resumeOnReturn = false; play(); }
+  });
   window.addEventListener('pagehide',()=>cancelAnimationFrame(frame));
   if (!timeline || !root) {notify('error');return;}
   document.documentElement.style.setProperty('--embed-page-background',getComputedStyle(root).backgroundColor);
