@@ -127,4 +127,67 @@ describe("CASL API authorization", () => {
       );
     }
   });
+
+  it("updates several role permissions at once", async () => {
+    const login = await request(app)
+      .post("/v1/auth/login")
+      .send({ email: "admin@studio.eco", password: "Abcdef@123456" })
+      .expect(200);
+    const cookie = login.headers["set-cookie"];
+    const role = await Role.create({
+      role: "bulk-permissions-test",
+      label: "bulk permissions test",
+      rank: 2,
+      permissions: [],
+    });
+    const url = `/v1/permission/role/${role._id}/permissions`;
+    const permissionNames = async () => {
+      const updated = await Role.findById(role._id).populate<{
+        permissions: Array<{ name: string }>;
+      }>("permissions");
+      return updated?.permissions.map(({ name }) => name).sort();
+    };
+
+    try {
+      await request(app)
+        .patch(url)
+        .set("Cookie", cookie)
+        .send({ grant: ["read:course", "update:course"], revoke: [] })
+        .expect(200);
+      await request(app)
+        .patch(url)
+        .set("Cookie", cookie)
+        .send({ grant: ["read:quiz"], revoke: ["update:course"] })
+        .expect(200);
+      expect(await permissionNames()).toEqual(["read:course", "read:quiz"]);
+
+      await request(app)
+        .patch(url)
+        .set("Cookie", cookie)
+        .send({ grant: ["read:unknown"], revoke: ["read:course"] })
+        .expect(400);
+      expect(await permissionNames()).toEqual(["read:course", "read:quiz"]);
+    } finally {
+      await Role.deleteOne({ _id: role._id });
+    }
+  });
+
+  it("refuses bulk updates on an equal or higher role and without session", async () => {
+    const adminRole = await Role.findOne({ role: "admin" });
+    if (!adminRole) throw new Error("RBAC fixtures are missing");
+    const url = `/v1/permission/role/${adminRole._id}/permissions`;
+    const body = { grant: [], revoke: ["read:course"] };
+
+    await request(app).patch(url).send(body).expect(401);
+
+    const login = await request(app)
+      .post("/v1/auth/login")
+      .send({ email: "admin@studio.eco", password: "Abcdef@123456" })
+      .expect(200);
+    await request(app)
+      .patch(url)
+      .set("Cookie", login.headers["set-cookie"])
+      .send(body)
+      .expect(403);
+  });
 });

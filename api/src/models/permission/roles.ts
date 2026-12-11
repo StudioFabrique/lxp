@@ -11,6 +11,7 @@ import {
   getAllRoles,
   getAllRolesWithSearch,
   removePermissionFromRole,
+  updateRolePermissionSet,
 } from "../../utils/rbac/rbac-utils.ts";
 
 type RoleIdentifier =
@@ -32,17 +33,40 @@ export async function listRolePermissions(role: string, actorRank: number) {
   await assertInterfaceRole({ identifier: "role", role }, actorRank);
   return getAllActionsPermissionsForRole({ identifier: "role", role });
 }
+const supportedPermissions = new Set(
+  resourcesRbac.flatMap(({ name }) =>
+    ["read", "write", "update", "delete"].map((action) => `${action}:${name}`),
+  ),
+);
+
+export async function updateRolePermissions(
+  roleId: string,
+  grant: string[],
+  revoke: string[],
+  actorRank: number,
+) {
+  await assertInterfaceRole({ identifier: "_id", _id: roleId }, actorRank);
+  if (
+    ![...grant, ...revoke].every((name) => supportedPermissions.has(name))
+  ) {
+    fail(400, "Permission inconnue ou non disponible");
+  }
+  if (grant.some((name) => revoke.includes(name))) {
+    fail(400, "Une permission ne peut pas être ajoutée et retirée à la fois.");
+  }
+  return updateRolePermissionSet(
+    roleId,
+    [...new Set(grant)],
+    [...new Set(revoke)],
+  );
+}
+
 export async function grantPermission(
   roleId: string,
   permission: string,
   actorRank: number,
 ) {
   await assertInterfaceRole({ identifier: "_id", _id: roleId }, actorRank);
-  const supportedPermissions = new Set(
-    resourcesRbac.flatMap(({ name }) =>
-      ["read", "write", "update", "delete"].map((action) => `${action}:${name}`),
-    ),
-  );
   if (!supportedPermissions.has(permission)) {
     fail(400, "Permission inconnue ou non disponible");
   }

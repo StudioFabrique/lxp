@@ -103,6 +103,18 @@ export const removePermissionValidator = [
   checkValidatorResult,
 ];
 
+export const patchRolePermissionsValidator = [
+  param("roleId").isMongoId().withMessage("Role ID invalide"),
+  body(["grant", "revoke"])
+    .isArray({ max: 100 })
+    .withMessage("Liste de permissions invalide"),
+  body(["grant.*", "revoke.*"])
+    .isString()
+    .withMessage("Permission invalide"),
+
+  checkValidatorResult,
+];
+
 // Validateur pour vérifier que l'ID du role est un ID MongoDB valide
 export const roleIdValidator = [
   param("id")

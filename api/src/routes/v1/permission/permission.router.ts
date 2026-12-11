@@ -8,6 +8,7 @@ import {
   deleteManyRolesValidator,
   deleteRoleValidator,
   getPermissionsValidator,
+  patchRolePermissionsValidator,
   postRoleValidator,
   putRoleValidator,
   removePermissionValidator,
@@ -21,6 +22,7 @@ import httpGetResourcesById from "../../../controllers/permission/http-get-resou
 import httpRemovePermissionFromRole from "../../../controllers/permission/http-remove-permission-from-role.ts";
 import httpAddPermissionToRole from "../../../controllers/permission/http-add-permission-to-role.ts";
 import httpPutResetRole from "../../../controllers/permission/http-put-reset-role.ts";
+import httpPatchRolePermissions from "../../../controllers/permission/http-patch-role-permissions.ts";
 
 const permissionRouter = Router();
 
@@ -90,6 +92,14 @@ permissionRouter.put(
   checkPermissions("role", "update"),
   roleIdValidator,
   httpPutResetRole
+);
+
+// Ajouter et retirer plusieurs permissions d'un rôle
+permissionRouter.patch(
+  "/role/:roleId/permissions",
+  checkPermissions("role", "update"),
+  patchRolePermissionsValidator,
+  httpPatchRolePermissions
 );
 
 // Ajouter une permission spécifique à un rôle

@@ -273,6 +273,43 @@ export async function addPermissionToRole(
 }
 
 /**
+ * Ajoute et retire plusieurs permissions d'un rôle en une seule écriture.
+ */
+export async function updateRolePermissionSet(
+  roleId: string,
+  grant: string[],
+  revoke: string[],
+): Promise<void> {
+  const role = await Role.findById(roleId).populate<{
+    permissions: IPermission[];
+  }>("permissions");
+  if (!role) throw { statusCode: 404, message: "Le rôle demandé n'existe pas" };
+  if (role.protection === 2) {
+    throw {
+      statusCode: 403,
+      message: "Les droits de ce rôle système sont verrouillés.",
+    };
+  }
+
+  const granted = await Promise.all(
+    grant.map((name) =>
+      Permission.findOneAndUpdate(
+        { name },
+        { $setOnInsert: { name } },
+        { upsert: true, returnDocument: "after" },
+      ),
+    ),
+  );
+  const replaced = new Set([...grant, ...revoke]);
+  const kept = role.permissions.filter(({ name }) => !replaced.has(name));
+
+  await Role.updateOne(
+    { _id: role._id },
+    { $set: { permissions: [...kept, ...granted].map(({ _id }) => _id) } },
+  );
+}
+
+/**
  * Crée un rôle avec des permissions spécifiques suivant le modèle RBAC
  * @param roleName - Le nom du rôle à créer
  * @param permissions - Les permissions à associer au rôle, sous forme de tableau d'objets
