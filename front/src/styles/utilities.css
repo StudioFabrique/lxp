@@ -8,3 +8,14 @@
 @utility scroll-fade-bottom {
     mask-image: linear-gradient(to bottom, black calc(100% - var(--scroll-fade-size, 1.25rem)), transparent);
 }
+
+/* Champ numérique sans les flèches d'incrément du navigateur. */
+@utility no-spinner {
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+    }
+}

@@ -182,7 +182,7 @@ export default function AssignmentFields({
               min="0.5"
               max="1000"
               step="0.5"
-              className="input input-sm input-bordered w-24"
+              className="input input-sm input-bordered no-spinner w-16 text-center"
               value={value.maxScore}
               onChange={(event) => {
                 const maxScore = Number(event.target.value);
@@ -242,7 +242,7 @@ export default function AssignmentFields({
                   min="0.5"
                   max={value.maxScore}
                   step="0.5"
-                  className="w-full min-w-0"
+                  className="no-spinner w-full min-w-0 text-right"
                   value={criterion.weight}
                   aria-label={`Poids du critère ${index + 1}`}
                   onChange={(event) =>
