@@ -262,14 +262,23 @@ const IntroOverviewScene = ({
       }
       return;
     }
-    const columnRect = column.getBoundingClientRect();
-    const detailRect = detail.getBoundingClientRect();
     const targetId =
       activeDetail >= 0 ? settledCard.details[activeDetail]?.id : undefined;
     const target =
       (targetId
         ? detail.querySelector<HTMLElement>(`[data-intro-detail="${targetId}"]`)
         : null) ?? detail.querySelector<HTMLElement>("header");
+    // Détail plus haut que sa zone : la partie expliquée y est amenée avant de placer l'assistant.
+    // Seule cette zone défile, `scrollIntoView` déplacerait aussi la scène et changerait de palier.
+    const wrap = detail.parentElement;
+    if (wrap && target) {
+      const visible = wrap.getBoundingClientRect();
+      const { top, bottom } = target.getBoundingClientRect();
+      if (bottom > visible.bottom) wrap.scrollTop += bottom - visible.bottom + 12;
+      else if (top < visible.top) wrap.scrollTop -= visible.top - top;
+    }
+    const columnRect = column.getBoundingClientRect();
+    const detailRect = detail.getBoundingClientRect();
     const targetRect = (target ?? detail).getBoundingClientRect();
     const width = Math.min(PANEL_WIDTH, columnRect.width);
     const left = Math.min(

@@ -1,7 +1,5 @@
 import type { Ref } from "react";
 
-import { cn } from "../../utils/cn";
-
 import type { IntroCard } from "./intro-content";
 import IntroChildrenList from "./IntroChildrenList";
 import IntroDetailSection from "./IntroDetailSection";
@@ -49,28 +47,15 @@ const IntroLevelDetail = ({ card, index, activeDetail, highlightedRow, onHighlig
         onSelectRow={onSelectRow}
       />
     </div>
-    {card.details.length ? (
-      <div
-        className={cn(
-          "grid gap-3",
-          // Des cartes de même largeur : trois par ligne dès qu'il y en a trois ou plus.
-          card.details.length >= 3
-            ? "grid-cols-3"
-            : card.details.length === 2
-              ? "grid-cols-2"
-              : "grid-cols-1",
-        )}
-      >
-        {card.details.map((detail, detailIndex) => (
-          <div key={detail.id} className="intro-detail-part min-w-0">
-            <IntroDetailSection
-              detail={detail}
-              isActive={detailIndex === activeDetail}
-            />
-          </div>
-        ))}
+    {/* Un par ligne : côte à côte, la colonne est trop étroite pour lire leurs valeurs. */}
+    {card.details.map((detail, detailIndex) => (
+      <div key={detail.id} className="intro-detail-part min-w-0">
+        <IntroDetailSection
+          detail={detail}
+          isActive={detailIndex === activeDetail}
+        />
       </div>
-    ) : null}
+    ))}
   </div>
 );
 
