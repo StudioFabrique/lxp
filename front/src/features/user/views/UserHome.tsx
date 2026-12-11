@@ -21,15 +21,11 @@ import UserStats from "../components/user-data/UserStats";
 
 import PageHeader from "../../../components/headers/PageHeader";
 import PermissionGuard from "../../../components/guards/PermissionGuard";
-import BoxWrapper from "../../../../src/components/wrappers/BoxWrapper";
-import { DataTable } from "../../../components/table/DataTable";
-import TablePagination from "../../../components/table/TablePagination";
+import ListTableSection from "../../../components/table/ListTableSection";
 import TableActionsModal from "../../../components/table/TableActionsModal";
 import TableActionsButtons from "../../../components/table/TableActionsButtons";
-import MultiCriteriaSearch from "../../../components/UI/multi-criteria-search";
 import { cn } from "../../../utils/cn";
 import { formatNumber } from "../../../utils/helpers/format-number";
-import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 
 const UserHome = () => {
   const { roles, user: currentUser } = useContext(AuthContext);
@@ -251,111 +247,84 @@ const UserHome = () => {
         </div>
       ) : null}
 
-      {isInitialLoading && !searchValue ? (
-        <LoadingSkeleton variant="block" label="Chargement des utilisateurs" />
-      ) : (
-        <BoxWrapper
-          className={cn(
-            data.length > 0 || isInitialLoading || searchValue,
-            "items-center",
-          )}
-          unstyled={!isInitialLoading && data.length === 0 && !searchValue}
-        >
-          {isInitialLoading || data.length > 0 || searchValue ? (
-            <div className="w-full">
-              <MultiCriteriaSearch
-                value={searchValue ?? ""}
-                onChange={onSubmitSearchValue}
-                placeholder="Rechercher un utilisateur"
-                criteria={["prénom", "nom", "email"]}
-                actions={
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => onRefreshData()}
-                      disabled={isLoading}
-                      className="btn btn-sm btn-ghost disabled:bg-transparent"
-                      aria-label="Rafraîchir la liste des utilisateurs"
-                    >
-                      {isLoading ? (
-                        <LoaderCircle className="size-5 animate-spin" />
-                      ) : (
-                        <RefreshCw />
-                      )}
-                    </button>
-                    <PermissionGuard object="user" action="delete">
-                      <TableActionsButtons<User>
-                        isLoading={isLoading || isDeleting}
-                        isDisabled={selectedIds.length === 0}
-                        onRefreshData={onRefreshData}
-                        showRefresh={false}
-                        actions={[
-                          {
-                            title: "Supprimer les utilisateurs sélectionnés",
-                            description: `${formatNumber(selectedIds.length)} utilisateur(s) vont être supprimé(s). Cette action est irréversible.`,
-                            rightButtonTitle: "Supprimer",
-                            alertMessageBottom:
-                              "Les données liées aux comptes sélectionnés seront également supprimées ou transférées selon leur rôle.",
-                            onConfirm: () => onDeleteSelected(selectedIds),
-                          },
-                        ]}
-                        retreiveItemsProperty="lastname"
-                        onRetreiveItemsValuesByPropertyFromIdList={
-                          selectedUserNames
-                        }
-                      />
-                    </PermissionGuard>
-                  </>
-                }
-              />
-            </div>
-          ) : null}
-
-          <div className="w-full">
-            <DataTable
-            loadingVariant="block"
-              columns={columns}
-              columnBreakpoints={USER_COLUMN_BREAKPOINTS}
-              data={data}
-              isLoading={isInitialLoading}
-              isSearching={Boolean(searchValue)}
-              rowSelection={rowSelection}
-              setRowSelection={setRowSelection}
-              sorting={sorting}
-              setSorting={handleSortingChange}
-              onRowClick={handleRowClick}
-              isRowClickable={isStudent}
-              canSelectRow={(listedUser) =>
-                canManageUser(listedUser, currentUserRank)
-              }
-              emptyIcon={Users}
-              emptyMessage={
-                searchValue
-                  ? "Aucun utilisateur ne correspond à votre recherche"
-                  : "Aucun utilisateur disponible"
-              }
-              emptyDescription="Créez un compte pour inviter un apprenant ou un formateur sur la plateforme."
-              emptyAction={
-                <PermissionGuard object="user" action="write">
-                  <Link className="btn btn-primary" to={createUserPath}>
-                    <PlusCircle className="size-5" />
-                    Créer un utilisateur
-                  </Link>
-                </PermissionGuard>
-              }
-            />
-          </div>
-
-          {data.length > 0 ? (
-            <div className="w-full mt-5">
-              <TablePagination
-                leftText={`Utilisateurs : ${formatNumber(totalItems)}`}
-                {...pagination}
-              />
-            </div>
-          ) : null}
-        </BoxWrapper>
-      )}
+      <ListTableSection
+        loadingLabel="Chargement des utilisateurs"
+        search={{
+          value: searchValue ?? "",
+          onChange: onSubmitSearchValue,
+          placeholder: "Rechercher un utilisateur",
+          criteria: ["prénom", "nom", "email"],
+          actions: (
+            <>
+              <button
+                type="button"
+                onClick={() => onRefreshData()}
+                disabled={isLoading}
+                className="btn btn-sm btn-ghost disabled:bg-transparent"
+                aria-label="Rafraîchir la liste des utilisateurs"
+              >
+                {isLoading ? (
+                  <LoaderCircle className="size-5 animate-spin" />
+                ) : (
+                  <RefreshCw />
+                )}
+              </button>
+              <PermissionGuard object="user" action="delete">
+                <TableActionsButtons<User>
+                  isLoading={isLoading || isDeleting}
+                  isDisabled={selectedIds.length === 0}
+                  onRefreshData={onRefreshData}
+                  showRefresh={false}
+                  actions={[
+                    {
+                      title: "Supprimer les utilisateurs sélectionnés",
+                      description: `${formatNumber(selectedIds.length)} utilisateur(s) vont être supprimé(s). Cette action est irréversible.`,
+                      rightButtonTitle: "Supprimer",
+                      alertMessageBottom:
+                        "Les données liées aux comptes sélectionnés seront également supprimées ou transférées selon leur rôle.",
+                      onConfirm: () => onDeleteSelected(selectedIds),
+                    },
+                  ]}
+                  retreiveItemsProperty="lastname"
+                  onRetreiveItemsValuesByPropertyFromIdList={selectedUserNames}
+                />
+              </PermissionGuard>
+            </>
+          ),
+        }}
+        columns={columns}
+        columnBreakpoints={USER_COLUMN_BREAKPOINTS}
+        data={data}
+        isLoading={isInitialLoading}
+        rowSelection={rowSelection}
+        setRowSelection={setRowSelection}
+        sorting={sorting}
+        setSorting={handleSortingChange}
+        onRowClick={handleRowClick}
+        isRowClickable={isStudent}
+        canSelectRow={(listedUser) =>
+          canManageUser(listedUser, currentUserRank)
+        }
+        emptyIcon={Users}
+        emptyMessage={
+          searchValue
+            ? "Aucun utilisateur ne correspond à votre recherche"
+            : "Aucun utilisateur disponible"
+        }
+        emptyDescription="Créez un compte pour inviter un apprenant ou un formateur sur la plateforme."
+        emptyAction={
+          <PermissionGuard object="user" action="write">
+            <Link className="btn btn-primary" to={createUserPath}>
+              <PlusCircle className="size-5" />
+              Créer un utilisateur
+            </Link>
+          </PermissionGuard>
+        }
+        pagination={{
+          ...pagination,
+          leftText: `Utilisateurs : ${formatNumber(totalItems)}`,
+        }}
+      />
 
       <TableActionsModal
         isOpen={!!idToDelete}

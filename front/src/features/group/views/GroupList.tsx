@@ -18,18 +18,13 @@ import {
 
 import PageHeader from "../../../components/headers/PageHeader";
 import PermissionGuard from "../../../components/guards/PermissionGuard";
-import BoxWrapper from "../../../../src/components/wrappers/BoxWrapper";
-import MultiCriteriaSearch from "../../../components/UI/multi-criteria-search";
+import ListTableSection from "../../../components/table/ListTableSection";
 import useTablePaginatedData from "../../../components/table/hooks/useTablePaginatedData";
-import { DataTable } from "../../../components/table/DataTable";
-import TablePagination from "../../../components/table/TablePagination";
 import TableActionsButtons from "../../../components/table/TableActionsButtons";
 import TableActionsModal from "../../../components/table/TableActionsModal";
 import ParcoursFilterBadges from "../../../components/UI/parcours-filter-badges";
 import { dashboardAdminApi } from "../../dashboard-admin/api/dashboard-admin.api";
-import { cn } from "../../../utils/cn";
 import { formatNumber } from "../../../utils/helpers/format-number";
-import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 
 const GroupList = () => {
   const { state } = useLocation();
@@ -152,83 +147,59 @@ const GroupList = () => {
         </div>
       )}
 
-      {isLoading && filteredData.length === 0 && !searchValue ? (
-        <LoadingSkeleton variant="block" label="Chargement des groupes" />
-      ) : (
-        <BoxWrapper
-          className={cn((filteredData.length > 0 || isLoading || searchValue) && "px-10", "items-center")}
-          unstyled={!isLoading && filteredData.length === 0 && !searchValue}
-        >
-          {isLoading || filteredData.length > 0 || searchValue ? (
-            <div className="w-full">
-              <MultiCriteriaSearch
-                value={searchValue ?? ""}
-                onChange={onSubmitSearchValue}
-                placeholder="Rechercher un groupe"
-                criteria={["nom"]}
-                actions={
-                  <TableActionsButtons
-                  isLoading={isLoading || isDeleting}
-                  isDisabled={idsList.length === 0}
-                  onRefreshData={onRefreshData}
-                  actions={[
-                    {
-                      title: "Supprimer les groupes sélectionnés",
-                      description: `${formatNumber(idsList.length)} groupe(s) vont être supprimé(s)`,
-                      rightButtonTitle: "Supprimer",
-                      onConfirm: () => onDeleteSelected(idsList),
-                    },
-                  ]}
-                  retreiveItemsProperty="name"
-                  onRetreiveItemsValuesByPropertyFromIdList={
-                    onRetreiveItemsValues
-                  }
-                  />
-                }
-              />
-            </div>
-          ) : null}
-
-          <div className="w-full">
-            <DataTable
-            loadingVariant="block"
-              columns={columns}
-              columnBreakpoints={GROUP_COLUMN_BREAKPOINTS}
-              data={filteredData}
-              isLoading={isLoading}
-              isSearching={Boolean(searchValue)}
-              rowSelection={rowSelection}
-              setRowSelection={setRowSelection}
-              sorting={sorting}
-              setSorting={handleSortingChange}
-              emptyIcon={UsersRound}
-              emptyMessage={
-                searchValue
-                  ? "Aucun groupe ne correspond à votre recherche"
-                  : "Aucun groupe disponible"
-              }
-              emptyDescription="Créez votre premier groupe pour y rattacher des apprenants."
-              emptyAction={
-                <PermissionGuard object="group" action="write">
-                  <Link className="btn btn-primary" to="/admin/group/add">
-                    <PlusCircle className="size-5" />
-                    Créer un nouveau groupe
-                  </Link>
-                </PermissionGuard>
-              }
+      <ListTableSection
+        loadingLabel="Chargement des groupes"
+        search={{
+          value: searchValue ?? "",
+          onChange: onSubmitSearchValue,
+          placeholder: "Rechercher un groupe",
+          criteria: ["nom"],
+          actions: (
+            <TableActionsButtons
+              isLoading={isLoading || isDeleting}
+              isDisabled={idsList.length === 0}
+              onRefreshData={onRefreshData}
+              actions={[
+                {
+                  title: "Supprimer les groupes sélectionnés",
+                  description: `${formatNumber(idsList.length)} groupe(s) vont être supprimé(s)`,
+                  rightButtonTitle: "Supprimer",
+                  onConfirm: () => onDeleteSelected(idsList),
+                },
+              ]}
+              retreiveItemsProperty="name"
+              onRetreiveItemsValuesByPropertyFromIdList={onRetreiveItemsValues}
             />
-          </div>
-
-          {filteredData.length > 0 ? (
-            <div className="w-full mt-5">
-              <TablePagination
-                leftText={`Groupes : ${formatNumber(totalItems)}`}
-                {...pagination}
-              />
-            </div>
-          ) : null}
-        </BoxWrapper>
-      )}
+          ),
+        }}
+        columns={columns}
+        columnBreakpoints={GROUP_COLUMN_BREAKPOINTS}
+        data={filteredData}
+        isLoading={isLoading}
+        rowSelection={rowSelection}
+        setRowSelection={setRowSelection}
+        sorting={sorting}
+        setSorting={handleSortingChange}
+        emptyIcon={UsersRound}
+        emptyMessage={
+          searchValue
+            ? "Aucun groupe ne correspond à votre recherche"
+            : "Aucun groupe disponible"
+        }
+        emptyDescription="Créez votre premier groupe pour y rattacher des apprenants."
+        emptyAction={
+          <PermissionGuard object="group" action="write">
+            <Link className="btn btn-primary" to="/admin/group/add">
+              <PlusCircle className="size-5" />
+              Créer un nouveau groupe
+            </Link>
+          </PermissionGuard>
+        }
+        pagination={{
+          ...pagination,
+          leftText: `Groupes : ${formatNumber(totalItems)}`,
+        }}
+      />
 
       <TableActionsModal
         isOpen={!!idToDelete}
