@@ -1,80 +1,44 @@
 import {
   Copy,
-  Eye,
-  FilePlus2,
   Pencil,
   RefreshCcw,
   ShieldCheck,
+  SlidersHorizontal,
   Trash2,
   UsersRound,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useContext } from "react";
 
 import PermissionGuard from "../../../components/guards/PermissionGuard";
 import HierarchicalListCard from "../../../components/UI/hierarchical-list-card/HierarchicalListCard";
-import type { PermissionTypes, RoleCounts } from "../api/role.api";
+import { AbilityContext } from "../../../rbac/AbilityProvider";
+import { formatNumber } from "../../../utils/helpers/format-number";
+import type { RoleCounts } from "../api/role.api";
 import { roleModelIcons } from "../helpers/role-models";
 import { useRoleLabels } from "../hooks/useRoleLabels";
-import { formatNumber } from "../../../utils/helpers/format-number";
-
-type PermissionSummary = {
-  type: PermissionTypes;
-  label: string;
-  count: number;
-  icon: ReactNode;
-};
 
 type RoleCardProps = {
   role: RoleCounts;
+  onOpenCapabilities: (role: RoleCounts) => void;
   onEdit: (role: RoleCounts) => void;
   onReset: (role: RoleCounts) => void;
   onDuplicate: (role: RoleCounts) => void;
   onDelete: (role: RoleCounts) => void;
   onViewUsers: (role: RoleCounts) => void;
-  onOpenPermissions: (
-    role: RoleCounts,
-    type: PermissionTypes,
-    label: string,
-  ) => void;
 };
 
 export default function RoleCard({
   role,
+  onOpenCapabilities,
   onEdit,
   onReset,
   onDuplicate,
   onDelete,
   onViewUsers,
-  onOpenPermissions,
 }: Readonly<RoleCardProps>) {
   const { getRoleLabel } = useRoleLabels();
+  const canReadUsers = useContext(AbilityContext).can("read", "user");
   const RoleIcon = roleModelIcons[role.rank] ?? ShieldCheck;
-  const summaries: PermissionSummary[] = [
-    {
-      type: "read",
-      label: "Lecture",
-      count: role.countRead,
-      icon: <Eye className="text-info" strokeWidth={1.7} />,
-    },
-    {
-      type: "write",
-      label: "Écriture",
-      count: role.countWrite,
-      icon: <FilePlus2 className="text-success" strokeWidth={1.7} />,
-    },
-    {
-      type: "update",
-      label: "Modification",
-      count: role.countUpdate,
-      icon: <Pencil className="text-warning" strokeWidth={1.7} />,
-    },
-    {
-      type: "delete",
-      label: "Suppression",
-      count: role.countDelete,
-      icon: <Trash2 className="text-error" strokeWidth={1.7} />,
-    },
-  ];
 
   return (
     <HierarchicalListCard
@@ -94,18 +58,6 @@ export default function RoleCard({
       description={<span className="capitalize">Modèle {getRoleLabel(role.rank, role.model)}</span>}
       action={
         <div className="flex items-center gap-0.5">
-          <PermissionGuard action="read" object="user">
-            <button
-              type="button"
-              className="btn btn-square btn-sm btn-ghost tooltip tooltip-left"
-              data-tip="Voir les utilisateurs associés"
-              aria-label={`Voir les utilisateurs associés au rôle ${role.label}`}
-              onClick={() => onViewUsers(role)}
-            >
-              <UsersRound className="size-[1.15em]" />
-            </button>
-          </PermissionGuard>
-
           <PermissionGuard action="update" object="role">
             <button
               type="button"
@@ -157,22 +109,34 @@ export default function RoleCard({
           ) : null}
         </div>
       }
-      items={summaries.map((summary) => ({
-        id: summary.type,
-        title: summary.label,
-        titleAccessory: (
-          <span className="badge badge-sm badge-ghost tabular-nums">
-            {formatNumber(summary.count)}
-          </span>
-        ),
-        icon: summary.icon,
-        onClick: () => onOpenPermissions(role, summary.type, summary.label),
-        ariaLabel: `Gérer les permissions de ${summary.label.toLowerCase()} du rôle ${role.label}`,
-      }))}
-      // Les quatre familles de permissions restent visibles.
-      maxItemsShown={4}
+      items={[
+        {
+          id: "capabilities",
+          title: "Droits du rôle",
+          icon: <SlidersHorizontal className="text-primary" strokeWidth={1.7} />,
+          onClick: () => onOpenCapabilities(role),
+          ariaLabel: `Gérer les droits du rôle ${role.label}`,
+        },
+        ...(canReadUsers
+          ? [
+              {
+                id: "users",
+                title: "Utilisateurs associés",
+                icon: <UsersRound className="text-primary" strokeWidth={1.7} />,
+                action: (
+                  <span className="badge badge-sm badge-ghost tabular-nums">
+                    {formatNumber(role.userCount)}
+                  </span>
+                ),
+                onClick: () => onViewUsers(role),
+                ariaLabel: `Voir les utilisateurs associés au rôle ${role.label} : ${formatNumber(role.userCount)}`,
+              },
+            ]
+          : []),
+      ]}
       showMore={false}
       hideLastItemDivider
+      fitContent
     />
   );
 }

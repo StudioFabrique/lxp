@@ -9,6 +9,10 @@ export const adminRoleRoutes: RouteObject[] = [
         index: true,
         lazy: lazyRoute(() => import("./views/RoleList")),
       },
+      {
+        path: ":roleId",
+        lazy: lazyRoute(() => import("./views/RoleCapabilities")),
+      },
     ],
   },
 ];
