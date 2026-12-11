@@ -44,7 +44,7 @@ const ParcoursPreviewInfos = (props: ParcoursPreviewInfosProps) => {
             </span>
           </button>
         </span>
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
           <PreviewSection>
             <dl className="flex flex-col gap-4">
               <PreviewField
