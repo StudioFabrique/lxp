@@ -543,7 +543,7 @@ const CourseItem = ({
               <button
                 type="button"
                 className={cn(
-                  "flex h-10 w-full items-center justify-between gap-2 rounded-xl px-4 text-sm font-medium transition-colors",
+                  "flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-4 text-sm font-medium transition-colors disabled:cursor-default",
                   assignmentSelected
                     ? "bg-primary/20 text-base-content ring-1 ring-primary/40"
                     : "bg-primary/10 text-base-content hover:bg-primary/20",
