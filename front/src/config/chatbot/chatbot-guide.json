@@ -193,7 +193,7 @@
           "steps": [
             {
               "selector": "#main-scroll-container a[href=\"/admin/parcours\"]",
-              "message": "« Voir tous les parcours » ouvre la liste complète, avec recherche et pagination."
+              "message": "« Voir toutes les formations » ouvre la liste complète des formations et de leurs parcours, avec recherche et pagination."
             }
           ]
         },

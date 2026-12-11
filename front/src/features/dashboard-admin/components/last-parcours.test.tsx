@@ -112,4 +112,15 @@ describe("LastParcours", () => {
     expect(markup).toContain("Prévisualiser le parcours Parcours test");
     expect(markup).not.toContain("Modifier la formation Formation test");
   });
+
+  it("compte les formations absentes du tableau de bord", () => {
+    const formations = Array.from({ length: 7 }, (_, index) => ({
+      ...formation,
+      id: index + 1,
+    }));
+    const markup = renderDashboardList(1, formations);
+
+    expect(markup).toContain("Voir toutes les formations");
+    expect(markup).toContain("(+2)");
+  });
 });
