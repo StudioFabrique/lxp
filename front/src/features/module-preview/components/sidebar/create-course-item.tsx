@@ -157,7 +157,7 @@ const CreateCourseItem = ({
           "flex w-full flex-col gap-4 rounded-xl",
           showTitleInput && "bg-primary",
         )}
-        initial={{ scale: 0.95, padding: 0 }}
+        initial={false}
         animate={{
           scale: 1,
           padding: showTitleInput ? 8 : 0,

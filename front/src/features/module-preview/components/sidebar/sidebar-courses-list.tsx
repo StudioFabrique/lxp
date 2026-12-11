@@ -36,6 +36,8 @@ type SidebarCoursesListProps = {
   /** Pourcentage fourni par l'API, jamais recalculé ici. */
   moduleProgress: number;
   selectedLesson: Lesson | undefined;
+  /** Leçon dont le cours est ouvert dès le premier affichage. */
+  restoredLessonId?: number;
   selectedAssignmentCourseId?: number;
   onSelectAssignment?: (courseId: number) => void;
   onAddAssignment?: (courseId: number) => void;
@@ -87,6 +89,7 @@ const SidebarCoursesList = ({
   onSelectCalendarCourse,
   moduleProgress,
   selectedLesson,
+  restoredLessonId,
   selectedAssignmentCourseId,
   onSelectAssignment,
   onAddAssignment,
@@ -123,10 +126,15 @@ const SidebarCoursesList = ({
       course.lessons.some((lesson) => lesson.id === editLessonId),
     );
 
+    const courseContainingRestoredLesson = courses.find((course) =>
+      course.lessons.some((lesson) => lesson.id === restoredLessonId),
+    );
+
     return (
       courseContainingSelectedLesson?.id ??
       courseContainingEditedLesson?.id ??
-      openedCourseId
+      openedCourseId ??
+      courseContainingRestoredLesson?.id
     );
   });
   const [reorderingLessonCourseId, setReorderingLessonCourseId] = useState<number | undefined>();

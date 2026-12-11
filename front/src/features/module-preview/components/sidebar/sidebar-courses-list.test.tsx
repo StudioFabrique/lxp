@@ -255,3 +255,34 @@ describe("sidebar sans cours", () => {
     expect(container.textContent).not.toContain("Aucun cours disponible");
   });
 });
+
+it("ouvre le cours de la leçon restaurée dès le premier affichage", () => {
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  roots.push(root);
+
+  act(() => {
+    root.render(
+      <SidebarCoursesList
+        courses={[course]}
+        moduleProgress={0}
+        selectedLesson={undefined}
+        restoredLessonId={lesson.id}
+        onSelectLesson={vi.fn()}
+        onDeleteCourse={vi.fn()}
+        onEnableCourse={vi.fn()}
+        onPublishCourse={vi.fn()}
+        onUpdateCourse={vi.fn()}
+        onDeleteLesson={vi.fn()}
+        onCreateLesson={vi.fn()}
+        onUpdateLesson={vi.fn()}
+      >
+        {[null, null]}
+      </SidebarCoursesList>,
+    );
+  });
+
+  expect(
+    container.querySelector('[data-testid="course-1"]')?.getAttribute("data-open"),
+  ).toBe("true");
+});

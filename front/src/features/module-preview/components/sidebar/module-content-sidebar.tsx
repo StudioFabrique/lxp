@@ -69,6 +69,7 @@ const ModuleContentSidebar = ({
           courses={module.courses}
           moduleProgress={module.stats?.progress ?? 0}
           selectedLesson={selectedLesson}
+          restoredLessonId={store.restoredLessonId}
           selectedAssignmentCourseId={selectedAssignmentCourseId}
           onSelectAssignment={(courseId) => onSelectAssignment(courseId)}
           onAddAssignment={onEditAssignment}

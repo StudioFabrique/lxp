@@ -470,7 +470,8 @@ const CourseItem = ({
             "bg-primary/20 rounded-b-xl overflow-hidden",
             !isStaff && "-mt-2 pt-2",
           )}
-          initial={{ height: 0 }}
+          // Un cours déjà ouvert à l'affichage ne rejoue pas son dépliage.
+          initial={false}
           style={{
             visibility: isCourseOpen ? "visible" : "hidden",
           }}

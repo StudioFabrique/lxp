@@ -1065,6 +1065,8 @@ const useModuleContent = () => {
 
   return {
     state,
+    /** Leçon à rouvrir, connue avant que la sélection ne soit restaurée. */
+    restoredLessonId: stateFromUrl?.lessonId,
     badgeCompletion:
       badgeCompletion?.moduleId === Number(moduleId) ? badgeCompletion : null,
     closeBadgeCompletion: () => setBadgeCompletion(null),

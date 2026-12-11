@@ -1,5 +1,5 @@
 import type React from "react";
-import { useRef, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { motion } from "motion/react";
 import { cn } from "../../../utils/cn";
 import { useSidebarBottomLimit } from "../hooks/use-sidebar-bottom-limit";
@@ -35,6 +35,9 @@ const ModuleContentLayout = ({
 }: ModuleContentLayoutProps) => {
   const gridRef = useRef<HTMLDivElement>(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
+  // La colonne ne s'anime qu'après avoir été fermée : à l'arrivée sur la page, elle est déjà en place.
+  const [animateSidebarEntry, setAnimateSidebarEntry] = useState(isSidebarCollapsed);
+  if (isSidebarCollapsed && !animateSidebarEntry) setAnimateSidebarEntry(true);
   // La colonne de gauche descend au moins jusqu'au bas de la carte de contenu de droite.
   useSidebarBottomLimit(gridRef, sidebarRef, !isSidebarCollapsed);
   return (
@@ -58,7 +61,7 @@ const ModuleContentLayout = ({
           <motion.div
             ref={sidebarRef}
             className={cn("min-w-0 flex-col", showSidebarOnMobile ? "flex" : "hidden md:flex")}
-            initial={{ width: 0, opacity: 0 }}
+            initial={animateSidebarEntry ? { width: 0, opacity: 0 } : false}
             animate={{ width: "auto", opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.3 }}
