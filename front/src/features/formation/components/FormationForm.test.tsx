@@ -23,16 +23,13 @@ const renderForm = (deleteDisabled = false) =>
       isPending={false}
       deleteDisabled={deleteDisabled}
       onSubmit={vi.fn()}
-      onCancel={vi.fn()}
       onDelete={vi.fn()}
     />,
   );
 
 describe("FormationForm", () => {
-  it("n'affiche qu'une seule action d'annulation", () => {
-    const markup = renderForm();
-
-    expect(markup.match(/Annuler/g)).toHaveLength(1);
+  it("n'affiche pas de bouton d'annulation, la modale se ferme par sa croix", () => {
+    expect(renderForm()).not.toContain("Annuler");
   });
 
   it("place l'action de suppression dans le formulaire d'édition", () => {

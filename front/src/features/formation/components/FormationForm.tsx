@@ -1,4 +1,6 @@
 import { useId } from "react";
+import type { FieldErrors } from "react-hook-form";
+import type { FormationFormValues } from "../formation.schema";
 import { LoaderCircle, Trash2 } from "lucide-react";
 import AddTag from "../../../components/UI/add-tag";
 import TagsList from "../../../components/tags/TagsList";
@@ -8,6 +10,7 @@ import DisabledReason from "../../../components/UI/disabled-reason";
 import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../components/form/save-block-reasons";
 
 type Props = {
+  errors?: FieldErrors<FormationFormValues>;
   title: string;
   onTitle: (v: string) => void;
   description: string;
@@ -27,7 +30,6 @@ type Props = {
   isDeleting?: boolean;
   deleteDisabled?: boolean;
   onSubmit: () => void;
-  onCancel: () => void;
   onDelete?: () => void;
   alternativeCreation?: React.ReactNode;
 };
@@ -35,6 +37,7 @@ type Props = {
 const LEVELS = Array.from({ length: 8 }, (_, i) => `${i + 1}`);
 
 const FormationForm = ({
+  errors = {},
   title, onTitle,
   description, onDescription,
   code, onCode,
@@ -43,9 +46,31 @@ const FormationForm = ({
   currentTags,
   onTagSubmit, onRemoveTag,
   isEditing, hasChanges = true, isPending, isDeleting = false, deleteDisabled = false,
-  onSubmit, onCancel, onDelete, alternativeCreation,
+  onSubmit, onDelete, alternativeCreation,
 }: Props) => {
   const formId = useId();
+  const submitButton = (
+    <DisabledReason reason={hasChanges ? undefined : isEditing ? NO_CHANGES_REASON : EMPTY_FORM_REASON}>
+      <button
+        type="submit"
+        className="btn btn-primary"
+        disabled={isPending || isDeleting || !hasChanges}
+        form={formId}
+      >
+        {isPending ? (
+          <span className="flex items-center gap-x-2">
+            <LoaderCircle className="size-5 animate-spin" />
+            <p>Sauvegarde en cours...</p>
+          </span>
+        ) : (
+          <span>
+            {isEditing ? "Sauvegarder" : "Confirmer la création de ma nouvelle formation"}
+          </span>
+        )}
+      </button>
+    </DisabledReason>
+  );
+
   return (
   <div className="flex flex-col gap-y-4">
     <div
@@ -55,6 +80,7 @@ const FormationForm = ({
         <span className="flex flex-col gap-y-2">
           <label>Formation *<ModifiedIndicator name="title" /></label>
           <input
+            aria-invalid={Boolean(errors.title)}
             className="input input-sm input-bordered focus:outline-none w-full"
             type="text"
             placeholder="Nom de la formation"
@@ -67,6 +93,7 @@ const FormationForm = ({
         <span className="flex flex-col gap-y-2">
           <label>Description<ModifiedIndicator name="description" /></label>
           <textarea
+            aria-invalid={Boolean(errors.description)}
             className="textarea h-26 w-full p-2"
             placeholder="Description de la formation"
             value={description}
@@ -79,6 +106,7 @@ const FormationForm = ({
           <span className="flex flex-col gap-y-2">
             <label>RNCP<ModifiedIndicator name="code" /></label>
             <input
+              aria-invalid={Boolean(errors.code)}
               className="input input-sm input-bordered focus:outline-none w-full"
               type="text"
               placeholder="Exemple : 35357"
@@ -91,6 +119,7 @@ const FormationForm = ({
           <span className="flex flex-col gap-y-2">
             <label>Niveau *<ModifiedIndicator name="level" /></label>
             <select
+              aria-invalid={Boolean(errors.level)}
               className="select select-sm select-bordered focus:outline-none w-full"
               onChange={(e) => onLevel(e.target.value)}
               value={level}
@@ -113,7 +142,7 @@ const FormationForm = ({
         className="flex flex-col gap-y-4"
       >
         <AddTag
-          error={false}
+          error={Boolean(errors.tags)}
           required
           tag={tagInput}
           placeholder="Exemple : artisanal, technologie, industriel"
@@ -127,60 +156,41 @@ const FormationForm = ({
       </div>
     </div>
 
-    {!isEditing ? alternativeCreation : null}
+    {!isEditing ? (
+      <>
+        {/* À la création, la validation précède l'import, qui est une voie distincte. */}
+        <div className="flex justify-end">{submitButton}</div>
+        {alternativeCreation}
+      </>
+    ) : null}
 
-    <div className="w-full flex flex-wrap justify-between gap-4">
-      <div>
-        {isEditing && onDelete ? (
-          <span
-            className={cn(deleteDisabled ? "tooltip tooltip-right" : undefined)}
-            data-tip="Suppression impossible : des parcours sont rattachés"
-          >
-            <button
-              type="button"
-              className="btn btn-outline btn-error"
-              disabled={isPending || isDeleting || deleteDisabled}
-              onClick={onDelete}
+    {isEditing ? (
+      <div className="w-full flex flex-wrap justify-between gap-4">
+        <div>
+          {onDelete ? (
+            <span
+              className={cn(deleteDisabled ? "tooltip tooltip-right" : undefined)}
+              data-tip="Suppression impossible : des parcours sont rattachés"
             >
-              {isDeleting ? (
-                <LoaderCircle className="size-5 animate-spin" />
-              ) : (
-                <Trash2 className="size-4" />
-              )}
-              Supprimer la formation
-            </button>
-          </span>
-        ) : null}
-      </div>
-
-      <div className="flex gap-x-4">
-        <button
-          type="button"
-          className="btn btn-outline btn-primary"
-          onClick={onCancel}
-          disabled={isPending || isDeleting}
-        >
-          Annuler
-        </button>
-        <DisabledReason reason={hasChanges ? undefined : isEditing ? NO_CHANGES_REASON : EMPTY_FORM_REASON}>
-<button
-          type="submit"
-          className="btn btn-primary"
-          disabled={isPending || isDeleting || !hasChanges}
-          form={formId}
-        >
-          {isPending ? (
-            <span className="flex items-center gap-x-2">
-              <LoaderCircle className="size-5 animate-spin" />
-              <p>Sauvegarde en cours...</p>
+              <button
+                type="button"
+                className="btn btn-outline btn-error"
+                disabled={isPending || isDeleting || deleteDisabled}
+                onClick={onDelete}
+              >
+                {isDeleting ? (
+                  <LoaderCircle className="size-5 animate-spin" />
+                ) : (
+                  <Trash2 className="size-4" />
+                )}
+                Supprimer la formation
+              </button>
             </span>
-          ) : (
-            <span>Sauvegarder</span>
-          )}
-        </button>
-</DisabledReason>
+          ) : null}
+        </div>
+        {submitButton}
       </div>
-    </div>
+    ) : null}
   </div>
 );
 };

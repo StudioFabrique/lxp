@@ -231,6 +231,7 @@ export function useFormationForm(options: UseFormationFormOptions = {}) {
 
   return {
     control: form.control,
+    errors: form.formState.errors,
     hasChanges,
     title,
     setTitle,

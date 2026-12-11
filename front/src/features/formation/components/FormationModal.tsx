@@ -1,7 +1,7 @@
 import { formatTitle } from "../../../utils/helpers/text-helpers";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { LoaderCircle, Upload } from "lucide-react";
+import { LoaderCircle, Upload, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import toast from "react-hot-toast";
 import type { AxiosError } from "axios";
@@ -34,6 +34,7 @@ const FormationModal = ({ formationId, onClose }: FormationModalProps) => {
   const navigate = useNavigate();
   const {
     control,
+    errors,
     hasChanges,
     title,
     setTitle,
@@ -192,9 +193,21 @@ const FormationModal = ({ formationId, onClose }: FormationModalProps) => {
     <Modal
       title={isEditing ? "Modifier la formation" : "Créer une formation"}
       modalBoxStyle="max-w-2xl"
+      headerActions={
+        <button
+          type="button"
+          className="btn btn-sm btn-circle btn-ghost"
+          aria-label="Fermer"
+          disabled={isPending || isDeleting || isImporting}
+          onClick={handleClose}
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
+      }
     >
       <ModifiedFieldsProvider control={control} enabled={isEditing}>
         <FormationForm
+          errors={errors}
           title={title}
           onTitle={setTitle}
           description={description}
@@ -214,7 +227,6 @@ const FormationModal = ({ formationId, onClose }: FormationModalProps) => {
           isDeleting={isDeleting}
           deleteDisabled={(formationToEdit?.parcours ?? 0) > 0}
           onSubmit={handleSubmit}
-          onCancel={handleClose}
           onDelete={() => setShowDeleteConfirmation(true)}
           alternativeCreation={
             <div className="flex flex-col gap-3">
@@ -237,7 +249,7 @@ const FormationModal = ({ formationId, onClose }: FormationModalProps) => {
                 ) : (
                   <Upload className="size-4" />
                 )}
-                Créer depuis un parcours (.zip)
+                Créer depuis une archive d’un parcours
               </button>
               <p className="text-center text-xs text-base-content/60">
                 La formation et toutes les données du parcours seront créées
