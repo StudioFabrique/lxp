@@ -1,6 +1,6 @@
 import { useContext, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ExternalLink, ScrollText } from "lucide-react";
 import Header from "../../../components/headers/Header";
 import MultiCriteriaSearch from "../../../components/UI/multi-criteria-search";
@@ -45,6 +45,8 @@ export default function ObservabilityActivity() {
     queryFn: () => observabilityApi.queries.getOverview(range),
     enabled: isRoot,
     retry: false,
+    // Changer de période ne vide pas la page pendant le chargement.
+    placeholderData: keepPreviousData,
   });
 
   if (!isRoot) {
