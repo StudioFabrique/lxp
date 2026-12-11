@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 import Role, { type IRole } from "../../utils/interfaces/db/role.ts";
 import {
@@ -129,7 +130,6 @@ export async function getRoleResources(
 }
 
 export async function createRole(
-  role: string,
   label: string,
   rank: number,
   actorRank: number,
@@ -153,7 +153,8 @@ export async function createRole(
   }
 
   const createdRole = await createOrUpdateRoleWithPermissions(
-    role,
+    // Nom technique interne, jamais affiché ni saisi.
+    randomUUID(),
     label,
     rank,
     undefined,
@@ -176,7 +177,6 @@ export async function createRole(
 
 export async function updateRole(
   id: string,
-  role: string,
   label: string,
   rank: number,
   actorRank: number,
@@ -190,7 +190,9 @@ export async function updateRole(
       "Vous ne pouvez pas modifier un rôle de rang égal ou supérieur au vôtre.",
     );
   }
-  return existingRole?.rank !== rank
+  // Le nom technique ne change pas après la création.
+  const { role } = existingRole;
+  return existingRole.rank !== rank
     ? createOrUpdateRoleWithPermissions(
         role,
         label,

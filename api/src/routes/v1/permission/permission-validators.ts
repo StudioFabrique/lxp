@@ -15,17 +15,20 @@ export const getPermissionsValidator = (queryParam: "role" | "id") => [
 ];
 
 export const postRoleValidator = [
-  body(["role", "label"])
+  body("label")
     .isString()
-    .withMessage("Role invalide")
-    .notEmpty()
-    .withMessage("Role absent")
-    .custom((value) => !value.includes(":"))
-    .withMessage("Le role ne peut pas contenir le caractère ':'")
+    .withMessage("Nom du rôle invalide")
+    .bail()
     .toLowerCase()
     .trim()
+    .notEmpty()
+    .withMessage("Nom du rôle absent")
+    .isLength({ max: 50 })
+    .withMessage("Nom du rôle trop long")
+    .custom((value) => !value.includes(":"))
+    .withMessage("Le nom du rôle ne peut pas contenir le caractère ':'")
     .custom(stringValidateGeneric)
-    .withMessage("Le role ne peut pas contenir de caractères spéciaux"),
+    .withMessage("Le nom du rôle ne peut pas contenir de caractères spéciaux"),
   body("rank")
     .isInt({ min: 1, max: 4 })
     .withMessage("Rang invalide")
@@ -66,15 +69,18 @@ export const putRoleValidator = [
     .withMessage("_id absent")
     .escape(),
 
-  body(["role", "label"])
+  body("label")
     .isString()
-    .withMessage("Role invalide")
-    .notEmpty()
-    .withMessage("Role absent")
-    .custom((value) => !value.includes(":"))
-    .withMessage("Le role ne peut pas contenir le caractère ':'")
+    .withMessage("Nom du rôle invalide")
+    .bail()
     .toLowerCase()
     .trim()
+    .notEmpty()
+    .withMessage("Nom du rôle absent")
+    .isLength({ max: 50 })
+    .withMessage("Nom du rôle trop long")
+    .custom((value) => !value.includes(":"))
+    .withMessage("Le nom du rôle ne peut pas contenir le caractère ':'")
     .escape(),
 
   body("rank")

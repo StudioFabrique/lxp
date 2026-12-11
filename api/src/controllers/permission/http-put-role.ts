@@ -11,10 +11,9 @@ export default async function httpPutRole(
   res: Response,
 ) {
   try {
-    const { role, label, rank } = req.body;
+    const { label, rank } = req.body;
     await updateRole(
       req.params.id,
-      role,
       label,
       rank,
       getActorRank(req.auth!.userRoles),

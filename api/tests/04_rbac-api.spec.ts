@@ -220,4 +220,39 @@ describe("CASL API authorization", () => {
       .send(body)
       .expect(403);
   });
+
+  it("generates the technical name of a new role and keeps it on rename", async () => {
+    const login = await request(app)
+      .post("/v1/auth/login")
+      .send({ email: "admin@studio.eco", password: "Abcdef@123456" })
+      .expect(200);
+    const cookie = login.headers["set-cookie"];
+    const labels = ["tuteur un", "tuteur deux", "tuteur renommé"];
+
+    try {
+      for (const label of labels.slice(0, 2)) {
+        await request(app)
+          .post("/v1/permission/role")
+          .set("Cookie", cookie)
+          .send({ label, rank: 2 })
+          .expect(201);
+      }
+      const [first, second] = await Promise.all(
+        labels.slice(0, 2).map((label) => Role.findOne({ label })),
+      );
+      const uuid = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/;
+      expect(first?.role).toMatch(uuid);
+      expect(second?.role).toMatch(uuid);
+      expect(second?.role).not.toBe(first?.role);
+
+      await request(app)
+        .put(`/v1/permission/role/${first?._id}`)
+        .set("Cookie", cookie)
+        .send({ label: labels[2], rank: 2 })
+        .expect(200);
+      expect((await Role.findById(first?._id))?.role).toBe(first?.role);
+    } finally {
+      await Role.deleteMany({ label: { $in: labels } });
+    }
+  });
 });
