@@ -1,5 +1,8 @@
 import { formatTitle } from "../../../../../utils/helpers/text-helpers";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { editableTitleSchema } from "../../../../../components/UI/editable-title.schema";
 import Header from "../../../../../components/headers/Header";
 import FileUpload from "../../../../../components/UI/file-upload/FileUpload";
 import PreviewActivitiesFromImport from "./preview-activities-from-import";
@@ -58,7 +61,11 @@ const CoursesPreview = ({
     useState<ActivityImport | null>(null);
 
   const [isEditingCourseTitle, setIsEditingCourseTitle] = useState(false);
-  const [tempCourseTitle, setTempCourseTitle] = useState("");
+  const titleForm = useForm({
+    resolver: zodResolver(editableTitleSchema),
+    defaultValues: { title: "" },
+  });
+  const titleError = titleForm.formState.errors.title;
   const selectedCourse =
     importedCourses?.find((course) => course.id === selectedCourseId) ??
     importedCourses?.[0] ??
@@ -77,16 +84,15 @@ const CoursesPreview = ({
   const handlePreviewCourse = (course: CourseImport) => {
     setSelectedCourseId(course.id);
     setSelectedActivity(null);
-    setTempCourseTitle(course.title);
+    titleForm.reset({ title: course.title });
     setIsEditingCourseTitle(false);
   };
 
-  const handleSaveCourseTitle = () => {
-    if (selectedCourse && tempCourseTitle.trim() !== "") {
-      onUpdateCourseTitle(selectedCourse.id, tempCourseTitle);
-      setIsEditingCourseTitle(false);
-    }
-  };
+  const handleSaveCourseTitle = titleForm.handleSubmit(({ title }) => {
+    if (!selectedCourse) return;
+    onUpdateCourseTitle(selectedCourse.id, title);
+    setIsEditingCourseTitle(false);
+  });
 
   return (
     <div className="flex flex-col gap-6 ml-5">
@@ -182,17 +188,20 @@ const CoursesPreview = ({
                       <div className="flex items-center gap-1 w-full">
                         <input
                           type="text"
-                          value={tempCourseTitle}
-                          onChange={(e) => setTempCourseTitle(e.target.value)}
+                          {...titleForm.register("title")}
+                          aria-label="Titre du cours"
+                          aria-invalid={Boolean(titleError)}
                           className="input input-xs input-bordered w-full"
-                          onKeyDown={(e) =>
-                            e.key === "Enter" && handleSaveCourseTitle()
-                          }
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") void handleSaveCourseTitle();
+                          }}
                           autoFocus
                         />
                         <button
                           className="btn btn-xs btn-square btn-primary"
-                          onClick={handleSaveCourseTitle}
+                          type="button"
+                          aria-label="Enregistrer le titre"
+                          onClick={() => void handleSaveCourseTitle()}
                         >
                           <Check className="w-3.5 h-3.5" />
                         </button>
@@ -204,7 +213,7 @@ const CoursesPreview = ({
                         </span>
                         <button
                           onClick={() => {
-                            setTempCourseTitle(selectedCourse.title);
+                            titleForm.reset({ title: selectedCourse.title });
                             setIsEditingCourseTitle(true);
                           }}
                           className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-base-200 rounded"

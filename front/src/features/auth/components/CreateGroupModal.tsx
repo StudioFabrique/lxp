@@ -1,27 +1,37 @@
-import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { groupApi } from "../../group/api/group.api";
-import { createGroupSchema } from "../../group/group.schema";
+import {
+  onboardingGroupSchema,
+  type OnboardingGroupValues,
+} from "../../group/group.schema";
+import { useFormField } from "../../../components/form/useFormField";
 import TeacherGroupFields from "./TeacherGroupFields";
 import OnboardingGroupModal from "./OnboardingGroupModal";
 import DisabledReason from "../../../components/UI/disabled-reason";
 
 export function CreateGroupModal({ onClose }: Readonly<{ onClose: () => void }>) {
-  const [name, setName] = useState("");
-  const [parcoursId, setParcoursId] = useState(0);
-  const [selected, setSelected] = useState<Record<string, boolean>>({});
-  const [validationError, setValidationError] = useState<string>();
+  const form = useForm({
+    resolver: zodResolver(onboardingGroupSchema),
+    defaultValues: { name: "", parcoursId: 0, users: {} },
+  });
+  const [name, setName] = useFormField(form, "name");
+  const [parcoursId, setParcoursId] = useFormField(form, "parcoursId");
+  const [selected, setSelected] = useFormField(form, "users");
+  const { errors } = form.formState;
+  const validationError = errors.name?.message ?? errors.parcoursId?.message;
   const client = useQueryClient();
   const mutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (values: OnboardingGroupValues) => {
       const formData = new FormData();
       formData.append(
         "data",
         JSON.stringify({
-          group: { name: name.trim(), desc: "" },
-          parcoursId,
-          users: Object.entries(selected).map(([_id, isActive]) => ({
+          group: { name: values.name, desc: "" },
+          parcoursId: values.parcoursId,
+          users: Object.entries(values.users).map(([_id, isActive]) => ({
             _id,
             isActive,
           })),
@@ -46,22 +56,13 @@ export function CreateGroupModal({ onClose }: Readonly<{ onClose: () => void }>)
     <OnboardingGroupModal title="Créer un nouveau groupe" onClose={close}>
       <form
         className="flex min-h-0 flex-col gap-5"
+        noValidate
         onSubmit={(event) => {
-          event.preventDefault();
+          // La modale peut être ouverte depuis un autre formulaire.
           event.stopPropagation();
-          if (mutation.isPending) return;
-          const result = createGroupSchema.safeParse({
-            name,
-            desc: "",
-            formationId: 0,
-            parcoursId,
-          });
-          if (!result.success) {
-            setValidationError(result.error.issues[0].message);
-            return;
-          }
-          setValidationError(undefined);
-          mutation.mutate();
+          void form.handleSubmit((values) => {
+            if (!mutation.isPending) mutation.mutate(values);
+          })(event);
         }}
       >
         <fieldset
@@ -69,6 +70,7 @@ export function CreateGroupModal({ onClose }: Readonly<{ onClose: () => void }>)
           className="-mx-2 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto p-2"
         >
           <TeacherGroupFields
+            invalidFields={Object.keys(errors)}
             name={name}
             setName={setName}
             parcoursId={parcoursId}

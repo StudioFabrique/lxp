@@ -10,6 +10,8 @@ import OnboardingStudentIdentity from "./OnboardingStudentIdentity";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 
 type Props = {
+  /** Champs refusés à la dernière validation. */
+  invalidFields?: PropertyKey[];
   name: string;
   setName: (name: string) => void;
   parcoursId: number;
@@ -19,6 +21,7 @@ type Props = {
 };
 
 export default function TeacherGroupFields({
+  invalidFields = [],
   name,
   setName,
   parcoursId,
@@ -119,6 +122,7 @@ export default function TeacherGroupFields({
       <label className="flex flex-col gap-2 text-sm font-semibold">
         Nom du groupe *
         <input
+          aria-invalid={invalidFields.includes("name")}
           className="input input-bordered w-full"
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -130,6 +134,7 @@ export default function TeacherGroupFields({
       <label className="flex flex-col gap-2 text-sm font-semibold">
         Parcours associé
         <select
+          aria-invalid={invalidFields.includes("parcoursId")}
           className="select select-bordered w-full"
           value={parcoursId}
           onChange={(event) => setParcoursId(Number(event.target.value))}

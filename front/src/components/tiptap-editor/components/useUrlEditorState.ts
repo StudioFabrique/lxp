@@ -1,6 +1,8 @@
-import { useCallback, useMemo, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { sizedUrlSchema, type SizedUrlValues } from "../editor-link.schema";
 
-export type UrlEditorSize = "small" | "medium" | "large";
+export type UrlEditorSize = SizedUrlValues["size"];
 
 export type UseUrlEditorStateProps = {
   initialUrl?: string;
@@ -13,32 +15,20 @@ export const useUrlEditorState = ({
   initialSize = "medium",
   onSetLink,
 }: UseUrlEditorStateProps) => {
-  const [url, setUrl] = useState(initialUrl || "");
-  const [size, setSize] = useState<UrlEditorSize>(initialSize);
-
-  const onChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    setUrl(event.target.value);
-  }, []);
-
-  const isValidUrl = useMemo(() => /^(\S+):(\/\/)?\S+$/.test(url), [url]);
-
-  const handleSubmit = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault();
-      if (isValidUrl) {
-        onSetLink(url, size);
-      }
-    },
-    [url, isValidUrl, onSetLink, size],
-  );
+  const form = useForm({
+    resolver: zodResolver(sizedUrlSchema),
+    defaultValues: { url: initialUrl ?? "", size: initialSize },
+  });
+  const url = useWatch({ control: form.control, name: "url" });
+  const size = useWatch({ control: form.control, name: "size" });
 
   return {
-    url,
-    setUrl,
+    register: form.register,
     size,
-    setSize,
-    onChange,
-    handleSubmit,
-    isValidUrl,
+    setSize: (next: UrlEditorSize) => form.setValue("size", next),
+    handleSubmit: form.handleSubmit((values) =>
+      onSetLink(values.url, values.size),
+    ),
+    isValidUrl: sizedUrlSchema.shape.url.safeParse(url).success,
   };
 };

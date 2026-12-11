@@ -1,4 +1,6 @@
-import { useState, useCallback, useMemo } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { editorLinkSchema } from "../../editor-link.schema";
 import { Surface } from "../ui/Surface";
 import { Icon } from "../ui/Icon";
 import { Button } from "../ui/Button";
@@ -17,35 +19,27 @@ const useLinkEditorState = ({
   initialOpenInNewTab,
   onSetLink,
 }: LinkEditorPanelProps) => {
-  const [url, setUrl] = useState(initialUrl || "");
-  const [openInNewTab, setOpenInNewTab] = useState(
-    initialOpenInNewTab || false,
-  );
-
-  const onChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    setUrl(event.target.value);
-  }, []);
-
-  const isValidUrl = useMemo(() => /^(\S+):(\/\/)?\S+$/.test(url), [url]);
-
-  const handleSubmit = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault();
-      if (isValidUrl) {
-        onSetLink(url, openInNewTab);
-      }
+  const form = useForm({
+    resolver: zodResolver(editorLinkSchema),
+    defaultValues: {
+      url: initialUrl ?? "",
+      openInNewTab: initialOpenInNewTab ?? false,
     },
-    [url, isValidUrl, openInNewTab, onSetLink],
-  );
+  });
+  const url = useWatch({ control: form.control, name: "url" });
+  const openInNewTab = useWatch({
+    control: form.control,
+    name: "openInNewTab",
+  });
 
   return {
-    url,
-    setUrl,
+    register: form.register,
     openInNewTab,
-    setOpenInNewTab,
-    onChange,
-    handleSubmit,
-    isValidUrl,
+    setOpenInNewTab: (next: boolean) => form.setValue("openInNewTab", next),
+    handleSubmit: form.handleSubmit((values) =>
+      onSetLink(values.url, values.openInNewTab),
+    ),
+    isValidUrl: editorLinkSchema.shape.url.safeParse(url).success,
   };
 };
 
@@ -71,8 +65,8 @@ export const LinkEditorPanel = ({
             type="url"
             className="flex-1 bg-transparent outline-none w-44"
             placeholder="URL du lien"
-            value={state.url}
-            onChange={state.onChange}
+            aria-label="URL du lien"
+            {...state.register("url")}
           />
         </label>
         <Button

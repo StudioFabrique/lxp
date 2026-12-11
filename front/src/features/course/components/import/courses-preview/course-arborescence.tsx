@@ -8,6 +8,9 @@ import {
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { editableTitleSchema } from "../../../../../components/UI/editable-title.schema";
 import activityIconType from "../../../../../utils/helpers/activity-icon-type";
 import Lesson from "../../../../../utils/interfaces/lesson";
 import ToolTipWarning from "../../../../../components/UI/tooltip-warning/tooltip-warning";
@@ -48,7 +51,10 @@ const CourseArborescence = ({
   onRemoveActivity,
 }: Props) => {
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [tempTitle, setTempTitle] = useState("");
+  const titleForm = useForm({
+    resolver: zodResolver(editableTitleSchema),
+    defaultValues: { title: "" },
+  });
 
   if (!activeCourse)
     return (
@@ -67,22 +73,26 @@ const CourseArborescence = ({
 
   const startEditing = (id: string, currentTitle: string) => {
     setEditingId(id);
-    setTempTitle(currentTitle);
+    titleForm.reset({ title: currentTitle });
   };
 
-  const saveLessonTitle = (lessonId: number) => {
-    if (activeCourse && tempTitle.trim() !== "") {
-      onUpdateLessonTitle(activeCourse.id, lessonId, tempTitle);
-    }
-    setEditingId(null);
-  };
+  /** Un titre vide abandonne la modification et garde l'ancien titre. */
+  const saveTitle = (onValid: (title: string) => void) =>
+    void titleForm.handleSubmit(
+      ({ title }) => {
+        onValid(title);
+        setEditingId(null);
+      },
+      () => setEditingId(null),
+    )();
 
-  const saveActivityTitle = (lessonId: number, activityId: number) => {
-    if (activeCourse && tempTitle.trim() !== "") {
-      onUpdateActivityTitle(activeCourse.id, lessonId, activityId, tempTitle);
-    }
-    setEditingId(null);
-  };
+  const saveLessonTitle = (lessonId: number) =>
+    saveTitle((title) => onUpdateLessonTitle(activeCourse.id, lessonId, title));
+
+  const saveActivityTitle = (lessonId: number, activityId: number) =>
+    saveTitle((title) =>
+      onUpdateActivityTitle(activeCourse.id, lessonId, activityId, title),
+    );
 
   return (
     <div className="flex flex-col gap-3 text-sm p-1">
@@ -121,8 +131,8 @@ const CourseArborescence = ({
                     >
                       <input
                         type="text"
-                        value={tempTitle}
-                        onChange={(e) => setTempTitle(e.target.value)}
+                        {...titleForm.register("title")}
+                        aria-label="Titre de la leçon"
                         className="input input-xs input-bordered w-full"
                         onKeyDown={(e) => {
                           if (e.key === "Enter" && lesson.id)
@@ -203,8 +213,8 @@ const CourseArborescence = ({
                             </span>
                             <input
                               type="text"
-                              value={tempTitle}
-                              onChange={(e) => setTempTitle(e.target.value)}
+                              {...titleForm.register("title")}
+                              aria-label="Titre de l'activité"
                               className="input input-xs input-bordered w-full"
                               onKeyDown={(e) => {
                                 if (e.key === "Enter" && lesson.id)

@@ -39,8 +39,8 @@ export const UrlSizePanel = ({
             type="url"
             className="flex-1 bg-transparent outline-none min-w-[12rem] text-sm"
             placeholder={urlPlaceholder}
-            value={state.url}
-            onChange={state.onChange}
+            aria-label={urlPlaceholder}
+            {...state.register("url")}
           />
         </label>
 

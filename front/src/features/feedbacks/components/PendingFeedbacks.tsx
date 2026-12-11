@@ -1,5 +1,8 @@
  
 import { useContext, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { feedbackReviewSchema } from "../feedback.schema";
 import StudentFeedback from "../../../utils/interfaces/student-feedback";
 import { AuthContext } from "../../../store/AuthProvider";
 import { usePendingFeedbacks } from "../hooks/usePendingFeedbacks";
@@ -23,7 +26,11 @@ export default function PendingFeedbacks() {
   const feedbacks = data?.response ?? [];
 
   const [feedbackToReview, setFeedbackToReview] = useState<StudentFeedback | null>(null);
-  const [reviewMessage, setReviewMessage] = useState("");
+  const form = useForm({
+    resolver: zodResolver(feedbackReviewSchema),
+    defaultValues: { message: "" },
+  });
+  const messageError = form.formState.errors.message?.message;
   const [page, setPage] = useState(1);
   const maxPage = Math.max(1, Math.ceil(feedbacks.length / FEEDBACKS_PER_PAGE));
   // Un feedback traité disparaît de la liste : la dernière page peut se vider.
@@ -36,21 +43,20 @@ export default function PendingFeedbacks() {
   const reviewFeedback = (_studentId: string, feedbackId: string) => {
     const feedback = feedbacks.find((item) => item._id === feedbackId);
     if (feedback) {
-      setReviewMessage("");
+      form.reset();
       setFeedbackToReview(feedback);
     }
   };
 
-  const confirmReview = () => {
+  const confirmReview = form.handleSubmit(({ message }) => {
     if (!socket || !feedbackToReview) return;
     socket.emit("feedback-reviewed", {
       studentId: feedbackToReview.studentId,
       feedbackId: feedbackToReview._id,
-      message: reviewMessage.trim(),
+      message,
     });
     setFeedbackToReview(null);
-    setReviewMessage("");
-  };
+  });
 
   return (
     <section className="flex w-full flex-col gap-4" aria-label="Feedbacks à traiter">
@@ -104,18 +110,21 @@ export default function PendingFeedbacks() {
           rightClassName="btn-primary"
           rightDisabled={!socket?.connected}
           onLeftClick={() => setFeedbackToReview(null)}
-          onRightClick={confirmReview}
+          onRightClick={() => confirmReview()}
         >
           <label className="flex flex-col gap-2 py-4">
             <span className="text-sm font-semibold">Note interne de review (facultative)</span>
             <textarea
               className="textarea textarea-bordered w-full min-h-28"
               maxLength={1000}
-              value={reviewMessage}
-              onChange={(event) => setReviewMessage(event.target.value)}
+              {...form.register("message")}
+              aria-invalid={Boolean(messageError)}
               placeholder="Votre note de review"
               autoFocus
             />
+            {messageError ? (
+              <span role="alert" className="text-sm text-error">{messageError}</span>
+            ) : null}
           </label>
         </Modal>
       )}

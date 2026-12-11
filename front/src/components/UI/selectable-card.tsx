@@ -1,5 +1,8 @@
 import { formatTitle } from "../../utils/helpers/text-helpers";
-import { ReactNode, MouseEvent, useState, useEffect } from "react";
+import { ReactNode, MouseEvent, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { editableTitleSchema } from "./editable-title.schema";
 import { Eye, Trash2, PenLine, Check } from "lucide-react";
 import ToolTipWarning from "./tooltip-warning/tooltip-warning";
 import { cn } from "../../utils/cn";
@@ -45,11 +48,10 @@ const SelectableCard = ({
   error,
 }: SelectableCardProps) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [tempTitle, setTempTitle] = useState(title);
-
-  useEffect(() => {
-    setTempTitle(title);
-  }, [title]);
+  const titleForm = useForm({
+    resolver: zodResolver(editableTitleSchema),
+    defaultValues: { title },
+  });
 
   const handleDeleteClick = (e: MouseEvent) => {
     e.stopPropagation();
@@ -59,17 +61,20 @@ const SelectableCard = ({
   const handleEditClick = (e: MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
+    titleForm.reset({ title });
     setIsEditing(true);
   };
 
   const handleSaveTitle = (e?: MouseEvent | React.KeyboardEvent) => {
     e?.stopPropagation();
-    if (tempTitle.trim() !== "" && onEditTitle) {
-      onEditTitle(tempTitle);
-    } else {
-      setTempTitle(title);
-    }
-    setIsEditing(false);
+    // Un titre vide abandonne la modification.
+    void titleForm.handleSubmit(
+      (values) => {
+        onEditTitle?.(values.title);
+        setIsEditing(false);
+      },
+      () => setIsEditing(false),
+    )();
   };
 
   const handleInputClick = (e: MouseEvent) => {
@@ -91,8 +96,8 @@ const SelectableCard = ({
                 <div className="flex items-center gap-2 w-full max-w-[200px]">
                   <input
                     type="text"
-                    value={tempTitle}
-                    onChange={(e) => setTempTitle(e.target.value)}
+                    {...titleForm.register("title")}
+                    aria-label="Titre"
                     onClick={handleInputClick}
                     className="input input-xs focus:border-0 focus:h-auto focus:rounded bg-base-100"
                     onKeyDown={(e) => {
