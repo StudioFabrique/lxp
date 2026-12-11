@@ -52,7 +52,7 @@ const RoleList = () => {
         .filter(
           (role) =>
             !normalizedSearch ||
-            [role.role, role.label, role.model].some((value) =>
+            [role.label, role.model].some((value) =>
               normalizeSearchText(value).includes(normalizedSearch),
             ),
         )
@@ -151,7 +151,7 @@ const RoleList = () => {
               setPage(1);
             }}
             placeholder="Rechercher un rôle..."
-            criteria={["nom", "libellé", "modèle"]}
+            criteria={["nom", "modèle"]}
           />
         </div>
       ) : null}

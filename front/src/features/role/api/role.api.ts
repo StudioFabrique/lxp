@@ -26,7 +26,6 @@ export type RoleCounts = {
 };
 
 export type RoleFormPayload = {
-  role: string;
   label: string;
   rank: number;
   duplicateFromId?: string;
@@ -60,7 +59,7 @@ const mutations = {
   },
   updateRole: async (
     id: string,
-    body: { role: string; label: string; rank: number },
+    body: { label: string; rank: number },
   ): Promise<{ message: string }> => {
     const res = await apiClient.put(`/permission/role/${id}`, body);
     return res.data;
