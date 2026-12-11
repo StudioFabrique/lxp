@@ -1,7 +1,8 @@
 import { Send } from "lucide-react";
 import { useContext } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import Header from "../../../components/headers/Header";
+import HeaderActions from "../../../components/headers/HeaderActions";
 import ParcoursFilterBadges from "../../../components/UI/parcours-filter-badges";
 import PageWrapper from "../../../components/wrappers/PageWrapper";
 import { AuthContext } from "../../../store/AuthProvider";
@@ -37,10 +38,11 @@ export default function NotificationsHome() {
             : "Envoyez des messages et consultez leur historique"
         }
       >
-        <Link className="btn btn-primary" to={newMessagePath}>
-          <Send className="size-5" aria-hidden="true" />
-          Envoyer une notification
-        </Link>
+        <HeaderActions
+          actions={[
+            { label: "Envoyer une notification", icon: Send, to: newMessagePath },
+          ]}
+        />
       </Header>
       {isAdmin && (
         <ParcoursFilterBadges
