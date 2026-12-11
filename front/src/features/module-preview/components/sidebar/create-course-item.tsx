@@ -15,6 +15,7 @@ import type {
 } from "./course-form.types";
 import CreateCourseDetailsModal from "./create-course-details-modal";
 import CourseContentModal from "./course-content-modal";
+import AssignmentPromptModal from "./assignment-prompt-modal";
 import type Tag from "../../../../utils/interfaces/tag";
 import { cn } from "../../../../utils/cn";
 import DisabledReason from "../../../../components/UI/disabled-reason";
@@ -29,6 +30,8 @@ type CreateCourseItemProps = {
     values: CourseContentValues,
   ) => Promise<boolean>;
   onCreated?: (courseId: number) => void;
+  /** Ouvre l'éditeur de devoir du cours qui vient d'être créé. */
+  onRequireAssignment: (courseId: number) => void;
   openDetailsOnMount?: boolean;
   /** Premier cours du module : la fenêtre s'ouvre sans saisie préalable du titre. */
   isFirstCourse?: boolean;
@@ -41,6 +44,7 @@ const CreateCourseItem = ({
   onCreate,
   onAddContent,
   onCreated,
+  onRequireAssignment,
   openDetailsOnMount = false,
   isFirstCourse = false,
 }: CreateCourseItemProps) => {
@@ -53,6 +57,9 @@ const CreateCourseItem = ({
     title: string;
   } | null>(null);
   const [isAddingContent, setIsAddingContent] = useState(false);
+  const [assignmentPromptCourseId, setAssignmentPromptCourseId] = useState<
+    number | null
+  >(null);
   const queryClient = useQueryClient();
   const form = useForm({
     resolver: zodResolver(courseTitleSchema),
@@ -94,6 +101,8 @@ const CreateCourseItem = ({
       // Sans contenu existant à importer, la seconde modale n'aurait rien à proposer.
       if (await hasContentToImport()) {
         setContentCourse({ id: courseId, title: values.title.trim() });
+      } else {
+        setAssignmentPromptCourseId(courseId);
       }
     }
     return courseId !== false;
@@ -127,10 +136,22 @@ const CreateCourseItem = ({
         <CourseContentModal
           parcoursTags={parcoursTags}
           isSubmitting={isAddingContent}
-          onClose={() => setContentCourse(null)}
+          onClose={() => {
+            setContentCourse(null);
+            setAssignmentPromptCourseId(contentCourse.id);
+          }}
           onSubmit={handleAddContent}
         />
       )}
+      <AssignmentPromptModal
+        isOpen={assignmentPromptCourseId !== null}
+        onDecline={() => setAssignmentPromptCourseId(null)}
+        onAccept={() => {
+          if (assignmentPromptCourseId === null) return;
+          onRequireAssignment(assignmentPromptCourseId);
+          setAssignmentPromptCourseId(null);
+        }}
+      />
       <motion.div
         className={cn(
           "flex w-full flex-col gap-4 rounded-xl",
