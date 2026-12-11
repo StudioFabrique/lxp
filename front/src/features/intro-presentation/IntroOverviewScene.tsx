@@ -123,7 +123,7 @@ const IntroOverviewScene = ({
     maxStepRef.current = maxStep;
     ScrollTrigger.refresh();
   }, [maxStep]);
-  const { logoUrl, backgroundColor } = useInstanceBranding();
+  const { logoUrl, backgroundColor, websiteUrl } = useInstanceBranding();
   // Le fond coloré n'entoure plus que le logo : les plaques reposent sur la page et gardent les couleurs du thème.
   const plateColors = INTRO_THEME_PLATE_COLORS;
   // Aperçu d'un type d'activité ouvert depuis les cartes du dernier niveau.
@@ -818,6 +818,7 @@ const IntroOverviewScene = ({
                   activeIndex={levelIndex}
                   visibleLevelCount={maxStep}
                   organisationName={cards[0].title}
+                  websiteUrl={websiteUrl}
                   logoUrl={logoUrl}
                   backgroundColor={backgroundColor}
                   plateColors={plateColors}
