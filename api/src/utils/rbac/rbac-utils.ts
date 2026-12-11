@@ -51,10 +51,21 @@ export async function getRolesForUser(userId: string) {
   return roles;
 }
 
+/** Nombre d'utilisateurs par rôle, en une seule requête. */
+async function countUsersByRole(roleIds: IRole["_id"][]) {
+  const counts = await User.aggregate<{ _id: unknown; count: number }>([
+    { $match: { roles: { $in: roleIds } } },
+    { $unwind: "$roles" },
+    { $group: { _id: "$roles", count: { $sum: 1 } } },
+  ]);
+  return new Map(counts.map(({ _id, count }) => [String(_id), count]));
+}
+
 export async function getAllRoles(minimumRank = 0) {
   const roles = await Role.find({
     rank: { $gt: minimumRank },
   }).populate<{ permissions: IPermission[] }>("permissions");
+  const userCounts = await countUsersByRole(roles.map(({ _id }) => _id));
 
   return roles.map((role) => {
     const permissions = role.permissions.map((perm) => perm.name);
@@ -65,6 +76,7 @@ export async function getAllRoles(minimumRank = 0) {
       rank: role.rank,
       model: getRoleModelLabel(role.rank),
       protection: role.protection,
+      userCount: userCounts.get(String(role._id)) ?? 0,
       countRead: permissions.filter((perm) => perm.startsWith("read:")).length,
       countWrite: permissions.filter((perm) => perm.startsWith("write:"))
         .length,
@@ -89,6 +101,7 @@ export async function getAllRolesWithSearch(search: string, minimumRank = 0) {
     ...queryWithSearch,
     rank: { $gt: minimumRank },
   }).populate<{ permissions: IPermission[] }>("permissions");
+  const userCounts = await countUsersByRole(roles.map(({ _id }) => _id));
 
   return roles.map((role) => {
     const permissions = role.permissions.map((perm) => perm.name);
@@ -99,6 +112,7 @@ export async function getAllRolesWithSearch(search: string, minimumRank = 0) {
       rank: role.rank,
       model: getRoleModelLabel(role.rank),
       protection: role.protection,
+      userCount: userCounts.get(String(role._id)) ?? 0,
       countRead: permissions.filter((perm) => perm.startsWith("read:")).length,
       countWrite: permissions.filter((perm) => perm.startsWith("write:"))
         .length,

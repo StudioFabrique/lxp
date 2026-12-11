@@ -3,6 +3,7 @@ import request from "supertest";
 import app from "../src/app.ts";
 import Permission from "../src/utils/interfaces/db/permission.ts";
 import Role from "../src/utils/interfaces/db/role.ts";
+import User from "../src/utils/interfaces/db/user.ts";
 import mongoConnect from "../src/utils/services/db/mongo-connect.ts";
 
 describe("CASL API authorization", () => {
@@ -46,6 +47,28 @@ describe("CASL API authorization", () => {
 
     expect(response.body.data).not.toEqual(
       expect.arrayContaining([expect.objectContaining({ role: "root" })]),
+    );
+  });
+
+  it("returns the number of users of each role", async () => {
+    const studentRole = await Role.findOne({ role: "student" });
+    if (!studentRole) throw new Error("RBAC fixtures are missing");
+    const expected = await User.countDocuments({ roles: studentRole._id });
+
+    const login = await request(app)
+      .post("/v1/auth/login")
+      .send({ email: "admin@studio.eco", password: "Abcdef@123456" })
+      .expect(200);
+    const response = await request(app)
+      .get("/v1/permission/role")
+      .set("Cookie", login.headers["set-cookie"])
+      .expect(200);
+
+    expect(expected).toBeGreaterThan(0);
+    expect(response.body.data).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ role: "student", userCount: expected }),
+      ]),
     );
   });
 
