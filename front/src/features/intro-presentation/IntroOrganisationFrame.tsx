@@ -35,8 +35,9 @@ const IntroOrganisationFrame = ({
       <div className="intro-organisation-fade relative size-full">
         {/* Cadre en tirets autour de la pyramide, de la même couleur que celui du logo. */}
         <div className="size-full rounded-3xl border-[3px] border-dashed border-primary/60" />
-        {/* En-tête relevé au-dessus du cadre : titre, puis logo (ou nom) de l'organisme. */}
-        <div className="absolute inset-x-0 bottom-full mb-6 flex flex-col items-center gap-3">
+        {/* En-tête relevé au-dessus du cadre : titre, puis logo (ou nom) de l'organisme.
+            Sa hauteur est comptée : plus haut, le titre passe sous l'en-tête de la page. */}
+        <div className="absolute inset-x-0 bottom-full mb-4 flex flex-col items-center gap-3">
           <span className="flex items-center gap-3 whitespace-nowrap text-base-content">
             <Building2 className="size-8 shrink-0" aria-hidden="true" />
             <b className="text-3xl leading-tight">Organisme de formation</b>
@@ -45,12 +46,12 @@ const IntroOrganisationFrame = ({
           {logoUrl ? (
             <div
               style={{ backgroundColor, color: textColor }}
-              className="flex h-48 w-full items-center justify-center rounded-3xl border-[3px] border-dashed border-primary/60 px-8 text-base-content"
+              className="flex h-32 w-full items-center justify-center rounded-3xl border-[3px] border-dashed border-primary/60 px-8 text-base-content"
             >
               <img
                 src={logoUrl}
                 alt=""
-                className="h-40 w-full object-contain"
+                className="h-24 w-full object-contain"
               />
             </div>
           ) : (
