@@ -74,8 +74,8 @@ export default function RoleLabelsSettings({
 
   return (
     <>
-      <BoxWrapper className="@container h-auto w-full shrink-0 overflow-visible">
-        <div className="flex h-full items-center justify-between gap-4">
+      <BoxWrapper className="@container w-full shrink-0 overflow-visible">
+        <div className="flex h-full flex-col justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <span className="shrink-0 rounded-xl bg-primary/10 p-3 text-primary">
               <UserCog className="size-5" aria-hidden="true" />
@@ -88,7 +88,7 @@ export default function RoleLabelsSettings({
             </div>
           </div>
           <div
-            className={cn("ml-auto flex", blockedReason && "tooltip tooltip-left")}
+            className={cn("flex self-end", blockedReason && "tooltip tooltip-left")}
             data-tip={blockedReason}
           >
             {blockedReason && <span className="sr-only">{blockedReason}</span>}
