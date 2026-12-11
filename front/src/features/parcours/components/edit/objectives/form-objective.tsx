@@ -12,6 +12,7 @@ import { useHasFormChanges } from "../../../../../components/form/useHasFormChan
 import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 type Props = {
   objective?: Objective;
@@ -38,15 +39,23 @@ const FormObjective: FC<Props> = ({ objective, onCloseDrawer, onSubmit }) => {
     }
   };
 
+  const listChanges = (values: Parameters<Parameters<typeof form.handleSubmit>[0]>[0]) => {
+    const changes = describeChanges(form.formState.defaultValues, values, {
+      description: "Objectif de parcours",
+    });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    objective ? listChanges(form.getValues()) : [],
+  );
+
   /**
    * soumet la nouvelle compétence, reset le formulaire et ferme le drawer
    * @param event FormEvent
    */
   const handleSubmit = form.handleSubmit(async (values) => {
     if (objective) {
-      const changes = describeChanges(form.formState.defaultValues, values, {
-        description: "Objectif de parcours",
-      });
+      const changes = listChanges(values);
       if (!(await confirmChanges(changes))) return;
     }
     onSubmit({ id: objective?.id, description: values.description });

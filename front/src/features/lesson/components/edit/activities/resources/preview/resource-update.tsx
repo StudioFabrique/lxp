@@ -13,6 +13,7 @@ import DisabledReason from "../../../../../../../components/UI/disabled-reason";
 import { NO_CHANGES_REASON } from "../../../../../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 type Props = {
   resource: ActivityResource;
@@ -24,6 +25,7 @@ function ResourceUpdate({ resource, onSubmit, onCancel }: Readonly<Props>) {
   const {
     control,
     register,
+    getValues,
     handleSubmit: rhfHandleSubmit,
     formState: { errors },
     reset,
@@ -38,10 +40,18 @@ function ResourceUpdate({ resource, onSubmit, onCancel }: Readonly<Props>) {
     reset({ label: resource.label });
   }, [reset, resource]);
 
-  const handleSubmit = rhfHandleSubmit(async (formValues) => {
+  const listChanges = (formValues: ResourceLabelValues) => {
     const changes = describeChanges({ label: resource.label }, formValues, {
       label: "Nom de la ressource",
     });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    listChanges(getValues()),
+  );
+
+  const handleSubmit = rhfHandleSubmit(async (formValues) => {
+    const changes = listChanges(formValues);
     if (!(await confirmChanges(changes))) return;
     onSubmit(formValues.label, resource.id);
   });

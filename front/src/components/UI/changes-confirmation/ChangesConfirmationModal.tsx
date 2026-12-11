@@ -7,12 +7,20 @@ type Props = {
   changes: Change[];
   onConfirm: () => void;
   onCancel: () => void;
+  title?: string;
+  description?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
 };
 
 export default function ChangesConfirmationModal({
   changes,
   onConfirm,
   onCancel,
+  title = "Confirmer les modifications",
+  description = "Les informations suivantes seront enregistrées :",
+  confirmLabel = "Confirmer",
+  cancelLabel = "Annuler",
 }: Readonly<Props>) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -35,9 +43,9 @@ export default function ChangesConfirmationModal({
     >
       <div className="modal-box max-w-xl">
         <h3 id="changes-confirmation-title" className="text-lg font-bold">
-          Confirmer les modifications
+          {title}
         </h3>
-        <p className="py-4">Les informations suivantes seront enregistrées :</p>
+        <p className="py-4">{description}</p>
         <ul className="max-h-[50vh] divide-y divide-base-300 overflow-y-auto rounded-lg border border-base-300 bg-base-200 px-4 text-sm">
           {changes.map(({ label, before, after }, index) => (
             <li key={`${label}-${index}`} className="flex flex-col gap-1 py-3">
@@ -69,10 +77,10 @@ export default function ChangesConfirmationModal({
             className="btn btn-outline btn-primary"
             onClick={onCancel}
           >
-            Annuler
+            {cancelLabel}
           </button>
           <button type="button" className="btn btn-primary" onClick={onConfirm}>
-            Confirmer
+            {confirmLabel}
           </button>
         </div>
       </div>

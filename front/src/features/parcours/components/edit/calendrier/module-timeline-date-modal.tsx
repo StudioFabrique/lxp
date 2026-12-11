@@ -21,6 +21,7 @@ import DisabledReason from "../../../../../components/UI/disabled-reason";
 import { NO_CHANGES_REASON } from "../../../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 interface Props {
   datesParcours: { startDate: Date; endDate: Date };
@@ -73,10 +74,8 @@ const ModuleTimelineDateModal = ({
     );
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (error || !currentModule?.id || isSaving) return;
-    const moduleId = currentModule.id;
+  const listChanges = () => {
+    if (!currentModule) return [];
     const day = {
       format: (value: unknown) =>
         String(value ?? "").split("-").reverse().join("/") || "Vide",
@@ -89,6 +88,17 @@ const ModuleTimelineDateModal = ({
         maxDate: { label: "Date de fin", ...day },
       },
     );
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    isOpen ? listChanges() : [],
+  );
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (error || !currentModule?.id || isSaving) return;
+    const moduleId = currentModule.id;
+    const changes = listChanges();
     if (!(await confirmChanges(changes))) return;
 
     void run(async () => {

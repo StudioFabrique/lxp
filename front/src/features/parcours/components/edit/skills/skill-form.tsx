@@ -14,6 +14,7 @@ import { useHasFormChanges } from "../../../../../components/form/useHasFormChan
 import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 type Props = {
   skill?: Skill;
@@ -57,18 +58,26 @@ const SkillForm: FC<Props> = ({ skill, onSubmit, onCloseDrawer }) => {
     setBadge(newBadge);
   }, []);
 
+  const listChanges = (values: Parameters<Parameters<typeof form.handleSubmit>[0]>[0]) => {
+    const changes = describeChanges(form.formState.defaultValues, values, {
+      description: "Description de la compétence",
+    });
+    if (badge && badge.image !== skill?.badge) {
+      changes.push({ label: "Badge" });
+    }
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    skill ? listChanges(form.getValues()) : [],
+  );
+
   /**
    * soumet la nouvelle compétence, reset le formulaire et ferme le drawer
    * @param event FormEvent
    */
   const handleSubmit = form.handleSubmit(async (values) => {
     if (skill) {
-      const changes = describeChanges(form.formState.defaultValues, values, {
-        description: "Description de la compétence",
-      });
-      if (badge && badge.image !== skill.badge) {
-        changes.push({ label: "Badge" });
-      }
+      const changes = listChanges(values);
       if (!(await confirmChanges(changes))) return;
     }
     onSubmit({

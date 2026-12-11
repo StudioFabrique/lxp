@@ -17,6 +17,7 @@ import DisabledReason from "../../../../components/UI/disabled-reason";
 import { NO_CHANGES_REASON } from "../../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 type Props = {
   lesson: Lesson;
@@ -54,13 +55,7 @@ export default function EditLessonModal({
     if (!hasSelectedTag) setTagId(firstTagId);
   }, [hasSelectedTag, firstTagId, setTagId]);
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    if (isSubmitting) return;
-    if (!courseTags.some((tag) => tag.id === values.tagId)) {
-      form.setError("tagId", { message: "Sélectionnez un tag du cours." });
-      showFormErrors(form.formState.errors);
-      return;
-    }
+  const listChanges = (values: Parameters<Parameters<typeof form.handleSubmit>[0]>[0]) => {
     const changes = describeChanges(form.formState.defaultValues, values, {
       title: "Titre",
       description: "Description",
@@ -70,6 +65,20 @@ export default function EditLessonModal({
       },
       modalite: "Modalité",
     });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    listChanges(form.getValues()),
+  );
+
+  const handleSubmit = form.handleSubmit(async (values) => {
+    if (isSubmitting) return;
+    if (!courseTags.some((tag) => tag.id === values.tagId)) {
+      form.setError("tagId", { message: "Sélectionnez un tag du cours." });
+      showFormErrors(form.formState.errors);
+      return;
+    }
+    const changes = listChanges(values);
     if (!(await confirmChanges(changes))) return;
     if (await onSubmit(values)) onClose();
   }, showFormErrors);

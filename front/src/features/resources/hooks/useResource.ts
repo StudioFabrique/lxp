@@ -13,6 +13,7 @@ import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 import { useHasFormChanges } from "../../../components/form/useHasFormChanges";
 import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 export default function useResource({
   onResourceSaved,
@@ -146,15 +147,23 @@ export default function useResource({
     }
   };
 
+  const listChanges = (values: Parameters<Parameters<typeof form.handleSubmit>[0]>[0]) => {
+    const changes = describeChanges(form.formState.defaultValues, values, {
+      title: "Titre",
+      tags: "Tags",
+      description: "Description",
+      file: "Image",
+    });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    resourceId ? listChanges(form.getValues()) : [],
+  );
+
   const handleSubmitForm = handleSubmit(async (values) => {
     if (isSubmitting) return;
     if (resourceId) {
-      const changes = describeChanges(form.formState.defaultValues, values, {
-        title: "Titre",
-        tags: "Tags",
-        description: "Description",
-        file: "Image",
-      });
+      const changes = listChanges(values);
       if (!(await confirmChanges(changes))) return;
     }
     setIsSubmitting(true);

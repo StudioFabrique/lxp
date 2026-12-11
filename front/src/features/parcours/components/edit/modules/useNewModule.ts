@@ -38,6 +38,7 @@ import { useRemoveModuleSkill } from "../../../hooks/useRemoveModuleSkill";
 import { useHasFormChanges } from "../../../../../components/form/useHasFormChanges";
 import { confirmChanges } from "../../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 const emptyModuleFormValues = {
   moduleId: undefined,
@@ -353,16 +354,24 @@ const useNewModule = () => {
     });
   };
 
+  const listChanges = (values: ModuleCreateFormValues) => {
+    const changes = describeChanges(defaultValues, values, {
+      title: "Titre du module",
+      duration: "Durée en heures",
+      description: "Description",
+      quizInstructions: "Instructions pour le quiz",
+    });
+    if (moduleImageFile) changes.push({ label: "Image du module" });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    state.moduleToUpdate !== null ? listChanges(getValues()) : [],
+  );
+
   const handleSubmitUpdateModule = async (e: React.FormEvent) => {
     e.preventDefault();
     await runModuleSubmission(async (values) => {
-      const changes = describeChanges(defaultValues, values, {
-        title: "Titre du module",
-        duration: "Durée en heures",
-        description: "Description",
-        quizInstructions: "Instructions pour le quiz",
-      });
-      if (moduleImageFile) changes.push({ label: "Image du module" });
+      const changes = listChanges(values);
       if (!(await confirmChanges(changes))) return;
       try {
         const updatedModule = {

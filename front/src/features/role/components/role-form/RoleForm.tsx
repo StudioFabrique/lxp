@@ -38,6 +38,7 @@ import {
   DEFAULT_ROLE_LABELS,
   getRoleLabelForRank,
 } from "../../helpers/role-labels";
+import { useUnsavedChanges } from "../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 const getInitialName = (role?: Role, duplicateFrom?: Role) =>
   role?.role ?? (duplicateFrom ? `${duplicateFrom.role}_copie` : "");
@@ -119,24 +120,32 @@ const RoleForm = ({
     setLabel(name);
   };
 
+  const listChanges = (values: Parameters<Parameters<typeof roleForm.handleSubmit>[0]>[0]) => {
+    const changes = describeChanges(
+      roleForm.formState.defaultValues,
+      values,
+      {
+        name: "Nom du rôle",
+        label: "Libellé",
+        rank: {
+          label: "Modèle de rôle",
+          format: (rank) =>
+            getRoleLabelForRank(DEFAULT_ROLE_LABELS, Number(rank), "Root"),
+        },
+      },
+    );
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    role ? listChanges(roleForm.getValues()) : [],
+  );
+
   const handleSubmitRole = roleForm.handleSubmit(async (values) => {
     if (isRequestLoading) return;
     const body = { role: values.name, label: values.label, rank: values.rank };
 
     if (role) {
-      const changes = describeChanges(
-        roleForm.formState.defaultValues,
-        values,
-        {
-          name: "Nom du rôle",
-          label: "Libellé",
-          rank: {
-            label: "Modèle de rôle",
-            format: (rank) =>
-              getRoleLabelForRank(DEFAULT_ROLE_LABELS, Number(rank), "Root"),
-          },
-        },
-      );
+      const changes = listChanges(values);
       if (!(await confirmChanges(changes))) return;
       updateMutation.mutate({ id: role._id, body });
       return;

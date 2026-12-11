@@ -15,6 +15,7 @@ import DisabledReason from "../../../../components/UI/disabled-reason";
 import { NO_CHANGES_REASON } from "../../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 export function DatesEditor({
   dates,
@@ -41,40 +42,48 @@ export function DatesEditor({
       endTime: undefined,
     })),
   }).success;
+  const listChanges = ({ dates }: Parameters<Parameters<typeof form.handleSubmit>[0]>[0]) => {
+    const day = {
+      format: (value: unknown) =>
+        dateInputValue(String(value ?? ""))
+          .split("-")
+          .reverse()
+          .join("/"),
+    };
+    const changes = describeChanges(
+      form.formState.defaultValues,
+      { dates },
+      Object.fromEntries(
+        dates.flatMap((_, index) => {
+          const range = dates.length > 1 ? `Plage ${index + 1} : ` : "";
+          return [
+            [
+              `dates.${index}.minDate`,
+              { label: `${range}Date de début`, ...day },
+            ],
+            [
+              `dates.${index}.maxDate`,
+              { label: `${range}Date de fin`, ...day },
+            ],
+            [`dates.${index}.startTime`, `${range}Heure de début`],
+            [`dates.${index}.endTime`, `${range}Heure de fin`],
+          ];
+        }),
+      ),
+    );
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    listChanges(form.getValues()),
+  );
+
   return (
     <ModifiedFieldsProvider control={form.control}>
       <form
         className="flex flex-col gap-4"
         onSubmit={form.handleSubmit(async ({ dates }) => {
           if (isSaving) return;
-          const day = {
-            format: (value: unknown) =>
-              dateInputValue(String(value ?? ""))
-                .split("-")
-                .reverse()
-                .join("/"),
-          };
-          const changes = describeChanges(
-            form.formState.defaultValues,
-            { dates },
-            Object.fromEntries(
-              dates.flatMap((_, index) => {
-                const range = dates.length > 1 ? `Plage ${index + 1} : ` : "";
-                return [
-                  [
-                    `dates.${index}.minDate`,
-                    { label: `${range}Date de début`, ...day },
-                  ],
-                  [
-                    `dates.${index}.maxDate`,
-                    { label: `${range}Date de fin`, ...day },
-                  ],
-                  [`dates.${index}.startTime`, `${range}Heure de début`],
-                  [`dates.${index}.endTime`, `${range}Heure de fin`],
-                ];
-              }),
-            ),
-          );
+          const changes = listChanges({ dates });
           if (await confirmChanges(changes)) await onSave(dates);
         }, showFormErrors)}
       >

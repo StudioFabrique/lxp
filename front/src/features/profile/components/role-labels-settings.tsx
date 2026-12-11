@@ -19,6 +19,7 @@ import ModifiedFieldsProvider from "../../../components/form/ModifiedFieldsProvi
 import { NO_CHANGES_REASON } from "../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 type Props = {
   /** Libellés actuellement enregistrés pour l'instance. */
@@ -52,13 +53,21 @@ export default function RoleLabelsSettings({
     setIsOpen(true);
   };
 
-  const submit = form.handleSubmit(async (submitted) => {
+  const listChanges = (submitted: RoleLabelsFormValues) => {
     const changes = describeChanges(roleLabelsToFormValues(labels), submitted, {
       admin: "Administration",
       team: "Accompagnement",
       student: "Apprentissage",
       visitor: "Consultation",
     });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    isOpen ? listChanges(form.getValues()) : [],
+  );
+
+  const submit = form.handleSubmit(async (submitted) => {
+    const changes = listChanges(submitted);
     if (!(await confirmChanges(changes))) return;
     if (await onSave(formValuesToRoleLabels(submitted))) setIsOpen(false);
   }, showFormErrors);

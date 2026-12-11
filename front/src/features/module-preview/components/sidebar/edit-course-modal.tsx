@@ -26,6 +26,7 @@ import DisabledReason from "../../../../components/UI/disabled-reason";
 import { NO_CHANGES_REASON } from "../../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 type Props = {
   course: Course;
@@ -90,8 +91,7 @@ export default function EditCourseModal({
     );
   };
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    if (isSubmitting) return;
+  const listChanges = (values: Parameters<Parameters<typeof form.handleSubmit>[0]>[0]) => {
     const changes = describeChanges(form.formState.defaultValues, values, {
       title: "Titre",
       description: "Description",
@@ -120,6 +120,15 @@ export default function EditCourseModal({
         format: () => undefined,
       },
     });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    listChanges(form.getValues()),
+  );
+
+  const handleSubmit = form.handleSubmit(async (values) => {
+    if (isSubmitting) return;
+    const changes = listChanges(values);
     if (!(await confirmChanges(changes))) return;
     const success = await onSubmit(values);
     if (success) onClose();

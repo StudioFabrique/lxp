@@ -32,6 +32,7 @@ import { confirmChanges } from "../../../../../components/UI/changes-confirmatio
 import { describeChanges } from "../../../../../components/UI/changes-confirmation/describe-changes";
 import ModalSubject from "../../../../../components/UI/modal/modal-subject";
 import DeletionImpactList from "../../../../../components/UI/modal/DeletionImpactList";
+import { useUnsavedChanges } from "../../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 interface LinearScenarioLessonsProps {
   lessons: Lesson[];
@@ -81,8 +82,7 @@ const LinearScenarioLessons = (props: LinearScenarioLessonsProps) => {
     setIsLoading(false);
   }, showFormErrors);
 
-  const handleUpdateLesson = form.handleSubmit(async (values) => {
-    if (isLoading) return;
+  const listChanges = (values: Parameters<Parameters<typeof form.handleSubmit>[0]>[0]) => {
     const changes = describeChanges(form.formState.defaultValues, values, {
       title: "Titre du contenu",
       description: "Description",
@@ -92,6 +92,15 @@ const LinearScenarioLessons = (props: LinearScenarioLessonsProps) => {
       },
       modalite: "Modalité",
     });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    editionMode ? listChanges(form.getValues()) : [],
+  );
+
+  const handleUpdateLesson = form.handleSubmit(async (values) => {
+    if (isLoading) return;
+    const changes = listChanges(values);
     if (!(await confirmChanges(changes))) return;
     setIsLoading(true);
     try {

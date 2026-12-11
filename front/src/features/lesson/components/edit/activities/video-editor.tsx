@@ -26,6 +26,7 @@ import {
 } from "../../../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 interface VideoEditorProps {
   propVideo?: string;
@@ -97,14 +98,22 @@ export default function VideoEditor({
     setVideo(url);
   }, [url]);
 
+  const listChanges = (formData: VideoFormValues) => {
+    const changes = describeChanges(form.formState.defaultValues, formData, {
+      title: "Titre",
+      description: "Description",
+      url: "Lien de la vidéo",
+      file: "Fichier vidéo",
+    });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    propVideo ? listChanges(form.getValues()) : [],
+  );
+
   const handleSubmit = rhfHandleSubmit(async (formData) => {
     if (propVideo) {
-      const changes = describeChanges(form.formState.defaultValues, formData, {
-        title: "Titre",
-        description: "Description",
-        url: "Lien de la vidéo",
-        file: "Fichier vidéo",
-      });
+      const changes = listChanges(formData);
       if (!(await confirmChanges(changes))) return;
     }
     onSubmit({
