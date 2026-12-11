@@ -4,15 +4,14 @@ import { courseDetailsSchema } from "../../assignment.schema";
 import { useFormField } from "../../../../components/form/useFormField";
 import { showFormErrors } from "../../../../components/form/form-errors";
 import { useQuery } from "@tanstack/react-query";
-import { LoaderCircle, Check, X } from "lucide-react";
+import { LoaderCircle, X } from "lucide-react";
 import { createPortal } from "react-dom";
 
 import { modulePreviewApi } from "../../api/module-preview.api";
 import type Course from "../../../../utils/interfaces/course";
 import type Tag from "../../../../utils/interfaces/tag";
-import { cn } from "../../../../utils/cn";
 import type { UpdateCourseFormValues } from "./course-form.types";
-import { readableTextColor } from "../../../../utils/helpers/color-helpers";
+import TagItem from "../../../../components/UI/tag-item/tag-item";
 import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
 import ModifiedFieldsProvider from "../../../../components/form/ModifiedFieldsProvider";
 import { useHasFormChanges } from "../../../../components/form/useHasFormChanges";
@@ -166,23 +165,13 @@ export default function EditCourseModal({
               {tags.map((tag) => {
                 const selected = selectedTagIds.includes(tag.id);
                 return (
-                  <button
+                  <TagItem
                     key={tag.id}
-                    type="button"
-                    className={cn(
-                      "btn btn-xs border-2",
-                      selected
-                        ? "border-primary ring-2 ring-primary/30"
-                        : "border-transparent",
-                    )}
-                    style={{ backgroundColor: tag.color, color: readableTextColor(tag.color) }}
-                    onClick={() => toggleTag(tag.id)}
-                    aria-pressed={selected}
+                    tag={tag}
+                    selected={selected}
                     disabled={selected && selectedTagIds.length === 1}
-                  >
-                    {selected && <Check className="h-3 w-3" />}
-                    {tag.name}
-                  </button>
+                    onClick={() => toggleTag(tag.id)}
+                  />
                 );
               })}
             </div>

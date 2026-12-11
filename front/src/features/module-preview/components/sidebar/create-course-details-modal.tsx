@@ -3,13 +3,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { courseDetailsSchema } from "../../assignment.schema";
 import { useFormField } from "../../../../components/form/useFormField";
 import { showFormErrors } from "../../../../components/form/form-errors";
-import { LoaderCircle, Check, X } from "lucide-react";
+import { LoaderCircle, X } from "lucide-react";
 import { createPortal } from "react-dom";
 
 import type Tag from "../../../../utils/interfaces/tag";
 import type { CreateCourseFormValues } from "./course-form.types";
 import { cn } from "../../../../utils/cn";
-import { readableTextColor } from "../../../../utils/helpers/color-helpers";
+import TagItem from "../../../../components/UI/tag-item/tag-item";
 
 type Props = {
   initialTitle: string;
@@ -136,23 +136,13 @@ export default function CreateCourseDetailsModal({
                 parcoursTags.map((tag) => {
                   const selected = selectedTagIds.includes(tag.id);
                   return (
-                    <button
+                    <TagItem
                       key={tag.id}
-                      type="button"
-                      onClick={() => toggleTag(tag.id)}
-                      className={cn(
-                        "btn btn-sm border-2",
-                        selected
-                          ? "border-primary ring-2 ring-primary/30"
-                          : "border-transparent",
-                      )}
-                      style={{ backgroundColor: tag.color, color: readableTextColor(tag.color) }}
-                      aria-pressed={selected}
+                      tag={tag}
+                      selected={selected}
                       disabled={selected && selectedTagIds.length === 1}
-                    >
-                      {selected && <Check className="h-3 w-3" />}
-                      {tag.name}
-                    </button>
+                      onClick={() => toggleTag(tag.id)}
+                    />
                   );
                 })
               ) : (
