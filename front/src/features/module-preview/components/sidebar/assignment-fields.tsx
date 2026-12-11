@@ -192,14 +192,23 @@ export default function AssignmentFields({
           </div>
         </label>
         <div className="flex flex-col gap-3">
-          <div>
-            <h4 className="text-sm font-medium">
-              Grille de critères (facultative)
-              <ModifiedIndicator name="assignment.criteria" />
-            </h4>
-            <p className="text-sm text-base-content/60">
-              Sans critère, vous attribuez directement une note globale.
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h4 className="text-sm font-medium">
+                Grille de critères (facultative)
+                <ModifiedIndicator name="assignment.criteria" />
+              </h4>
+              <p className="text-sm text-base-content/60">
+                Sans critère, vous attribuez directement une note globale.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline btn-primary"
+              onClick={addCriterion}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" /> Ajouter un critère
+            </button>
           </div>
           {value.criteria.map((criterion, index) => (
             <div
@@ -295,13 +304,6 @@ export default function AssignmentFields({
               />
             </label>
           )}
-          <button
-            type="button"
-            className="btn btn-sm btn-outline btn-primary w-fit"
-            onClick={addCriterion}
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" /> Ajouter un critère
-          </button>
         </div>
       </AssignmentSection>
     </div>
