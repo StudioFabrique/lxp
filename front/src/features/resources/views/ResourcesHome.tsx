@@ -105,7 +105,7 @@ export default function ResourcesHome() {
         />
       ) : null}
       {query.isPending ? (
-        <LoadingSkeleton variant="cards" label="Chargement des ressources" />
+        <LoadingSkeleton variant="block" label="Chargement des ressources" />
       ) : query.isError ? (
         <ErrorStatePlaceholder
           title="Les ressources n'ont pas pu être chargées"

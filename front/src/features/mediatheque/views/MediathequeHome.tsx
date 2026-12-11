@@ -156,7 +156,7 @@ function MediathequeHomePage() {
       ) : null}
 
       {isLoading ? (
-        <LoadingSkeleton variant="cards" label="Chargement des médias" />
+        <LoadingSkeleton variant="block" label="Chargement des médias" />
       ) : error ? (
         <ErrorStatePlaceholder
           title="Les médias n'ont pas pu être chargés"

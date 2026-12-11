@@ -24,6 +24,7 @@ import useStudentAnalyses from "../hooks/useStudentAnalyses";
 import useTeacher from "../hooks/useTeacher";
 import AnalysisRiskFilter from "../components/user-data/AnalysisRiskFilter";
 import { riskLevel } from "../helpers/format-prediction";
+import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 
 export default function StudentAnalyses() {
   const { studentId } = useParams();
@@ -99,58 +100,63 @@ export default function StudentAnalyses() {
               }}
             />
           ) : null}
-          <BoxWrapper
-            className="items-center px-10"
-            unstyled={!analyses.isPending && rows.length === 0}
-          >
-            <div className="w-full">
-              <DataTable
-                columns={columns}
-                columnBreakpoints={ANALYSIS_COLUMN_BREAKPOINTS}
-                data={rows.slice(
-                  (currentPage - 1) * perPage,
-                  currentPage * perPage,
-                )}
-                isLoading={analyses.isPending}
-                sorting={sorting}
-                setSorting={setSorting}
-                onRowClick={setSelected}
-                rowClassName={getAnalysisRowClassName}
-                emptyIcon={History}
-                emptyMessage={
-                  level === null
-                    ? "Aucune analyse enregistrée"
-                    : "Aucune analyse pour ce niveau de risque"
-                }
-                emptyDescription={
-                  level === null
-                    ? "Lancez une première analyse depuis la fiche de l'apprenant."
-                    : undefined
-                }
-              />
-            </div>
-            {rows.length > 0 ? (
-              <div className="w-full mt-5">
-                <TablePagination
-                  leftText={`Analyses : ${formatNumber(rows.length)}`}
-                  currentPage={currentPage}
-                  maxPage={maxPage}
-                  itemsPerPage={perPage}
-                  onSetCurrentPage={setPage}
-                  onSetItemsPerPage={(value) => {
-                    setPerPage(value);
-                    setPage(1);
-                  }}
-                  onSetPreviousPage={() =>
-                    setPage(Math.max(1, currentPage - 1))
+          {analyses.isPending ? (
+            <LoadingSkeleton variant="block" label="Chargement des analyses" />
+          ) : (
+            <BoxWrapper
+              className="items-center px-10"
+              unstyled={!analyses.isPending && rows.length === 0}
+            >
+              <div className="w-full">
+                <DataTable
+                loadingVariant="block"
+                  columns={columns}
+                  columnBreakpoints={ANALYSIS_COLUMN_BREAKPOINTS}
+                  data={rows.slice(
+                    (currentPage - 1) * perPage,
+                    currentPage * perPage,
+                  )}
+                  isLoading={analyses.isPending}
+                  sorting={sorting}
+                  setSorting={setSorting}
+                  onRowClick={setSelected}
+                  rowClassName={getAnalysisRowClassName}
+                  emptyIcon={History}
+                  emptyMessage={
+                    level === null
+                      ? "Aucune analyse enregistrée"
+                      : "Aucune analyse pour ce niveau de risque"
                   }
-                  onSetNextPage={() =>
-                    setPage(Math.min(maxPage, currentPage + 1))
+                  emptyDescription={
+                    level === null
+                      ? "Lancez une première analyse depuis la fiche de l'apprenant."
+                      : undefined
                   }
                 />
               </div>
-            ) : null}
-          </BoxWrapper>
+              {rows.length > 0 ? (
+                <div className="w-full mt-5">
+                  <TablePagination
+                    leftText={`Analyses : ${formatNumber(rows.length)}`}
+                    currentPage={currentPage}
+                    maxPage={maxPage}
+                    itemsPerPage={perPage}
+                    onSetCurrentPage={setPage}
+                    onSetItemsPerPage={(value) => {
+                      setPerPage(value);
+                      setPage(1);
+                    }}
+                    onSetPreviousPage={() =>
+                      setPage(Math.max(1, currentPage - 1))
+                    }
+                    onSetNextPage={() =>
+                      setPage(Math.min(maxPage, currentPage + 1))
+                    }
+                  />
+                </div>
+              ) : null}
+            </BoxWrapper>
+          )}
         </>
       )}
       {selected ? (

@@ -30,6 +30,7 @@ import TableActionsModal from "../../../components/table/TableActionsModal";
 import { cn } from "../../../utils/cn";
 import { formatNumber } from "../../../utils/helpers/format-number";
 import { NO_CHANGES_REASON } from "../../../components/form/save-block-reasons";
+import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 
 const TagsHome = () => {
   const navigate = useNavigate();
@@ -186,76 +187,81 @@ rightDisabledReason={editId ? NO_CHANGES_REASON : "Ajoutez au moins un tag"}
         />
       </PageHeader>
 
-      <BoxWrapper
-        className={cn((data.length > 0 || isLoading || searchValue) && "px-10", "items-center")}
-        unstyled={!isLoading && data.length === 0 && !searchValue}
-      >
-        {isLoading || data.length > 0 || searchValue ? (
-          <div className="w-full">
-            <MultiCriteriaSearch
-              value={searchValue ?? ""}
-              onChange={onSubmitSearchValue}
-              placeholder="Rechercher un tag"
-              criteria={["nom", "couleur"]}
-              actions={
-                <TableActionsButtons<TagRow>
-                isLoading={isLoading || isDeleting}
-                isDisabled={idsList.length === 0}
-                onRefreshData={onRefreshData}
-                actions={[
-                  {
-                    title: "Supprimer les tags sélectionnés",
-                    description: `${formatNumber(idsList.length)} tag(s) vont être supprimé(s)`,
-                    rightButtonTitle: "Supprimer",
-                    onConfirm: () => onDeleteSelected(idsList),
-                  },
-                ]}
-                retreiveItemsProperty="name"
-                onRetreiveItemsValuesByPropertyFromIdList={
-                  onRetreiveItemsValues
+      {isLoading && data.length === 0 && !searchValue ? (
+        <LoadingSkeleton variant="block" label="Chargement des tags" />
+      ) : (
+        <BoxWrapper
+          className={cn((data.length > 0 || isLoading || searchValue) && "px-10", "items-center")}
+          unstyled={!isLoading && data.length === 0 && !searchValue}
+        >
+          {isLoading || data.length > 0 || searchValue ? (
+            <div className="w-full">
+              <MultiCriteriaSearch
+                value={searchValue ?? ""}
+                onChange={onSubmitSearchValue}
+                placeholder="Rechercher un tag"
+                criteria={["nom", "couleur"]}
+                actions={
+                  <TableActionsButtons<TagRow>
+                  isLoading={isLoading || isDeleting}
+                  isDisabled={idsList.length === 0}
+                  onRefreshData={onRefreshData}
+                  actions={[
+                    {
+                      title: "Supprimer les tags sélectionnés",
+                      description: `${formatNumber(idsList.length)} tag(s) vont être supprimé(s)`,
+                      rightButtonTitle: "Supprimer",
+                      onConfirm: () => onDeleteSelected(idsList),
+                    },
+                  ]}
+                  retreiveItemsProperty="name"
+                  onRetreiveItemsValuesByPropertyFromIdList={
+                    onRetreiveItemsValues
+                  }
+                  />
                 }
-                />
+              />
+            </div>
+          ) : null}
+
+          <div className="w-full">
+            <DataTable
+            loadingVariant="block"
+              columns={columns}
+              columnBreakpoints={TAG_COLUMN_BREAKPOINTS}
+              data={data}
+              isLoading={isLoading}
+              isSearching={Boolean(searchValue)}
+              rowSelection={rowSelection}
+              setRowSelection={setRowSelection}
+              sorting={sorting}
+              setSorting={handleSortingChange}
+              canSelectRow={(tag) => tag.canDelete}
+              emptyIcon={Tags}
+              emptyMessage={
+                searchValue
+                  ? "Aucun tag ne correspond à votre recherche"
+                  : "Aucun tag disponible"
+              }
+              emptyDescription="Créez un tag pour classer vos parcours et retrouver vos contenus plus facilement."
+              emptyAction={
+                <PermissionGuard object="tag" action="write">
+                  <Link className="btn btn-primary" to="?openModal=true">
+                    <PlusCircle className="size-5" />
+                    Créer un nouveau tag
+                  </Link>
+                </PermissionGuard>
               }
             />
           </div>
-        ) : null}
 
-        <div className="w-full">
-          <DataTable
-            columns={columns}
-            columnBreakpoints={TAG_COLUMN_BREAKPOINTS}
-            data={data}
-            isLoading={isLoading}
-            isSearching={Boolean(searchValue)}
-            rowSelection={rowSelection}
-            setRowSelection={setRowSelection}
-            sorting={sorting}
-            setSorting={handleSortingChange}
-            canSelectRow={(tag) => tag.canDelete}
-            emptyIcon={Tags}
-            emptyMessage={
-              searchValue
-                ? "Aucun tag ne correspond à votre recherche"
-                : "Aucun tag disponible"
-            }
-            emptyDescription="Créez un tag pour classer vos parcours et retrouver vos contenus plus facilement."
-            emptyAction={
-              <PermissionGuard object="tag" action="write">
-                <Link className="btn btn-primary" to="?openModal=true">
-                  <PlusCircle className="size-5" />
-                  Créer un nouveau tag
-                </Link>
-              </PermissionGuard>
-            }
-          />
-        </div>
-
-        {data.length > 0 ? (
-          <div className="w-full mt-5">
-            <TablePagination leftText={`Tags : ${formatNumber(totalItems)}`} {...pagination} />
-          </div>
-        ) : null}
-      </BoxWrapper>
+          {data.length > 0 ? (
+            <div className="w-full mt-5">
+              <TablePagination leftText={`Tags : ${formatNumber(totalItems)}`} {...pagination} />
+            </div>
+          ) : null}
+        </BoxWrapper>
+      )}
 
       {isDeletingUnused ? (
         <DeleteUnusedTagsModal

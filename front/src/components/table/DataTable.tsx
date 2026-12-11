@@ -41,6 +41,8 @@ interface DataTableProps<TData extends RowData> {
   sorting?: SortingState;
   setSorting?: OnChangeFn<SortingState>;
   isLoading?: boolean;
+  /** `block` quand le tableau est le contenu principal de la page. */
+  loadingVariant?: "rows" | "block";
   isSearching?: boolean;
   emptyMessage?: string;
   /** Prochaine étape suggérée sous le message d'état vide (masquée pendant une recherche). */
@@ -66,6 +68,7 @@ export function DataTable<TData extends RowData>({
   sorting = [],
   setSorting,
   isLoading,
+  loadingVariant = "rows",
   isSearching = false,
   emptyMessage = "Aucun élément disponible",
   emptyDescription,
@@ -102,7 +105,7 @@ export function DataTable<TData extends RowData>({
   });
 
   if (data.length === 0) {
-    return isLoading ? <LoadingSkeleton variant="rows" label="Chargement du tableau" /> : (
+    return isLoading ? <LoadingSkeleton variant={loadingVariant} label="Chargement du tableau" /> : (
       <EmptyStatePlaceholder
         title={emptyMessage}
         description={isSearching ? undefined : emptyDescription}

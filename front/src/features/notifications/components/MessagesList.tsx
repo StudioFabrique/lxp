@@ -24,7 +24,7 @@ const MessagesList = () => {
   });
 
   if (query.isPending) {
-    return <LoadingSkeleton variant="cards" label="Chargement des messages" />;
+    return <LoadingSkeleton variant="block" label="Chargement des messages" />;
   }
   if (query.isError) {
     return (

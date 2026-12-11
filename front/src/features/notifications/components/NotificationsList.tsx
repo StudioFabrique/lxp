@@ -33,7 +33,7 @@ const NotificationsList = ({ filter }: { filter: string }) => {
     return <EmptyStatePlaceholder icon={BellRing} title="Aucune notification périodique" />;
   }
   if (query.isPending) {
-    return <LoadingSkeleton variant="cards" label="Chargement des notifications" />;
+    return <LoadingSkeleton variant="block" label="Chargement des notifications" />;
   }
   if (query.isError) {
     return (
