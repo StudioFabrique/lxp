@@ -2,6 +2,7 @@
 . ./init-scripts/ui.sh
 . ./init-scripts/infisical.sh
 . ./init-scripts/compose.sh
+. ./init-scripts/data.sh
 
 # Seul, le script demande confirmation ; appelé par `npm run init`, la question
 # a déjà été posée et l'en-tête de l'étape est déjà affiché.
@@ -31,18 +32,7 @@ info "Suppression des conteneurs et volumes Docker"
 # service IA.
 lxp_compose --progress plain down --volumes --remove-orphans || { fail "Nettoyage des volumes Docker"; exit 1; }
 
-info "Suppression des fichiers d'activités"
 cd api || { fail "Dossier api introuvable"; exit 1; }
-rm ./uploads/activities/* 2> /dev/null
-rm ./uploads/activities/files/* 2> /dev/null
-rm ./uploads/activities/images/* 2> /dev/null
-rm ./uploads/activities/videos/* 2> /dev/null
-
-# Ces fichiers survivent à la suppression des volumes Docker. Les conserver
-# ferait croire à une nouvelle instance que l'onboarding root est déjà terminé.
-info "Réinitialisation de la personnalisation de l'instance"
-rm -f ./uploads/instance/instance-settings.json \
-  ./uploads/instance/instance-logo.jpeg \
-  ./uploads/instance/instance-color.txt
+remove_data_files
 
 ok "Données nettoyées"

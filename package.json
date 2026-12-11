@@ -18,6 +18,7 @@
     "observability:dev": "./init-scripts/observability-dev.sh",
     "observability:dev:down": "docker compose -f deployment/observability/dev.compose.yml down",
     "clean": "./init-scripts/clean-project-data.sh",
+    "reset": "./init-scripts/reset-data.sh",
     "dump": "./init-scripts/dump-data.sh",
     "sonar:report": "node init-scripts/sonar-agents.mjs --report",
     "sonar:fix": "node init-scripts/sonar-agents.mjs",

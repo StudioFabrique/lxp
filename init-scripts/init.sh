@@ -12,6 +12,7 @@ dump_dir="./dumps"
 . ./init-scripts/ui.sh
 . ./init-scripts/infisical.sh
 . ./init-scripts/compose.sh
+. ./init-scripts/data.sh
 # Les scripts appelés ici n'affichent pas leur propre en-tête.
 export ANDRIA_INIT=1
 
@@ -451,42 +452,7 @@ npx --no-install prisma db migrate --to current || { fail "Migrations"; exit 1; 
 
 if [[ "$restore_data" = true ]]; then
   step_cmd "Restauration des données"
-
-  # Restauration PostgreSQL
-  if [[ -f "$dump_dir/dump-pgsql.sql" ]]; then
-    info "Injection du dump PostgreSQL"
-    # Prisma 7 exposait Course.dates comme une liste non nullable, mais sa DDL
-    # PostgreSQL autorisait encore NULL. Prisma 8 aligne le stockage sur le type.
-    # La restauration normalise ces anciennes lignes dans une transaction unique.
-    lxp_compose exec -T -e PGPASSWORD="$POSTGRES_PASSWORD" db-pg \
-      psql --single-transaction -v ON_ERROR_STOP=1 \
-      -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
-      -c 'ALTER TABLE public."Course" ALTER COLUMN "dates" DROP NOT NULL' \
-      -f - \
-      -c 'UPDATE public."Course" SET "dates" = ARRAY[]::jsonb[] WHERE "dates" IS NULL; ALTER TABLE public."Course" ALTER COLUMN "dates" SET NOT NULL' \
-      < "$dump_dir/dump-pgsql.sql" || { fail "Import SQL"; exit 1; }
-  else
-    warn "Aucun fichier $dump_dir/dump-pgsql.sql, import PostgreSQL ignoré"
-  fi
-
-  # Restauration MongoDB
-  if [[ -d "$dump_dir/dump-mongo" ]]; then
-    info "Injection du dump MongoDB"
-    lxp_compose cp "$dump_dir/dump-mongo" db-mongo:/dump-mongo || { fail "Copie du dump Mongo"; exit 1; }
-    lxp_compose exec -T db-mongo mongorestore --username "$MONGO_ADMIN_USERNAME" --password "$MONGO_ADMIN_PASSWORD" --authenticationDatabase admin --nsInclude="lxp.*" /dump-mongo || { fail "Import MongoDB"; exit 1; }
-  else
-    warn "Aucun dossier $dump_dir/dump-mongo, import MongoDB ignoré"
-  fi
-
-  info "Restauration des fichiers d'activités"
-  if [[ -d "$dump_dir/activities" ]]; then
-    mkdir -p ./uploads/
-    rm -rf ./uploads/activities
-    cp -R "$dump_dir/activities" ./uploads/ || { fail "Copie fichiers activités"; exit 1; }
-    ok "Activités restaurées"
-  else
-    warn "Dossier $dump_dir/activities introuvable, restauration ignorée"
-  fi
+  restore_dump "$dump_dir"
 fi
 
 if [[ "$demo_mode" = true ]]; then
