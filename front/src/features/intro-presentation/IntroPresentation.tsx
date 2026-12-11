@@ -115,17 +115,20 @@ const IntroPresentation = ({ isSaving, onSkip, onComplete }: Props) => {
 
       <IntroChatbotHandoff rect={handoffRect} />
 
-      <button
-        type="button"
-        className="btn btn-ghost btn-xs absolute bottom-4 left-4 z-10 h-6 min-h-0 gap-1 px-2 text-[0.7rem] font-normal"
-        disabled={isSaving}
-        onClick={() =>
-          needsSkipConfirmation ? setIsSkipConfirmOpen(true) : onSkip()
-        }
-      >
-        <SkipForward className="size-3" aria-hidden="true" />
-        Passer la présentation
-      </button>
+      {/* Sur grand écran, centré sous la colonne des niveaux (18rem) de la scène, large de 90 % puis 80 %. */}
+      <div className="pointer-events-none absolute bottom-4 left-4 z-10 flex justify-center lg:bottom-5 lg:left-[5%] lg:w-72 xl:left-[10%]">
+        <button
+          type="button"
+          className="btn btn-ghost btn-xs pointer-events-auto h-6 min-h-0 gap-1 px-2 text-[0.7rem] font-normal"
+          disabled={isSaving}
+          onClick={() =>
+            needsSkipConfirmation ? setIsSkipConfirmOpen(true) : onSkip()
+          }
+        >
+          <SkipForward className="size-3" aria-hidden="true" />
+          Passer la présentation
+        </button>
+      </div>
       {isSkipConfirmOpen && (
         <IntroSkipConfirmModal
           isSaving={isSaving}
