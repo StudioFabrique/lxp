@@ -12,12 +12,6 @@ import type Course from "../../../../utils/interfaces/course";
 import type Tag from "../../../../utils/interfaces/tag";
 import { cn } from "../../../../utils/cn";
 import type { UpdateCourseFormValues } from "./course-form.types";
-import AssignmentFields from "./assignment-fields";
-import {
-  assignmentDateForInput,
-  assignmentFormIsValid,
-  emptyAssignmentForm,
-} from "./assignment-form.helpers";
 import { readableTextColor } from "../../../../utils/helpers/color-helpers";
 import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
 import ModifiedFieldsProvider from "../../../../components/form/ModifiedFieldsProvider";
@@ -48,29 +42,12 @@ export default function EditCourseModal({
       description: course.description ?? "",
       visibility: course.visibility ?? true,
       tagIds: (course.tags ?? []).map((tag) => tag.id),
-      assignment: course.assignment
-        ? {
-            required: true,
-            dueAt: assignmentDateForInput(course.assignment.dueAt),
-            maxScore: course.assignment.maxScore,
-            rubricVisible: course.assignment.rubricVisible,
-            instructions: course.assignment.instructions,
-            criteria: course.assignment.criteria.map((criterion) => ({
-              key: String(criterion.id),
-              label: criterion.label,
-              weight: criterion.weight,
-            })),
-            files: [],
-            removeFileIds: [],
-          }
-        : emptyAssignmentForm(),
     },
   });
   const [title, setTitle] = useFormField(form, "title");
   const [description, setDescription] = useFormField(form, "description");
   const [visibility, setVisibility] = useFormField(form, "visibility");
   const [selectedTagIds, setSelectedTagIds] = useFormField(form, "tagIds");
-  const [assignment, setAssignment] = useFormField(form, "assignment");
 
   const hasChanges = useHasFormChanges(form.control);
 
@@ -103,21 +80,6 @@ export default function EditCourseModal({
             .filter((tag) => (ids as number[] | undefined)?.includes(tag.id))
             .map((tag) => tag.name)
             .join(", "),
-      },
-      "assignment.required": "Remise d’un devoir",
-      "assignment.maxScore": "Barème",
-      "assignment.dueAt": {
-        label: "Date limite de remise",
-        format: (value) =>
-          value ? new Date(String(value)).toLocaleString("fr-FR") : "Vide",
-      },
-      "assignment.criteria": "Grille de critères",
-      "assignment.rubricVisible": "Grille visible aux apprenants",
-      "assignment.instructions": "Instructions de remise",
-      "assignment.files": "Fichiers de consigne ajoutés",
-      "assignment.removeFileIds": {
-        label: "Fichiers de consigne retirés",
-        format: () => undefined,
       },
     });
     return changes;
@@ -225,13 +187,6 @@ export default function EditCourseModal({
               })}
             </div>
           </section>
-
-          <AssignmentFields
-            errors={form.formState.errors.assignment}
-            value={assignment}
-            existingFiles={course.assignment?.files}
-            onChange={setAssignment}
-          />
         </form>
 
         <div className="flex justify-end gap-3 bg-base-100 px-6 py-4">
@@ -244,9 +199,7 @@ export default function EditCourseModal({
                   ? "Renseignez le titre du cours"
                   : selectedTagIds.length === 0
                     ? "Sélectionnez au moins un tag"
-                    : !assignmentFormIsValid(assignment)
-                      ? "Complétez le devoir"
-                      : undefined}>
+                    : undefined}>
 <button
             type="submit"
             form={`edit-course-form-${course.id}`}
@@ -255,8 +208,7 @@ export default function EditCourseModal({
               !hasChanges ||
               !title.trim() ||
               selectedTagIds.length === 0 ||
-              isSubmitting ||
-              !assignmentFormIsValid(assignment)
+              isSubmitting
             }
           >
             {isSubmitting && (

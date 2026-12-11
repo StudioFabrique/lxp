@@ -9,11 +9,6 @@ import { createPortal } from "react-dom";
 import type Tag from "../../../../utils/interfaces/tag";
 import type { CreateCourseFormValues } from "./course-form.types";
 import { cn } from "../../../../utils/cn";
-import AssignmentFields from "./assignment-fields";
-import {
-  assignmentFormIssue,
-  emptyAssignmentForm,
-} from "./assignment-form.helpers";
 import { readableTextColor } from "../../../../utils/helpers/color-helpers";
 
 type Props = {
@@ -38,13 +33,11 @@ export default function CreateCourseDetailsModal({
       description: "",
       visibility: true,
       tagIds: [],
-      assignment: emptyAssignmentForm(),
     },
   });
   const [title, setTitle] = useFormField(form, "title");
   const [description, setDescription] = useFormField(form, "description");
   const [selectedTagIds, setSelectedTagIds] = useFormField(form, "tagIds");
-  const [assignment, setAssignment] = useFormField(form, "assignment");
 
   const toggleTag = (tagId: number) => {
     setSelectedTagIds((current) =>
@@ -57,14 +50,11 @@ export default function CreateCourseDetailsModal({
   };
 
   // Motif affiché à côté du bouton (et en infobulle) tant que la création est désactivée.
-  const assignmentIssue = assignmentFormIssue(assignment);
   const submitBlockReason = !title.trim()
     ? "Renseignez le titre du cours."
     : selectedTagIds.length === 0
       ? "Sélectionnez au moins un tag pour créer le cours."
-      : assignmentIssue
-        ? `Devoir à compléter : ${assignmentIssue}`
-        : null;
+      : null;
 
   const handleSubmit = form.handleSubmit(
     async (values) => {
@@ -174,9 +164,6 @@ export default function CreateCourseDetailsModal({
               )}
             </div>
           </section>
-
-          <AssignmentFields
-            errors={form.formState.errors.assignment} value={assignment} onChange={setAssignment} />
         </form>
 
         <div className="flex flex-wrap items-center justify-end gap-3 px-6 py-4">
