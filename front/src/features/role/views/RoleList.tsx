@@ -20,6 +20,7 @@ import { normalizeSearchText } from "../../../utils/helpers/normalize-search-tex
 import type Role from "../../../utils/interfaces/role";
 import { AuthContext } from "../../../store/AuthProvider";
 import { roleApi, type RoleCounts } from "../api/role.api";
+import ResetRoleModal from "../components/ResetRoleModal";
 import RoleCard from "../components/RoleCard";
 import RoleForm from "../components/role-form/RoleForm";
 import { useRoleActions } from "../hooks/useRoleActions";
@@ -292,21 +293,12 @@ const RoleList = () => {
       ) : null}
 
       {roleToReset ? (
-        <Modal
-          title={`Réinitialiser les permissions de « ${roleToReset.label} »`}
-          leftLabel="Annuler"
-          rightLabel="Réinitialiser"
-          rightClassName="btn-warning"
-          isSubmitting={resetMutation.isPending}
-          onLeftClick={() => setRoleToReset(null)}
-          onRightClick={() => resetMutation.mutate(roleToReset._id)}
-          modalBoxStyle="max-w-xl"
-          dialogAdditionalClass="z-50"
-        >
-          <p className="py-5">
-            Les permissions du rôle seront remplacées par celles de son modèle.
-          </p>
-        </Modal>
+        <ResetRoleModal
+          role={roleToReset}
+          isPending={resetMutation.isPending}
+          onConfirm={() => resetMutation.mutate(roleToReset._id)}
+          onCancel={() => setRoleToReset(null)}
+        />
       ) : null}
 
       <PermissionGuard action="delete" object="role">

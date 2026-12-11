@@ -3,6 +3,8 @@ import type Role from "../../../utils/interfaces/role";
 
 export type RolePermissionsResponse = {
   permissions: string[];
+  /** Permissions que le rôle retrouverait après réinitialisation. */
+  modelPermissions: string[];
   ressources: {
     ressources: { name: string; description: string }[];
   };
