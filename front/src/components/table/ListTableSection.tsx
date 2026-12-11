@@ -54,7 +54,7 @@ export default function ListTableSection<TData extends RowData>({
       </div>
 
       {hasRows ? (
-        <div className="mt-auto w-full pt-5">
+        <div className="mt-auto w-full pt-5 md:pointer-events-none md:sticky md:bottom-3 md:z-20">
           <TablePagination {...pagination} />
         </div>
       ) : null}

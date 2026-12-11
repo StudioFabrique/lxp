@@ -2,6 +2,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import DropdownSelector from "../../components/UI/dropdown-selector/dropdown-selector";
 import { SolarAltArrowDownBold } from "../../../src/components/UI/svg/alt-arrow-icon";
 import iterateNumberToArray from "./iterate-number-to-array";
+import useIsStuckToBottom from "./hooks/useIsStuckToBottom";
+import { cn } from "../../utils/cn";
 
 const scrollToListTop = () => {
   const scrollContainer = document.getElementById("main-scroll-container");
@@ -29,6 +31,8 @@ export type TablePaginationProps = {
 };
 
 const TablePagination = (props: TablePaginationProps) => {
+  const { ref, isStuck } = useIsStuckToBottom();
+
   if (!props.currentPage || !props.maxPage) return null;
 
   const pageValueArray = iterateNumberToArray(props.maxPage, 5);
@@ -45,7 +49,17 @@ const TablePagination = (props: TablePaginationProps) => {
   };
 
   return (
-    <div className="bg-primary text-primary-content w-full rounded-lg px-4 py-2">
+    // Collée en bas de l'écran tant que la liste dépasse ; sous les en-têtes collés (z-30).
+    // Pas sur mobile, où elle passerait sous le bouton de l'assistant.
+    <div
+      ref={ref}
+      className={cn(
+        "bg-primary text-primary-content pointer-events-auto mx-auto w-full rounded-lg px-4 py-2 shadow-lg",
+        "md:sticky md:bottom-3 md:z-20",
+        "transition-[width,border-radius] duration-300 ease-out motion-reduce:transition-none",
+        isStuck && "md:w-[85%] md:rounded-2xl",
+      )}
+    >
       <div className="flex gap-4 flex-row items-center justify-between">
         {/* Section Gauche : Texte informatif */}
         <div className="text-center md:text-left">

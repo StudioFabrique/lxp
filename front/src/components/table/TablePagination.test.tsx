@@ -10,6 +10,7 @@ afterEach(() => {
   if (root) act(() => root?.unmount());
   root = null;
   document.body.innerHTML = "";
+  vi.unstubAllGlobals();
 });
 
 describe("TablePagination", () => {
@@ -70,5 +71,60 @@ describe("TablePagination", () => {
       top: 0,
       behavior: "smooth",
     });
+  });
+
+  it("se réduit seulement quand elle est collée en bas de l'écran", () => {
+    let notify: (entry: Partial<IntersectionObserverEntry>) => void = () => {};
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback: IntersectionObserverCallback) {
+          notify = (entry) =>
+            callback(
+              [entry as IntersectionObserverEntry],
+              this as unknown as IntersectionObserver,
+            );
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const container = document.createElement("div");
+    document.body.append(container);
+
+    root = createRoot(container);
+    act(() =>
+      root?.render(
+        <TablePagination
+          currentPage={1}
+          maxPage={1}
+          onSetCurrentPage={vi.fn()}
+          onSetPreviousPage={vi.fn()}
+          onSetNextPage={vi.fn()}
+        />,
+      ),
+    );
+    const bar = container.firstElementChild;
+    const rootBounds = { bottom: 787 } as DOMRectReadOnly;
+
+    act(() =>
+      notify({
+        isIntersecting: true,
+        intersectionRatio: 0.98,
+        boundingClientRect: { bottom: 788 } as DOMRectReadOnly,
+        rootBounds,
+      }),
+    );
+    expect(bar?.classList).toContain("md:w-[85%]");
+
+    act(() =>
+      notify({
+        isIntersecting: true,
+        intersectionRatio: 1,
+        boundingClientRect: { bottom: 700 } as DOMRectReadOnly,
+        rootBounds,
+      }),
+    );
+    expect(bar?.classList).not.toContain("md:w-[85%]");
   });
 });
