@@ -184,6 +184,13 @@ describe("CASL API authorization", () => {
         .expect(200);
       expect(await permissionNames()).toEqual(["read:course", "read:quiz"]);
 
+      const details = await request(app)
+        .get(`/v1/permission/resources/id/${role._id}`)
+        .set("Cookie", cookie)
+        .expect(200);
+      expect(details.body.data.modelPermissions).toContain("update:course");
+      expect(details.body.data.modelPermissions).not.toContain("update:role");
+
       await request(app)
         .patch(url)
         .set("Cookie", cookie)

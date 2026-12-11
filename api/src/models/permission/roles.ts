@@ -104,14 +104,20 @@ export async function getRoleResources(
   identifier: RoleIdentifier,
   actorRank: number,
 ) {
-  await assertInterfaceRole(identifier, actorRank);
+  const { rank } = await assertInterfaceRole(identifier, actorRank);
   const permissions = await getAllActionsPermissionsForRole(identifier);
   if (!permissions) fail(404, "aucune permissions n'a été trouvé");
   if (resourcesRbac.length === 0)
     fail(404, "aucune ressources n'a été trouvé");
 
+  const modelPermissions = (await getPermissionsByRank(rank)).flatMap(
+    ({ resource, actions }) => actions.map((action) => `${action}:${resource}`),
+  );
+
   const data: Record<string, unknown> = {
     permissions,
+    // Permissions que le rôle retrouverait après réinitialisation.
+    modelPermissions,
     ressources: {
       ressources: resourcesRbac,
     },
