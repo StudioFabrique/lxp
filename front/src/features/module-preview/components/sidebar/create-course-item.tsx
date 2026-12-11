@@ -9,7 +9,10 @@ import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { courseApi } from "../../../course/api/course.api";
-import type { CourseContentValues, CreateCourseFormValues } from "./course-form.types";
+import type {
+  CourseContentValues,
+  CreateCourseFormValues,
+} from "./course-form.types";
 import CreateCourseDetailsModal from "./create-course-details-modal";
 import CourseContentModal from "./course-content-modal";
 import type Tag from "../../../../utils/interfaces/tag";
@@ -21,7 +24,10 @@ type CreateCourseItemProps = {
   moduleId: number;
   parcoursTags: Tag[];
   onCreate: (values: CreateCourseFormValues) => Promise<number | false>;
-  onAddContent: (courseId: number, values: CourseContentValues) => Promise<boolean>;
+  onAddContent: (
+    courseId: number,
+    values: CourseContentValues,
+  ) => Promise<boolean>;
   onCreated?: (courseId: number) => void;
   openDetailsOnMount?: boolean;
 };
@@ -158,17 +164,22 @@ const CreateCourseItem = ({
                 }}
                 placeholder="Titre du cours"
               />
-              <DisabledReason reason={title.trim() ? undefined : "Renseignez le titre du cours"} position="left">
-<button
-                ref={validationButtonRef}
-                type="submit"
-                disabled={!title.trim()}
-                className="btn btn-primary btn-sm disabled:border-base-100 disabled:bg-base-100 disabled:text-base-content/70"
-                aria-label="Continuer"
+              <DisabledReason
+                reason={
+                  title.trim() ? undefined : "Renseignez le titre du cours"
+                }
+                position="left"
               >
-                <Check className="h-4 w-4" />
-              </button>
-</DisabledReason>
+                <button
+                  ref={validationButtonRef}
+                  type="submit"
+                  disabled={!title.trim()}
+                  className="btn btn-primary btn-sm disabled:border-base-100 disabled:bg-base-100 disabled:text-base-content/70"
+                  aria-label="Continuer"
+                >
+                  <Check className="h-4 w-4" />
+                </button>
+              </DisabledReason>
             </div>
           </form>
         ) : (
@@ -185,7 +196,7 @@ const CreateCourseItem = ({
             <Link
               to="/admin/course/import"
               state={{ parcoursId, moduleId }}
-              className="btn btn-outline btn-primary shrink-0 tooltip tooltip-left"
+              className="btn btn-outline btn-primary shrink-0 tooltip"
               data-tip="Importer des cours"
               aria-label="Importer des cours"
             >
