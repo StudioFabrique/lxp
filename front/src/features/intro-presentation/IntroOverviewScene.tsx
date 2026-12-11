@@ -6,7 +6,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
-import { ArrowRight, MousePointerClick } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { cn } from "../../utils/cn";
 import type { IntroCard } from "./intro-content";
@@ -499,7 +499,6 @@ const IntroOverviewScene = ({
       const organisationFade = stage.querySelector<HTMLElement>(
         ".intro-organisation-fade",
       );
-      const hint = stage.querySelector<HTMLElement>(".intro-scroll-hint");
 
       // Pile vue du dessus, presque en 2D, plaques posées en profondeur.
       // Légère inclinaison : à plat, les libellés des couches se chevaucheraient ; la profondeur les décale.
@@ -584,7 +583,7 @@ const IntroOverviewScene = ({
         slideIn(levelItems, START);
         // Pas de pulsation pour l'organisme : il glisse simplement avec son encadré.
         slideIn([organisationItem], FRAME_DELAY, false);
-        gsap.from([organisationFade, hint], {
+        gsap.from(organisationFade, {
           opacity: 0,
           duration: 0.8,
           delay: FRAME_DELAY,
@@ -856,8 +855,8 @@ const IntroOverviewScene = ({
                   <div
                     className={cn(
                       "intro-detail-wrap mt-4 w-full lg:absolute lg:right-0 lg:top-32 lg:z-10 lg:mt-0 lg:w-[min(42%,24rem)]",
-                      // Fenêtre basse : le détail défile plutôt que de passer sous l'indication de défilement et le compteur.
-                      "lg:max-h-[calc(100%-14rem)] lg:overflow-y-auto lg:overscroll-contain lg:pb-3 lg:pr-1 lg:[scrollbar-width:thin]",
+                      // Le détail descend jusqu'au-dessus du bouton « Continuer la découverte », puis défile.
+                      "lg:max-h-[calc(100%-5rem)] lg:overflow-y-auto lg:overscroll-contain lg:pb-3 lg:pr-1 lg:[scrollbar-width:thin]",
                       // La barre de défilement ne se montre qu'au survol, ou quand le clavier est dans le détail.
                       "lg:[scrollbar-color:transparent_transparent] lg:hover:[scrollbar-color:color-mix(in_oklab,var(--color-base-content)_35%,transparent)_transparent] lg:focus-within:[scrollbar-color:color-mix(in_oklab,var(--color-base-content)_35%,transparent)_transparent]",
                     )}
@@ -890,31 +889,16 @@ const IntroOverviewScene = ({
             </div>
           </div>
 
-          {/* Ancrés au bas de la scène, sur la même grille que la colonne de la pyramide : ils
-              restent visibles et centrés sur elle, quelle que soit la hauteur de la fenêtre. */}
-          <div className="pointer-events-none absolute bottom-5 left-1/2 z-30 grid w-[90cqw] -translate-x-1/2 gap-6 lg:grid-cols-[18rem_1fr] xl:w-[80cqw]">
-            <div className="col-start-1 flex flex-col items-center gap-3 lg:col-start-2">
-              <p
-                className={cn(
-                  "intro-scroll-hint flex max-w-full items-center justify-center gap-2 text-center text-sm text-base-content/80",
-                  activeStep >= maxStep && "invisible",
-                )}
-              >
-                <MousePointerClick className="size-4 shrink-0" aria-hidden="true" />
-                Cliquez sur un niveau pour le découvrir
-              </p>
-              {/* Numérotation du palier. */}
-              <p
-                className="text-sm tabular-nums"
-                aria-label={`Palier ${activeStep} sur ${maxStep}`}
-              >
-                <span className="text-xl font-bold text-primary">
-                  {pad(activeStep)}
-                </span>
-                <span className="text-base-content/60"> / {pad(maxStep)}</span>
-              </p>
-            </div>
-          </div>
+          {/* Numérotation du palier, centrée au bas de la scène. */}
+          <p
+            className="pointer-events-none absolute inset-x-0 bottom-5 z-30 text-center text-sm tabular-nums"
+            aria-label={`Palier ${activeStep} sur ${maxStep}`}
+          >
+            <span className="text-xl font-bold text-primary">
+              {pad(activeStep)}
+            </span>
+            <span className="text-base-content/60"> / {pad(maxStep)}</span>
+          </p>
 
           <IntroActivityPreviewModal
             kind={activityPreview?.kind ?? null}
