@@ -30,6 +30,8 @@ type CreateCourseItemProps = {
   ) => Promise<boolean>;
   onCreated?: (courseId: number) => void;
   openDetailsOnMount?: boolean;
+  /** Premier cours du module : la fenêtre s'ouvre sans saisie préalable du titre. */
+  isFirstCourse?: boolean;
 };
 
 const CreateCourseItem = ({
@@ -40,6 +42,7 @@ const CreateCourseItem = ({
   onAddContent,
   onCreated,
   openDetailsOnMount = false,
+  isFirstCourse = false,
 }: CreateCourseItemProps) => {
   const [showTitleInput, setShowTitleInput] = useState(false);
   const [showDetailsForm, setShowDetailsForm] = useState(openDetailsOnMount);
@@ -186,7 +189,11 @@ const CreateCourseItem = ({
           <div className="flex w-full items-center gap-2">
             <button
               type="button"
-              onClick={() => setShowTitleInput(true)}
+              onClick={() =>
+                isFirstCourse
+                  ? setShowDetailsForm(true)
+                  : setShowTitleInput(true)
+              }
               data-chatbot-target="module-add-course"
               className="btn btn-primary flex-1 justify-between rounded-xl"
             >

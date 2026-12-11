@@ -109,6 +109,7 @@ const ModuleContentSidebar = ({
                 parcoursTags={module.tags}
                 onCreate={courseActions.createCourse}
                 onAddContent={courseActions.addCourseContent}
+                isFirstCourse={module.courses.length === 0}
                 onCreated={id => setOpenedCourse({ key: location.key, id })}
                 openDetailsOnMount={!calendar && createCourse}
               />
