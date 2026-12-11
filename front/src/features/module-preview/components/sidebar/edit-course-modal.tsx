@@ -154,6 +154,7 @@ export default function EditCourseModal({
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold">Titre *<ModifiedIndicator name="title" /></span>
             <input
+              aria-invalid={Boolean(form.formState.errors.title)}
               autoFocus
               className="input input-bordered w-full"
               value={title}
@@ -164,6 +165,7 @@ export default function EditCourseModal({
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold">Description<ModifiedIndicator name="description" /></span>
             <textarea
+              aria-invalid={Boolean(form.formState.errors.description)}
               className="textarea textarea-bordered min-h-28 w-full resize-y"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
@@ -216,6 +218,7 @@ export default function EditCourseModal({
           </section>
 
           <AssignmentFields
+            errors={form.formState.errors.assignment}
             value={assignment}
             existingFiles={course.assignment?.files}
             onChange={setAssignment}

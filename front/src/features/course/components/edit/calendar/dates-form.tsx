@@ -137,6 +137,7 @@ const DatesForm = (props: DatesFormProps) => {
               Synchrone *
             </label>
             <input
+              aria-invalid={Boolean(form.formState.errors.synchroneDuration)}
               className={setInputStyle(
                 Boolean(form.formState.errors.synchroneDuration),
               )}
@@ -151,6 +152,7 @@ const DatesForm = (props: DatesFormProps) => {
               Asynchrone *
             </label>
             <input
+              aria-invalid={Boolean(form.formState.errors.asynchroneDuration)}
               className={setInputStyle(
                 Boolean(form.formState.errors.asynchroneDuration),
               )}

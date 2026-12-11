@@ -172,6 +172,7 @@ const RoleForm = ({
             <QuestionMarkTooltip tooltipValue="Nom technique utilisé principalement pour les opérations internes de l'application" />
           </div>
           <input
+            aria-invalid={nameHasError}
             ref={nameInputRef}
             type="text"
             name="name"
@@ -196,6 +197,7 @@ const RoleForm = ({
             />
           </div>
           <input
+            aria-invalid={labelHasError}
             ref={labelInputRef}
             name="label"
             id={`${formId}-label`}

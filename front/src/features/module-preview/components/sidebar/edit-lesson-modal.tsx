@@ -118,6 +118,7 @@ export default function EditLessonModal({
                 <ModifiedIndicator name="title" />
               </span>
               <input
+                aria-invalid={Boolean(form.formState.errors.title)}
                 autoFocus
                 className="input input-bordered w-full"
                 value={title}
@@ -134,6 +135,7 @@ export default function EditLessonModal({
                 <ModifiedIndicator name="description" />
               </span>
               <textarea
+                aria-invalid={Boolean(form.formState.errors.description)}
                 className="textarea textarea-bordered min-h-28 w-full resize-y"
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
@@ -152,6 +154,7 @@ export default function EditLessonModal({
                   />
                 </span>
                 <select
+                  aria-invalid={Boolean(form.formState.errors.tagId)}
                   className="select select-bordered w-full"
                   value={selectedTagId}
                   disabled={courseTags.length === 0}
@@ -174,6 +177,7 @@ export default function EditLessonModal({
                   <ModifiedIndicator name="modalite" />
                 </span>
                 <select
+                  aria-invalid={Boolean(form.formState.errors.modalite)}
                   className="select select-bordered w-full"
                   value={modalite}
                   onChange={(event) => setModalite(event.target.value)}

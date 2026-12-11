@@ -52,6 +52,7 @@ const GroupFormDetails = () => {
           <label className="flex w-full flex-col gap-2">
             <span className="text-sm font-semibold">Formation<ModifiedIndicator name="formationId" format={(id) => id === 0 ? "Aucune" : formations.find((item) => item.id === id)?.title} /></span>
             <select
+              aria-invalid={Boolean(errors.formationId)}
               className="select select-sm select-bordered w-full"
               value={formationId}
               disabled={isLoadingFormations}
@@ -75,6 +76,7 @@ const GroupFormDetails = () => {
           <label className="flex min-w-0 flex-1 flex-col gap-2">
             <span className="text-sm font-semibold">Parcours<ModifiedIndicator name="parcoursId" format={(id) => id === 0 ? "Aucun" : parcoursList.find((item) => item.id === id)?.title} /></span>
             <select
+              aria-invalid={Boolean(errors.parcoursId)}
               className="select select-sm select-bordered w-full"
               disabled={!formationId || isLoadingParcours}
               value={selectedParcoursId}

@@ -54,6 +54,7 @@ const TagsHomeEditing = ({
       className="flex flex-col items-center gap-4 py-5 px-1"
     >
       <input
+        aria-invalid={tagError}
         className={cn("input", tagError && "input-error")}
         value={tagName}
         onChange={handleChangeValue}

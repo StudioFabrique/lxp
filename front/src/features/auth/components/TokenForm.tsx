@@ -99,6 +99,7 @@ const TokenForm = ({ onNext, onPrevious }: Props) => {
             Rentrer une clé d'activation *
           </label>
           <input
+            aria-invalid={Boolean(errors.token)}
             id={tokenInputId}
             type="text"
             placeholder="Clé d'activation"

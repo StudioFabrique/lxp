@@ -31,6 +31,7 @@ export default function AddTag(props: Readonly<AddTagProps>) {
       </label>
       <span className="flex items-center gap-x-2 w-full">
         <input
+          aria-invalid={props.error}
           className={cn("input input-sm focus:outline-none w-full", props.error && "input-error")}
           type="text"
           placeholder={props.placeholder ?? ""}

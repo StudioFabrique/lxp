@@ -116,6 +116,7 @@ const ParcoursImportModal = ({
             ) : null}
           </div>
           <select
+            aria-invalid={Boolean(form.formState.errors.formationChoice)}
             id="import-formation"
             className="mb-4 select select-primary w-full min-w-0 truncate border border-neutral/50 pr-10 focus:outline-none"
             value={formationChoice ?? ""}

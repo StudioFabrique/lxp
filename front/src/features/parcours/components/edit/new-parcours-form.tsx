@@ -96,6 +96,7 @@ const NewParcoursForm: FC<Props> = ({
             Donner un nom au parcours *
           </label>
           <input
+            aria-invalid={Boolean(form.formState.errors.title)}
             ref={(element) => {
               form.register("title").ref(element);
               titleInputRef.current = element;

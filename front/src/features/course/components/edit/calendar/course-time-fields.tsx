@@ -18,6 +18,7 @@ export default function CourseTimeFields({ startTime, endTime, onChange, startLa
   onChange: (times: { startTime?: string; endTime?: string }) => void;
 }>) {
   const [showError, setShowError] = useState(false);
+  const timesInvalid = showError && !validCourseTimes(startTime, endTime);
   return <div className="@container space-y-2">
     <div className="flex flex-wrap gap-2" role="group" aria-label="Plage horaire rapide">
       {([
@@ -35,7 +36,7 @@ export default function CourseTimeFields({ startTime, endTime, onChange, startLa
     </div>
     <div className="grid grid-cols-1 gap-3 @min-[16rem]:grid-cols-2">
       <label className="flex min-w-0 flex-col gap-1 text-sm"><span>Heure de début{startLabelAddon}</span>
-        <input type="time" className="input input-sm w-full" value={startTime ?? ""} max="23:58"
+        <input aria-invalid={timesInvalid} type="time" className="input input-sm w-full" value={startTime ?? ""} max="23:58"
           onBlur={() => setShowError(true)}
           onChange={e => {
             const start = e.target.value || undefined;
@@ -44,7 +45,7 @@ export default function CourseTimeFields({ startTime, endTime, onChange, startLa
           }} />
       </label>
       <label className="flex min-w-0 flex-col gap-1 text-sm"><span>Heure de fin{endLabelAddon}</span>
-        <input type="time" className="input input-sm w-full" value={endTime ?? ""}
+        <input aria-invalid={timesInvalid} type="time" className="input input-sm w-full" value={endTime ?? ""}
           disabled={!startTime} min={startTime ? timeAfter(startTime, 1) : undefined}
           onBlur={() => setShowError(true)}
           onChange={e => {
@@ -55,6 +56,6 @@ export default function CourseTimeFields({ startTime, endTime, onChange, startLa
     </div>
     <p className="text-xs text-base-content/60">Ces horaires s’appliquent chaque jour de la plage de dates.</p>
     {(startTime || endTime) && <button type="button" className="btn btn-xs btn-ghost" onClick={() => onChange({ startTime: undefined, endTime: undefined })}>Retirer les horaires</button>}
-    {showError && !validCourseTimes(startTime, endTime) && <p role="alert" className="text-sm text-error">Renseignez une heure de fin après le début.</p>}
+    {timesInvalid && <p role="alert" className="text-sm text-error">Renseignez une heure de fin après le début.</p>}
   </div>;
 }

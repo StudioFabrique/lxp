@@ -58,6 +58,7 @@ const PasswordForm = <T extends FieldValues>({
       <div className="form-control w-full">
         <div className="relative">
           <input
+            aria-invalid={Boolean(errors[passwordFieldName])}
             type={showPassword ? "text" : "password"}
             placeholder="Mot de passe"
             {...register(passwordFieldName)}
@@ -118,6 +119,7 @@ const PasswordForm = <T extends FieldValues>({
       {/* Confirmation mot de passe */}
       <div className="form-control w-full">
         <input
+          aria-invalid={Boolean(errors[confirmPasswordFieldName])}
           type={showPassword ? "text" : "password"}
           placeholder="Confirmer le mot de passe"
           {...register(confirmPasswordFieldName)}

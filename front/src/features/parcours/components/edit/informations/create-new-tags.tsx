@@ -79,7 +79,7 @@ function CreateNewTag(props: Readonly<Props>) {
         <span className="flex min-h-full w-full flex-1 flex-col gap-y-4 sm:w-[30rem]">
           <AddTag
             tag={tag}
-            error={false}
+            error={pendingNameExists}
             placeholder="Exemple : artisanal, technologie, industriel"
             onChangeValue={handleOnChange}
             onSubmit={handleTagSubmit}

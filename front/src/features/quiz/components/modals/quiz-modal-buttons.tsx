@@ -54,6 +54,7 @@ const QuizModalButtons = ({
           </span>
         </label>
         <textarea
+          aria-invalid={Boolean(form.formState.errors.comment)}
           className="textarea w-full text-sm bg-base-100 focus:outline-none resize-none"
           placeholder="Ex. : la question n'est pas compréhensible, la réponse attendue est incorrecte ou le sujet n'est pas abordé dans le cours."
           rows={3}

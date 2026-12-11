@@ -39,6 +39,9 @@ export function StudentAssignment({ course, onChanged }: Readonly<Omit<Props, "s
           existingFileCount: submission?.files.length ?? 0,
         });
         if (!result.success) {
+          submissionForm.setError("text", {
+            message: result.error.issues[0].message,
+          });
           toast.error(result.error.issues[0].message);
           return;
         }
@@ -157,6 +160,7 @@ export function StudentAssignment({ course, onChanged }: Readonly<Omit<Props, "s
           <span className="text-sm font-semibold">Réponse textuelle</span>
           {/* Après la remise, le texte reste lisible (lecture seule) : un champ désactivé ressemble à un champ vide. */}
           <textarea
+            aria-invalid={Boolean(submissionForm.formState.errors.text)}
             className={cn(
               "textarea textarea-bordered min-h-28 w-full resize-y",
               isSubmitted && "cursor-default resize-none bg-base-200 text-base-content",

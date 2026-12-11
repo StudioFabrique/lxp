@@ -165,6 +165,7 @@ export default function VideoEditor({
                 <ModifiedIndicator name={["origin", "url", "file"]} />
               </label>
               <select
+                aria-invalid={Boolean(errors.origin)}
                 className="pl-2 select select-primary select-sm focus:outline-none"
                 name="origin"
                 id="origin"
@@ -187,6 +188,7 @@ export default function VideoEditor({
               ) : (
                 <div className="flex items-center gap-x-2">
                   <input
+                    aria-invalid={Boolean(errors.url)}
                     className="w-full input input-sm input-primary focus:outline-none active:outline-none"
                     type="text"
                     name="httpsLink"

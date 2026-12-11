@@ -223,6 +223,7 @@ export function StaffAssignment({
                   <span className="text-end mr-10">{criterion.label} *</span>
                   <span className="input input-bordered flex items-center gap-1">
                     <input
+                      aria-invalid={Boolean(gradingForm.formState.errors.scores?.[criterion.id])}
                       type="number"
                       min="0"
                       max={criterion.weight}
@@ -249,6 +250,7 @@ export function StaffAssignment({
               <span className="text-sm font-semibold">Note *</span>
               <span className="input input-bordered flex items-center gap-2">
                 <input
+                  aria-invalid={Boolean(gradingForm.formState.errors.freeGrade)}
                   type="number"
                   min="0"
                   max={assignment.maxScore}
@@ -265,6 +267,7 @@ export function StaffAssignment({
           <label className="mt-4 flex flex-col gap-2">
             <span className="text-sm font-semibold">Commentaire</span>
             <textarea
+              aria-invalid={Boolean(gradingForm.formState.errors.feedback)}
               className="textarea textarea-bordered min-h-24"
               value={currentFeedback}
               onChange={(event) => setFeedback(event.target.value)}

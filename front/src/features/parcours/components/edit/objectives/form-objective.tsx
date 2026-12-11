@@ -65,6 +65,7 @@ const FormObjective: FC<Props> = ({ objective, onCloseDrawer, onSubmit }) => {
           <div className="flex flex-col gap-y-2">
             <label htmlFor="description">Objectif de parcours *</label>
             <textarea
+              aria-invalid={error}
               className={textareaStyle}
               id="description"
               {...form.register("description")}

@@ -107,6 +107,7 @@ const FeelingFeedback = () => {
             />
             <p>{"Commentaire (facultatif)"}</p>
             <textarea
+              aria-invalid={Boolean(form.formState.errors.comment)}
               onChange={(e) => setCommentValue(e.currentTarget.value)}
               value={commentValue}
               className="textarea text-base-content resize-none w-full"

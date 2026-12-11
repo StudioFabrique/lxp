@@ -88,6 +88,7 @@ const SkillForm: FC<Props> = ({ skill, onSubmit, onCloseDrawer }) => {
           <div className="flex flex-col gap-y-2">
             <label htmlFor="description">Description de la compétence *</label>
             <textarea
+              aria-invalid={error}
               className={textareaStyle}
               id="description"
               {...form.register("description")}

@@ -431,6 +431,7 @@ export default function InstanceGeneralSettings() {
                   <ModifiedIndicator when={!isLoading && name !== initialSettings.name} previous={initialSettings.name} />
                 </span>
                 <input
+                  aria-invalid={Boolean(identityForm.formState.errors.name)}
                   className="input input-bordered w-full max-w-xl focus:outline-none"
                   value={settings.name}
                   maxLength={80}

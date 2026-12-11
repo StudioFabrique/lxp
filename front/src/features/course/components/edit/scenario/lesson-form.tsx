@@ -39,6 +39,7 @@ const LessonForm = React.forwardRef<HTMLInputElement, LessonFormProps>(
             Titre du contenu *<ModifiedIndicator name="title" />
           </label>
           <input
+            aria-invalid={Boolean(errors.title)}
             className={setInputStyle(Boolean(errors.title))}
             {...register("title")}
             ref={(element) => { register("title").ref(element); if (typeof ref === "function") ref(element); else if (ref) ref.current = element; }}
@@ -53,6 +54,7 @@ const LessonForm = React.forwardRef<HTMLInputElement, LessonFormProps>(
             Description <span className="font-normal opacity-60">(optionnelle)</span><ModifiedIndicator name="description" />
           </label>
           <textarea
+            aria-invalid={Boolean(errors.description)}
             className={setAreaStyle(Boolean(errors.description))}
             id="description"
             rows={5}

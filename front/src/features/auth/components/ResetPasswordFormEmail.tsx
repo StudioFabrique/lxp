@@ -15,6 +15,7 @@ const ResetPasswordFormEmail = ({
   return (
     <div className="flex flex-col gap-y-2 w-full">
       <input
+        aria-invalid={Boolean(error)}
         className={cn("w-full input input-bordered focus:outline-none", error && "input-error")}
         type="email"
         id="email"

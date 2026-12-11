@@ -175,6 +175,7 @@ const AdminSignInForm = ({
         {/* Email */}
         <div className="form-control w-full">
           <input
+            aria-invalid={Boolean(errors.email)}
             type="email"
             placeholder="Adresse email"
             readOnly={email.length > 0}
@@ -191,6 +192,7 @@ const AdminSignInForm = ({
         {/* Prénom */}
         <div className="form-control w-full">
           <input
+            aria-invalid={Boolean(errors.firstname)}
             type="text"
             placeholder="Prénom"
             {...register("firstname")}
@@ -206,6 +208,7 @@ const AdminSignInForm = ({
         {/* Nom */}
         <div className="form-control w-full">
           <input
+            aria-invalid={Boolean(errors.lastname)}
             type="text"
             placeholder="Nom"
             {...register("lastname")}

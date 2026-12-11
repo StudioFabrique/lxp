@@ -138,6 +138,7 @@ const CreateCourseItem = ({
           <form onSubmit={handleOpenDetails}>
             <div className="flex items-center gap-2">
               <input
+                aria-invalid={Boolean(form.formState.errors.title)}
                 autoFocus
                 className="input input-sm input-bordered w-full bg-base-100 font-semibold text-base-content placeholder:text-base-content/70"
                 value={title}

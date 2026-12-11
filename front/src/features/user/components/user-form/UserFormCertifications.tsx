@@ -114,6 +114,7 @@ const UserFormCertifications = ({
             <span className="flex flex-col gap-y-2">
               <label>Titre du diplôme</label>
               <input
+                aria-invalid={Boolean(form.formState.errors.title)}
                 {...form.register("title")}
                 className="input input-sm input-bordered focus:outline-none w-full"
                 type="text"
@@ -124,6 +125,7 @@ const UserFormCertifications = ({
             <span className="flex flex-col gap-y-2">
               <label>Niveau du diplôme</label>
               <input
+                aria-invalid={Boolean(form.formState.errors.degree)}
                 {...form.register("degree")}
                 className="input input-sm input-bordered focus:outline-none w-full"
                 type="text"

@@ -32,7 +32,13 @@ const Login = () => {
   const [submittedEmail, setSubmittedEmail] = useState("");
 
   const [inputType, setInputType] = useState("password");
-  const { register, handleSubmit, setFocus, watch } = useForm({
+  const {
+    register,
+    handleSubmit,
+    setFocus,
+    watch,
+    formState: { errors },
+  } = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: activatedEmail, password: "" },
   });
@@ -66,6 +72,7 @@ const Login = () => {
         {/* Champ email */}
         <div className="form-control w-full">
           <input
+            aria-invalid={Boolean(errors.email)}
             type="email"
             autoComplete="email"
             {...register("email")}
@@ -77,6 +84,7 @@ const Login = () => {
         {/* Champ mot de passe */}
         <div className="form-control w-full relative">
           <input
+            aria-invalid={Boolean(errors.password)}
             type={inputType}
             autoComplete="current-password"
             {...register("password")}
