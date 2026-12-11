@@ -15,6 +15,20 @@ export const emptyAssignmentForm = (): AssignmentFormValue => ({
   removeFileIds: [],
 });
 
+/** Répartit le barème à parts égales entre les critères, au demi-point près. */
+export function distributeScore(
+  criteria: AssignmentFormValue["criteria"],
+  maxScore: number,
+): AssignmentFormValue["criteria"] {
+  const halfPoints = Math.round(maxScore * 2);
+  const share = Math.floor(halfPoints / criteria.length);
+  const extra = halfPoints % criteria.length;
+  return criteria.map((criterion, index) => ({
+    ...criterion,
+    weight: (share + (index < extra ? 1 : 0)) / 2,
+  }));
+}
+
 export function assignmentDateForInput(value?: string) {
   if (!value) return "";
   const date = new Date(value);

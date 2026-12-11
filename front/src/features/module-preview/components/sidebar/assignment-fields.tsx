@@ -9,6 +9,7 @@ import type {
   AssignmentFormValue,
 } from "../../interfaces/assignment";
 import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
+import { distributeScore } from "./assignment-form.helpers";
 
 type Props = {
   errors?: FieldErrors<AssignmentFormValue>;
@@ -38,14 +39,13 @@ export default function AssignmentFields({
 
   const addCriterion = () => {
     patch({
-      criteria: [
-        ...value.criteria,
-        {
-          key: `${Date.now()}-${Math.random()}`,
-          label: "",
-          weight: 1,
-        },
-      ],
+      criteria: distributeScore(
+        [
+          ...value.criteria,
+          { key: `${Date.now()}-${Math.random()}`, label: "", weight: 0 },
+        ],
+        value.maxScore,
+      ),
     });
   };
 
@@ -184,9 +184,13 @@ export default function AssignmentFields({
               step="0.5"
               className="input input-sm input-bordered w-24"
               value={value.maxScore}
-              onChange={(event) =>
-                patch({ maxScore: Number(event.target.value) })
-              }
+              onChange={(event) => {
+                const maxScore = Number(event.target.value);
+                patch({
+                  maxScore,
+                  criteria: distributeScore(value.criteria, maxScore),
+                });
+              }}
             />
             <span className="text-sm">points</span>
           </div>
@@ -259,8 +263,11 @@ export default function AssignmentFields({
                 aria-label={`Supprimer le critère ${index + 1}`}
                 onClick={() =>
                   patch({
-                    criteria: value.criteria.filter(
-                      (_item, itemIndex) => itemIndex !== index,
+                    criteria: distributeScore(
+                      value.criteria.filter(
+                        (_item, itemIndex) => itemIndex !== index,
+                      ),
+                      value.maxScore,
                     ),
                   })
                 }
