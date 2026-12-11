@@ -391,7 +391,7 @@ const CourseItem = ({
                   {isCourseOpen && !hideCreateLessonButton && (
                     <PermissionGuard action="write" object="course">
                       <button
-                        className="btn btn-primary btn-xs gap-1 tooltip"
+                        className="btn btn-primary btn-xs gap-1 tooltip hover:border-primary-content/40 hover:bg-primary-content/20"
                         data-tip="Créer une leçon"
                         onClick={(e) => {
                           e.stopPropagation();
