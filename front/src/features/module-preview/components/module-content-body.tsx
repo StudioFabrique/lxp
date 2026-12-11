@@ -111,7 +111,7 @@ export default function ModuleContentBody({
   }
 
   return (
-    <div ref={scrollTopRef}>
+    <div ref={scrollTopRef} className="flex flex-col has-[[data-fill-column]]:flex-1">
       <ModuleContentPreview
         store={store}
         quizState={quiz}
