@@ -14,13 +14,17 @@ import StatBlock from "../../../components/UI/stat-block";
 import LastParcoursItem from "../../dashboard-admin/components/last-parcours-item";
 import type { FormationParcoursSummary } from "../../dashboard-admin/interfaces/parcours-summary";
 
+const currentYear = new Date().getFullYear();
+const sampleStartDate = `${currentYear}-01-05`;
+const sampleEndDate = `${currentYear}-12-31`;
+
 const sampleFormation: FormationParcoursSummary = {
   id: 1,
   title: "Formation numérique",
   level: "",
   parcours: [
-    { id: 1, title: "Découvrir la plateforme", startDate: "2026-01-05", endDate: "2026-06-30", isPublished: true, thumb: null },
-    { id: 2, title: "Créer des contenus", startDate: "2026-01-05", endDate: "2026-06-30", isPublished: false, thumb: null },
+    { id: 1, title: "Découvrir la plateforme", startDate: sampleStartDate, endDate: sampleEndDate, isPublished: true, thumb: null },
+    { id: 2, title: "Créer des contenus", startDate: sampleStartDate, endDate: sampleEndDate, isPublished: false, thumb: null },
   ],
 };
 
