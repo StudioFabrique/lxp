@@ -4,7 +4,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LoaderCircle, Upload, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import toast from "react-hot-toast";
-import type { AxiosError } from "axios";
 
 import Modal from "../../../components/UI/modal/modal";
 import FormationForm from "./FormationForm";
@@ -18,6 +17,7 @@ import { formatNumber } from "../../../utils/helpers/format-number";
 import ModifiedFieldsProvider from "../../../components/form/ModifiedFieldsProvider";
 import ModalSubject from "../../../components/UI/modal/modal-subject";
 import DeletionImpactList from "../../../components/UI/modal/DeletionImpactList";
+import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 
 type FormationModalProps = {
   formationId?: number | null;
@@ -80,10 +80,9 @@ const FormationModal = ({ formationId, onClose }: FormationModalProps) => {
       onClose();
       navigate(`/admin/parcours/edit/${data.parcoursId}`);
     },
-    onError: (error: AxiosError<{ message?: string }>) => {
+    onError: (error: unknown) => {
       toast.error(
-        error.response?.data?.message ??
-          "La formation n'a pas pu être importée.",
+        getApiErrorMessage(error, "La formation n'a pas pu être importée."),
       );
     },
   });
@@ -240,7 +239,7 @@ const FormationModal = ({ formationId, onClose }: FormationModalProps) => {
               />
               <button
                 type="button"
-                className="btn btn-outline btn-secondary w-full"
+                className="btn btn-outline btn-primary w-full"
                 disabled={isPending || isImporting}
                 onClick={() => archiveInputRef.current?.click()}
               >
@@ -249,7 +248,7 @@ const FormationModal = ({ formationId, onClose }: FormationModalProps) => {
                 ) : (
                   <Upload className="size-4" />
                 )}
-                Créer depuis une archive d’un parcours
+                Créer depuis une archive d’un parcours (format .zip)
               </button>
               <p className="text-center text-xs text-base-content/60">
                 La formation et toutes les données du parcours seront créées

@@ -106,7 +106,7 @@ function MediathequeHomePage() {
       <div
         role="group"
         aria-label="Type de média"
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-wrap items-center justify-center gap-2"
       >
         {mediaTypes.map((mediaType) => (
           <button
