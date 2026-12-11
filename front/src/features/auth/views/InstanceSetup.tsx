@@ -151,57 +151,57 @@ export default function InstanceSetup() {
         progressMountDuration={0.9}
         footer={
           <>
-          {step === 1 && (
-            <OnboardingFooter className="sm:justify-end">
-              <button
-                type="button"
-                className="btn btn-primary w-full text-base normal-case sm:w-auto"
-                onClick={() => setStep(2)}
-              >
-                Continuer
-              </button>
-            </OnboardingFooter>
-          )}
-          {step === 2 && (
-            <OnboardingFooter>
-              <button
-                type="button"
-                className="btn btn-ghost w-full text-base normal-case sm:w-auto"
-                onClick={() => setStep(1)}
-              >
-                Précédent
-              </button>
-              <button
-                type="submit"
-                form="instance-setup-form"
-                disabled={!settings}
-                className="btn btn-primary w-full text-base normal-case sm:w-auto"
-              >
-                Continuer
-              </button>
-            </OnboardingFooter>
-          )}
-          {step === 3 && (
-            <OnboardingFooter>
-              <button
-                type="button"
-                className="btn btn-ghost w-full text-base normal-case sm:w-auto"
-                disabled={isSaving}
-                onClick={() => setStep(2)}
-              >
-                Précédent
-              </button>
-              <button
-                type="submit"
-                form="instance-roles-form"
-                disabled={!settings || isSaving}
-                className="btn btn-primary w-full rounded-lg text-base normal-case text-base-100 sm:w-auto"
-              >
+            {step === 1 && (
+              <OnboardingFooter className="sm:justify-end">
+                <button
+                  type="button"
+                  className="btn btn-primary w-full text-base normal-case sm:w-auto"
+                  onClick={() => setStep(2)}
+                >
+                  Continuer
+                </button>
+              </OnboardingFooter>
+            )}
+            {step === 2 && (
+              <OnboardingFooter>
+                <button
+                  type="button"
+                  className="btn btn-ghost w-full text-base normal-case sm:w-auto"
+                  onClick={() => setStep(1)}
+                >
+                  Précédent
+                </button>
+                <button
+                  type="submit"
+                  form="instance-setup-form"
+                  disabled={!settings}
+                  className="btn btn-primary w-full text-base normal-case sm:w-auto"
+                >
+                  Continuer
+                </button>
+              </OnboardingFooter>
+            )}
+            {step === 3 && (
+              <OnboardingFooter>
+                <button
+                  type="button"
+                  className="btn btn-ghost w-full text-base normal-case sm:w-auto"
+                  disabled={isSaving}
+                  onClick={() => setStep(2)}
+                >
+                  Précédent
+                </button>
+                <button
+                  type="submit"
+                  form="instance-roles-form"
+                  disabled={!settings || isSaving}
+                  className="btn btn-primary w-full rounded-lg text-base normal-case text-base-100 sm:w-auto"
+                >
                 {isSaving && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                {isSaving ? "Configuration…" : "Configurer mon espace"}
-              </button>
-            </OnboardingFooter>
-          )}
+                  {isSaving ? "Configuration…" : "Configurer mon espace"}
+                </button>
+              </OnboardingFooter>
+            )}
           </>
         }
       >
@@ -252,65 +252,72 @@ export default function InstanceSetup() {
                 void goToRoleLabels();
               }}
             >
-              <label className="flex w-full flex-col gap-2 text-center">
-                <span className="text-sm font-semibold text-base-content">
-                  Nom de l’organisme *
-                </span>
-                <input
-                  type="text"
-                  value={name}
-                  maxLength={80}
-                  aria-invalid={Boolean(nameError)}
-                  aria-describedby={nameError ? "setup-name-error" : undefined}
-                  disabled={!settings || isSaving}
-                  onChange={(event) => setName(event.target.value)}
-                  className="input input-lg w-full rounded-lg border-none bg-base-200 px-5 text-sm text-base-content focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-                {nameError && (
-                  <span id="setup-name-error" className="text-sm text-error">
-                    {nameError}
-                  </span>
-                )}
-              </label>
-
-              <div className="grid grid-cols-1 w-full gap-5 sm:grid-cols-2 sm:items-start">
-                <label className="flex min-w-0 flex-col gap-2 text-center">
-                  <span className="text-sm font-semibold text-base-content">
-                    Site internet{" "}
-                    <span className="font-normal text-base-content/60">
-                      (optionnel)
+              <div className="grid grid-cols-1 w-full gap-5 sm:grid-cols-2">
+                <div className="flex min-w-0 flex-col gap-5">
+                  <label className="flex w-full flex-col gap-2 text-center">
+                    <span className="text-sm font-semibold text-base-content">
+                      Nom de l’organisme *
                     </span>
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="url"
-                    autoComplete="url"
-                    value={website}
-                    maxLength={2048}
-                    placeholder="https://www.exemple.fr"
-                    disabled={!settings || isSaving}
-                    aria-invalid={Boolean(websiteError)}
-                    aria-describedby={
-                      websiteError ? "setup-website-error" : undefined
-                    }
-                    onChange={(event) => {
-                      form.clearErrors("website");
-                      setWebsite(event.target.value);
-                    }}
-                    className={cn(
-                      "input input-lg w-full rounded-lg border-none bg-base-200 px-5 text-sm text-base-content focus:outline-none focus:ring-2 focus:ring-primary",
-                      websiteError && "input-error",
+                    <input
+                      type="text"
+                      value={name}
+                      maxLength={80}
+                      aria-invalid={Boolean(nameError)}
+                      aria-describedby={
+                        nameError ? "setup-name-error" : undefined
+                      }
+                      disabled={!settings || isSaving}
+                      onChange={(event) => setName(event.target.value)}
+                      className="input input-lg w-full rounded-lg border-none bg-base-200 px-5 text-sm text-base-content focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    {nameError && (
+                      <span
+                        id="setup-name-error"
+                        className="text-sm text-error"
+                      >
+                        {nameError}
+                      </span>
                     )}
-                  />
-                  {websiteError && (
-                    <span
-                      id="setup-website-error"
-                      className="text-left text-sm text-error"
-                    >
-                      {websiteError}
+                  </label>
+
+                  <label className="flex min-w-0 flex-col gap-2 text-center">
+                    <span className="text-sm font-semibold text-base-content">
+                      Site internet{" "}
+                      <span className="font-normal text-base-content/60">
+                        (optionnel)
+                      </span>
                     </span>
-                  )}
-                </label>
+                    <input
+                      type="text"
+                      inputMode="url"
+                      autoComplete="url"
+                      value={website}
+                      maxLength={2048}
+                      placeholder="https://www.exemple.fr"
+                      disabled={!settings || isSaving}
+                      aria-invalid={Boolean(websiteError)}
+                      aria-describedby={
+                        websiteError ? "setup-website-error" : undefined
+                      }
+                      onChange={(event) => {
+                        form.clearErrors("website");
+                        setWebsite(event.target.value);
+                      }}
+                      className={cn(
+                        "input input-lg w-full rounded-lg border-none bg-base-200 px-5 text-sm text-base-content focus:outline-none focus:ring-2 focus:ring-primary",
+                        websiteError && "input-error",
+                      )}
+                    />
+                    {websiteError && (
+                      <span
+                        id="setup-website-error"
+                        className="text-left text-sm text-error"
+                      >
+                        {websiteError}
+                      </span>
+                    )}
+                  </label>
+                </div>
 
                 <InstanceLogoControls
                   temporaryImage={logo}
@@ -318,6 +325,7 @@ export default function InstanceSetup() {
                   backgroundColor={logoBackgroundColor}
                   onBackgroundColorChange={setLogoBackgroundColor}
                   optional
+                  fillHeight
                   helpText="JPG ou PNG, 500 Ko maximum"
                 />
               </div>
