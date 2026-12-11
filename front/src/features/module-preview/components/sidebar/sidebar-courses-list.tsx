@@ -21,6 +21,8 @@ import type {
   ElementDragType,
 } from "@atlaskit/pragmatic-drag-and-drop/dist/types/internal-types";
 import SortableCourseItem from "./sortable-course-item";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
+import { BookOpen } from "lucide-react";
 
 // Type definition pour les props du composant
 type SidebarCoursesListProps = {
@@ -34,8 +36,11 @@ type SidebarCoursesListProps = {
   /** Pourcentage fourni par l'API, jamais recalculé ici. */
   moduleProgress: number;
   selectedLesson: Lesson | undefined;
+  /** Leçon dont le cours est ouvert dès le premier affichage. */
+  restoredLessonId?: number;
   selectedAssignmentCourseId?: number;
   onSelectAssignment?: (courseId: number) => void;
+  onAddAssignment?: (courseId: number) => void;
   onSelectLesson: (lesson: Lesson) => void;
   onDeleteCourse: (courseId: number) => Promise<void>;
   onEnableCourse: (courseId: number, visibility: boolean) => Promise<void>;
@@ -84,8 +89,10 @@ const SidebarCoursesList = ({
   onSelectCalendarCourse,
   moduleProgress,
   selectedLesson,
+  restoredLessonId,
   selectedAssignmentCourseId,
   onSelectAssignment,
+  onAddAssignment,
   onSelectLesson,
   onDeleteCourse,
   onEnableCourse,
@@ -119,10 +126,15 @@ const SidebarCoursesList = ({
       course.lessons.some((lesson) => lesson.id === editLessonId),
     );
 
+    const courseContainingRestoredLesson = courses.find((course) =>
+      course.lessons.some((lesson) => lesson.id === restoredLessonId),
+    );
+
     return (
       courseContainingSelectedLesson?.id ??
       courseContainingEditedLesson?.id ??
-      openedCourseId
+      openedCourseId ??
+      courseContainingRestoredLesson?.id
     );
   });
   const [reorderingLessonCourseId, setReorderingLessonCourseId] = useState<number | undefined>();
@@ -171,16 +183,24 @@ const SidebarCoursesList = ({
     } as CSSProperties;
   };
 
+  const isEmpty = courses.length === 0;
+  const canCreateCourse = !calendarMode && Boolean(children[0]);
+
   // Barre « Ajouter un cours » : la même que celle du bas de « Modifier le parcours », qui flotte au bas de l'écran
   // tant que le bas de la carte le dépasse. Pendant la saisie d'une activité texte, elle reste en fin de liste.
+  // Sans cours, elle perd son habillage et suit l'état vide. Elle garde la même place dans l'arbre : la création du
+  // premier cours ne doit pas la remonter, sous peine de perdre la fenêtre d'ajout de contenu qui suit.
   const actionsBar =
-    !calendarMode && !isReorderingCourses && reorderingLessonCourseId === undefined ? (
+    canCreateCourse && !isReorderingCourses && reorderingLessonCourseId === undefined ? (
       <PermissionGuard action="update" object="course" demoLock={false}>
         {disableCourseCreationFloating ? (
           <div className="mt-3">{children[0]}</div>
         ) : (
           <FloatingBottomNavigation
-            className="mt-3 md:py-3"
+            className={cn(
+              "mt-3 md:py-3",
+              isEmpty && "static max-w-xs border-transparent bg-transparent shadow-none backdrop-blur-none md:px-0",
+            )}
             stuckWidthClassName="md:w-full"
             stuckBottomClassName="bottom-0"
             startActionsClassName="min-w-0 flex-1"
@@ -192,8 +212,8 @@ const SidebarCoursesList = ({
 
   return (
     // La colonne défile avec la page : ni hauteur plafonnée ni défilement propre. Elle s'étire au moins jusqu'au bas du contenu de droite.
-    <div data-chatbot-target="module-sidebar" className="flex flex-1 flex-col border border-base-300 bg-base-200 rounded-lg p-2 sm:p-3 lg:p-5 select-none shadow-sm">
-      <div className="flex-1">
+    <div data-chatbot-target="module-sidebar" className={cn("flex flex-1 flex-col border border-base-300 bg-base-200 rounded-lg p-2 sm:p-3 lg:p-5 select-none shadow-sm", isEmpty && "justify-center")}>
+      <div className={cn(!isEmpty && "flex-1")}>
       {/* En-tête avec le titre et l'indicateur de progression */}
       <RoleRankGuard ranks={[3]}>
         {courses.length > 0 ? (
@@ -251,6 +271,9 @@ const SidebarCoursesList = ({
               selectedLesson={selectedLesson}
               assignmentSelected={selectedAssignmentCourseId === course.id}
               onSelectAssignment={() => onSelectAssignment?.(course.id)}
+              onAddAssignment={
+                onAddAssignment ? () => onAddAssignment(course.id) : undefined
+              }
               onSelectLesson={onSelectLesson}
               onDeleteCourse={onDeleteCourse}
               onEnableCourse={onEnableCourse}
@@ -292,11 +315,13 @@ const SidebarCoursesList = ({
             </SortableCourseItem>
           ))
         ) : (
-          <RoleRankGuard ranks={[3]}>
-            <p className="text-lg font-bold text-primary">
-              Aucun cours disponible
-            </p>
-          </RoleRankGuard>
+          <EmptyStatePlaceholder
+            title="Aucun cours disponible"
+            description={canCreateCourse ? "Ajoutez un premier cours à ce module." : "Les cours de ce module apparaîtront ici."}
+            icon={BookOpen}
+            withBorder={false}
+            compact
+          />
         )}
       </div>
         {/* Pendant la saisie d'une activité texte, la barre suit la liste au lieu de rester épinglée. */}

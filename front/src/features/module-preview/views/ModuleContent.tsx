@@ -69,13 +69,20 @@ const ModuleContent = () => {
   const [assignmentSelection, setAssignmentSelection] = useState({
     locationKey: location.key,
     courseId: requestedAssignmentCourseId,
+    isEditing: false,
   });
   const selectedAssignmentCourseId =
     assignmentSelection.locationKey === location.key
       ? assignmentSelection.courseId
       : requestedAssignmentCourseId;
-  const setSelectedAssignmentCourseId = (courseId?: number) =>
-    setAssignmentSelection({ locationKey: location.key, courseId });
+  const isEditingAssignment =
+    assignmentSelection.locationKey === location.key &&
+    assignmentSelection.isEditing;
+  const setSelectedAssignmentCourseId = (
+    courseId?: number,
+    isEditing = false,
+  ) =>
+    setAssignmentSelection({ locationKey: location.key, courseId, isEditing });
   const canPlanCourses = hasRoleRank(user, [0, 1, 2]) && ability.can("update", "course");
   const isCalendarView = canPlanCourses && Boolean(state.module?.id) && calendarModuleId === state.module?.id;
   const calendar = useModuleCalendar(state.module, isCalendarView);
@@ -179,6 +186,11 @@ const ModuleContent = () => {
   const handleSelectAssignment = (courseId?: number) => {
     setSelectedAssignmentCourseId(courseId);
     if (courseId) dispatch({ type: "select_lesson", lesson: undefined });
+  };
+
+  const handleEditAssignment = (courseId: number) => {
+    setSelectedAssignmentCourseId(courseId, true);
+    dispatch({ type: "select_lesson", lesson: undefined });
   };
 
   const handleToggleSidebar = () => {
@@ -323,6 +335,7 @@ const ModuleContent = () => {
               selectedAssignmentCourseId={selectedAssignmentCourseId}
               isReorderingCourses={isReorderingCourses}
               onSelectAssignment={handleSelectAssignment}
+              onEditAssignment={handleEditAssignment}
             />
           }
           isSidebarCollapsed={state.isPanelClosed}
@@ -342,6 +355,8 @@ const ModuleContent = () => {
             canNavigateAsAdmin={isAdminView}
             isStaff={userArea === "staff"}
             onSelectAssignment={handleSelectAssignment}
+            isEditingAssignment={isEditingAssignment}
+            onEditAssignment={handleEditAssignment}
             mobileNavigationSlot={mobileNavigationSlot}
           />
         </ModuleContentLayout>

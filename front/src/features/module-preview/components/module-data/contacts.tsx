@@ -7,6 +7,7 @@ import {
   SIDEBAR_LIMIT_STRICT,
 } from "../../hooks/use-sidebar-bottom-limit";
 import { useRoleLabels } from "../../../role/hooks/useRoleLabels";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 
 type ContactsProps = {
   contacts: Contact[];
@@ -24,13 +25,17 @@ const Contacts = ({ contacts }: ContactsProps) => {
           <ContactIcon />
           <h3 className="text-xl font-bold">{teamLabel}</h3>
         </div>
-        <ul className="list-disc pl-5">
-          {contacts.map((contact) => (
-            <li key={contact.id} className="capitalize">
-              {getContactFullName(contact)}
-            </li>
-          ))}
-        </ul>
+        {contacts.length > 0 ? (
+          <ul className="list-disc pl-5">
+            {contacts.map((contact) => (
+              <li key={contact.id} className="capitalize">
+                {getContactFullName(contact)}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyStatePlaceholder title="Aucun membre dans l’équipe" icon={ContactIcon} withBorder={false} compact />
+        )}
       </div>
     </BoxWrapper>
   );

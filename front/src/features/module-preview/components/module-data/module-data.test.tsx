@@ -30,3 +30,17 @@ it("place les badges avant la description sans carte autour de la liste", () => 
     act(() => root.unmount());
   }
 });
+
+it("affiche un état vide pour la description, les compétences et l'équipe", () => {
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  const module = { description: " ", bonusSkills: [], contacts: [] } as unknown as Module;
+  try {
+    act(() => root.render(<ModuleData moduleData={module} />));
+    expect(container.textContent).toContain("Aucune description");
+    expect(container.textContent).toContain("Aucune compétence");
+    expect(container.textContent).toContain("Aucun membre dans l’équipe");
+  } finally {
+    act(() => root.unmount());
+  }
+});

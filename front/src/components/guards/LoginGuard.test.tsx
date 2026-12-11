@@ -7,11 +7,19 @@ import { AbilityContext } from "../../rbac/AbilityProvider";
 import { createAppAbility } from "../../rbac/ability";
 import { DEFAULT_DEMO_CONFIG, DemoContext } from "../../store/DemoContext";
 import { onboardingApi } from "../../features/auth/api/onboarding.api";
+import { AuthExitContext } from "../../features/auth/components/AuthExitContext";
+import { staffOnboardingApi } from "../../features/auth/api/staff-onboarding.api";
 import LoginGuard from "./LoginGuard";
 
 vi.mock("../../features/auth/api/onboarding.api", () => ({
   onboardingApi: { getSetupStatus: vi.fn() },
 }));
+
+vi.mock("../../features/auth/api/staff-onboarding.api", () => ({
+  staffOnboardingApi: { get: vi.fn() },
+}));
+
+const playExit = vi.fn(() => Promise.resolve());
 
 const getSetupStatus = vi.mocked(onboardingApi.getSetupStatus);
 
@@ -45,6 +53,7 @@ const renderAt = async (
   demoMode: boolean,
   loggedIn = false,
   rank = 1,
+  isAnimated = false,
 ) => {
   await act(async () => {
     root.render(
@@ -53,6 +62,7 @@ const renderAt = async (
       >
         <AuthHarness initiallyLoggedIn={loggedIn} rank={rank}>
           <AbilityContext value={createAppAbility([])}>
+           <AuthExitContext value={{ isAnimated, play: playExit }}>
             <MemoryRouter initialEntries={[path]}>
               <Routes>
                 <Route element={<LoginGuard />}>
@@ -71,6 +81,7 @@ const renderAt = async (
                 <Route path="/student/dashboard" element={<p>tableau-de-bord-apprenant</p>} />
               </Routes>
             </MemoryRouter>
+           </AuthExitContext>
           </AbilityContext>
         </AuthHarness>
       </DemoContext>,
@@ -191,6 +202,19 @@ describe("LoginGuard", () => {
 
   it("renvoie le visiteur vers la connexion depuis l'accueil du personnel", async () => {
     expect(await renderAt("/staff/onboarding", false)).toBe("page-connexion");
+  });
+
+  it.each([
+    [true, 0],
+    [false, 1],
+  ])("ne joue la sortie animée que sans onboarding à suivre (requis : %s)", async (required, plays) => {
+    playExit.mockClear();
+    vi.mocked(staffOnboardingApi.get).mockResolvedValue({ required } as never);
+
+    await renderAt("/login", false, true, 1, true);
+
+    expect(playExit).toHaveBeenCalledTimes(plays);
+    expect(container.textContent).toBe("tableau-de-bord");
   });
 
   it("renvoie les autres utilisateurs vers leur accueil", async () => {

@@ -229,3 +229,60 @@ it("permet le dépliage en mode calendrier hors ajout", () => {
   act(() => button.click());
   expect(button.dataset.open).toBe("false");
 });
+
+describe("sidebar sans cours", () => {
+  it("affiche un état vide suivi du bouton de création, sans barre flottante", () => {
+    const container = document.createElement("div");
+    renderCourses(container, false, false, [], vi.fn(), false, vi.fn(), []);
+
+    expect(container.textContent).toContain("Aucun cours disponible");
+    const create = Array.from(container.querySelectorAll("span")).find((element) => element.textContent === "Créer un cours");
+    const bar = create?.parentElement?.parentElement;
+    expect(bar?.classList.contains("sticky")).toBe(false);
+    expect(bar?.classList.contains("bg-transparent")).toBe(true);
+  });
+
+  it("ne remonte pas le bouton de création à l'arrivée du premier cours", () => {
+    const container = document.createElement("div");
+    renderCourses(container, false, false, [], vi.fn(), false, vi.fn(), []);
+    const findCreate = () => Array.from(container.querySelectorAll("span")).find((element) => element.textContent === "Créer un cours");
+    const before = findCreate();
+
+    renderCourses(container);
+
+    expect(before).toBeTruthy();
+    expect(findCreate()).toBe(before);
+    expect(container.textContent).not.toContain("Aucun cours disponible");
+  });
+});
+
+it("ouvre le cours de la leçon restaurée dès le premier affichage", () => {
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  roots.push(root);
+
+  act(() => {
+    root.render(
+      <SidebarCoursesList
+        courses={[course]}
+        moduleProgress={0}
+        selectedLesson={undefined}
+        restoredLessonId={lesson.id}
+        onSelectLesson={vi.fn()}
+        onDeleteCourse={vi.fn()}
+        onEnableCourse={vi.fn()}
+        onPublishCourse={vi.fn()}
+        onUpdateCourse={vi.fn()}
+        onDeleteLesson={vi.fn()}
+        onCreateLesson={vi.fn()}
+        onUpdateLesson={vi.fn()}
+      >
+        {[null, null]}
+      </SidebarCoursesList>,
+    );
+  });
+
+  expect(
+    container.querySelector('[data-testid="course-1"]')?.getAttribute("data-open"),
+  ).toBe("true");
+});

@@ -98,7 +98,7 @@ export default function ModuleForm({
           <ModuleFields
             register={register}
             errors={errors}
-            header={imageField}
+            aside={imageField}
           >
             <div>
               <FormNumberInput

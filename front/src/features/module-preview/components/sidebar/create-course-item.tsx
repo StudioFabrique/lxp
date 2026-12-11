@@ -9,9 +9,13 @@ import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { courseApi } from "../../../course/api/course.api";
-import type { CourseContentValues, CreateCourseFormValues } from "./course-form.types";
+import type {
+  CourseContentValues,
+  CreateCourseFormValues,
+} from "./course-form.types";
 import CreateCourseDetailsModal from "./create-course-details-modal";
 import CourseContentModal from "./course-content-modal";
+import AssignmentPromptModal from "./assignment-prompt-modal";
 import type Tag from "../../../../utils/interfaces/tag";
 import { cn } from "../../../../utils/cn";
 import DisabledReason from "../../../../components/UI/disabled-reason";
@@ -21,9 +25,16 @@ type CreateCourseItemProps = {
   moduleId: number;
   parcoursTags: Tag[];
   onCreate: (values: CreateCourseFormValues) => Promise<number | false>;
-  onAddContent: (courseId: number, values: CourseContentValues) => Promise<boolean>;
+  onAddContent: (
+    courseId: number,
+    values: CourseContentValues,
+  ) => Promise<boolean>;
   onCreated?: (courseId: number) => void;
+  /** Ouvre l'éditeur de devoir du cours qui vient d'être créé. */
+  onRequireAssignment: (courseId: number) => void;
   openDetailsOnMount?: boolean;
+  /** Premier cours du module : la fenêtre s'ouvre sans saisie préalable du titre. */
+  isFirstCourse?: boolean;
 };
 
 const CreateCourseItem = ({
@@ -33,7 +44,9 @@ const CreateCourseItem = ({
   onCreate,
   onAddContent,
   onCreated,
+  onRequireAssignment,
   openDetailsOnMount = false,
+  isFirstCourse = false,
 }: CreateCourseItemProps) => {
   const [showTitleInput, setShowTitleInput] = useState(false);
   const [showDetailsForm, setShowDetailsForm] = useState(openDetailsOnMount);
@@ -44,6 +57,9 @@ const CreateCourseItem = ({
     title: string;
   } | null>(null);
   const [isAddingContent, setIsAddingContent] = useState(false);
+  const [assignmentPromptCourseId, setAssignmentPromptCourseId] = useState<
+    number | null
+  >(null);
   const queryClient = useQueryClient();
   const form = useForm({
     resolver: zodResolver(courseTitleSchema),
@@ -85,6 +101,8 @@ const CreateCourseItem = ({
       // Sans contenu existant à importer, la seconde modale n'aurait rien à proposer.
       if (await hasContentToImport()) {
         setContentCourse({ id: courseId, title: values.title.trim() });
+      } else {
+        setAssignmentPromptCourseId(courseId);
       }
     }
     return courseId !== false;
@@ -118,16 +136,28 @@ const CreateCourseItem = ({
         <CourseContentModal
           parcoursTags={parcoursTags}
           isSubmitting={isAddingContent}
-          onClose={() => setContentCourse(null)}
+          onClose={() => {
+            setContentCourse(null);
+            setAssignmentPromptCourseId(contentCourse.id);
+          }}
           onSubmit={handleAddContent}
         />
       )}
+      <AssignmentPromptModal
+        isOpen={assignmentPromptCourseId !== null}
+        onDecline={() => setAssignmentPromptCourseId(null)}
+        onAccept={() => {
+          if (assignmentPromptCourseId === null) return;
+          onRequireAssignment(assignmentPromptCourseId);
+          setAssignmentPromptCourseId(null);
+        }}
+      />
       <motion.div
         className={cn(
           "flex w-full flex-col gap-4 rounded-xl",
           showTitleInput && "bg-primary",
         )}
-        initial={{ scale: 0.95, padding: 0 }}
+        initial={false}
         animate={{
           scale: 1,
           padding: showTitleInput ? 8 : 0,
@@ -158,24 +188,33 @@ const CreateCourseItem = ({
                 }}
                 placeholder="Titre du cours"
               />
-              <DisabledReason reason={title.trim() ? undefined : "Renseignez le titre du cours"} position="left">
-<button
-                ref={validationButtonRef}
-                type="submit"
-                disabled={!title.trim()}
-                className="btn btn-primary btn-sm disabled:border-base-100 disabled:bg-base-100 disabled:text-base-content/70"
-                aria-label="Continuer"
+              <DisabledReason
+                reason={
+                  title.trim() ? undefined : "Renseignez le titre du cours"
+                }
+                position="left"
               >
-                <Check className="h-4 w-4" />
-              </button>
-</DisabledReason>
+                <button
+                  ref={validationButtonRef}
+                  type="submit"
+                  disabled={!title.trim()}
+                  className="btn btn-primary btn-sm disabled:border-base-100 disabled:bg-base-100 disabled:text-base-content/70"
+                  aria-label="Continuer"
+                >
+                  <Check className="h-4 w-4" />
+                </button>
+              </DisabledReason>
             </div>
           </form>
         ) : (
           <div className="flex w-full items-center gap-2">
             <button
               type="button"
-              onClick={() => setShowTitleInput(true)}
+              onClick={() =>
+                isFirstCourse
+                  ? setShowDetailsForm(true)
+                  : setShowTitleInput(true)
+              }
               data-chatbot-target="module-add-course"
               className="btn btn-primary flex-1 justify-between rounded-xl"
             >
@@ -185,7 +224,7 @@ const CreateCourseItem = ({
             <Link
               to="/admin/course/import"
               state={{ parcoursId, moduleId }}
-              className="btn btn-outline btn-primary shrink-0 tooltip tooltip-left"
+              className="btn btn-outline btn-primary shrink-0 tooltip"
               data-tip="Importer des cours"
               aria-label="Importer des cours"
             >

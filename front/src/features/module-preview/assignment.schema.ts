@@ -52,6 +52,8 @@ export const courseDetailsSchema = z.object({
   tagIds: z
     .array(z.number().int().positive())
     .min(1, "Sélectionnez au moins un tag."),
+});
+export const assignmentEditorSchema = z.object({
   assignment: assignmentFormSchema,
 });
 export const courseContentSchema = z.object({

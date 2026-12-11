@@ -17,6 +17,7 @@ type Props = {
   canEditSelectedLesson?: boolean;
   selectedAssignmentCourseId?: number;
   onSelectAssignment: (courseId?: number) => void;
+  onEditAssignment: (courseId: number) => void;
   isReorderingCourses?: boolean;
 };
 
@@ -27,6 +28,7 @@ const ModuleContentSidebar = ({
   canEditSelectedLesson,
   selectedAssignmentCourseId,
   onSelectAssignment,
+  onEditAssignment,
   isReorderingCourses = false,
 }: Props) => {
   const { state, dispatch, courseActions, lessonActions, activityActions } =
@@ -67,8 +69,10 @@ const ModuleContentSidebar = ({
           courses={module.courses}
           moduleProgress={module.stats?.progress ?? 0}
           selectedLesson={selectedLesson}
+          restoredLessonId={store.restoredLessonId}
           selectedAssignmentCourseId={selectedAssignmentCourseId}
           onSelectAssignment={(courseId) => onSelectAssignment(courseId)}
+          onAddAssignment={onEditAssignment}
           onSelectLesson={(lesson: Lesson) => {
             onSelectAssignment(undefined);
             if (lesson.id)
@@ -109,6 +113,8 @@ const ModuleContentSidebar = ({
                 parcoursTags={module.tags}
                 onCreate={courseActions.createCourse}
                 onAddContent={courseActions.addCourseContent}
+                onRequireAssignment={onEditAssignment}
+                isFirstCourse={module.courses.length === 0}
                 onCreated={id => setOpenedCourse({ key: location.key, id })}
                 openDetailsOnMount={!calendar && createCourse}
               />

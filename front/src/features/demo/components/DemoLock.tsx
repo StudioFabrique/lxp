@@ -32,7 +32,8 @@ const DemoLock = ({ children, tip = DEFAULT_TIP, block }: PropsWithChildren<Prop
 
   return (
     <span
-      className={cn("tooltip tooltip-bottom", block ? "block" : "inline-flex")}
+      // `w-full` : le `display: inline-block` de `tooltip` l'emporte sur `block`, qui seul ne suffit pas.
+      className={cn("tooltip tooltip-bottom", block ? "block w-full" : "inline-flex")}
       data-tip={tip}
       onClickCapture={block_}
       onSubmitCapture={block_}

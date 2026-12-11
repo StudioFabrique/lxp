@@ -6,7 +6,7 @@ import AdminActivityNavigation from "./admin-activity-navigation";
 import MobileActivityNavigation, { type MobileNextAction } from "./mobile-activity-navigation";
 import ActivityTypeSelection from "./activity-type-selection";
 import LessonReaderAndEditor from "./lesson-reader-and-editor";
-import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
+import NoActivityPlaceholder from "./no-activity-placeholder";
 import StudentActivityNavigation from "./student-activity-navigation";
 import type { ModuleContentStore } from "../../hooks/use-module-content";
 import FadeWrapper from "../../../../components/wrappers/FadeWrapper";
@@ -140,7 +140,11 @@ const ModuleContentPreview = ({
     !selectedLesson?.activities?.length &&
     !["activity_type_selection", "write"].includes(mode)
   ) {
-    return <EmptyStatePlaceholder title="Aucune activité" />;
+    return (
+      <div data-fill-column className="flex flex-1 flex-col">
+        <NoActivityPlaceholder key={selectedLesson?.id} />
+      </div>
+    );
   }
 
   if (mode === "activity_type_selection") {

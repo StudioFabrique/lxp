@@ -1,5 +1,6 @@
 import { formatTitle } from "../../../../utils/helpers/text-helpers";
 import {
+  BookOpen,
   Check,
   ChevronDown,
   ChevronRight,
@@ -32,6 +33,7 @@ import { AuthContext } from "../../../../store/AuthProvider";
 import userBelongsToContacts from "../../../../utils/helpers/user-belongs-to-contacts";
 import { AbilityContext } from "../../../../rbac/AbilityProvider";
 import { cn } from "../../../../utils/cn";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 import CreateLessonModal from "./create-lesson-modal";
 import type { CourseContentValues, UpdateCourseFormValues } from "./course-form.types";
 import type Tag from "../../../../utils/interfaces/tag";
@@ -47,6 +49,7 @@ type CourseItemProps = {
   selectedLesson: Lesson | undefined;
   assignmentSelected?: boolean;
   onSelectAssignment: () => void;
+  onAddAssignment?: () => void;
   onSelectLesson: (lesson: Lesson) => void;
   onDeleteCourse: (courseId: number) => Promise<void>;
   onEnableCourse: (courseId: number, visibility: boolean) => Promise<void>;
@@ -105,6 +108,7 @@ const CourseItem = ({
   selectedLesson,
   assignmentSelected,
   onSelectAssignment,
+  onAddAssignment,
   onSelectLesson,
   onDeleteCourse,
   onEnableCourse,
@@ -200,6 +204,9 @@ const CourseItem = ({
   // Fourni par l'API (`calculate-module-progress.ts`), en pourcentage.
   const courseProgress = course.stats?.progress ?? 0;
   const isCourseCompleted = courseProgress === 100;
+
+  // Sans leçon ni devoir, la création est proposée dans l'état vide plutôt que dans l'en-tête.
+  const showEmptyState = course.lessons.length === 0 && !course.assignment;
 
   const handleToggleCourseTab = () => {
     if (disabled) return;
@@ -386,10 +393,10 @@ const CourseItem = ({
               )}
               {canEditCourse && (
                 <div className="flex gap-1 items-center">
-                  {isCourseOpen && !hideCreateLessonButton && (
+                  {isCourseOpen && !hideCreateLessonButton && !showEmptyState && (
                     <PermissionGuard action="write" object="course">
                       <button
-                        className="btn btn-primary btn-xs gap-1 tooltip"
+                        className="btn btn-primary btn-xs gap-1 tooltip hover:border-primary-content/40 hover:bg-primary-content/20"
                         data-tip="Créer une leçon"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -437,6 +444,14 @@ const CourseItem = ({
                             }
                           : undefined
                       }
+                      onAddAssignment={
+                        onAddAssignment
+                          ? (event) => {
+                              event.stopPropagation();
+                              onAddAssignment();
+                            }
+                          : undefined
+                      }
                       onClickMenu={handleClickMenu}
                     />
                   </PermissionGuard>
@@ -460,7 +475,8 @@ const CourseItem = ({
             "bg-primary/20 rounded-b-xl overflow-hidden",
             !isStaff && "-mt-2 pt-2",
           )}
-          initial={{ height: 0 }}
+          // Un cours déjà ouvert à l'affichage ne rejoue pas son dépliage.
+          initial={false}
           style={{
             visibility: isCourseOpen ? "visible" : "hidden",
           }}
@@ -521,18 +537,32 @@ const CourseItem = ({
                     </SortableLessonItem>
                   ),
               )
-            ) : !course.assignment ? (
-              <div className="text-center">
-                <p className="text-base-content/60 text-sm">
-                  Aucune leçon disponible pour ce cours
-                </p>
-              </div>
+            ) : showEmptyState ? (
+              <EmptyStatePlaceholder
+                compact
+                withBorder={false}
+                icon={BookOpen}
+                title="Aucune leçon disponible"
+              >
+                {canEditCourse && !hideCreateLessonButton && (
+                  <PermissionGuard action="write" object="course">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-xs gap-1"
+                      onClick={() => setIsCreatingLesson(true)}
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      Créer une leçon
+                    </button>
+                  </PermissionGuard>
+                )}
+              </EmptyStatePlaceholder>
             ) : null}
             {!calendarMode && course.assignment && (
               <button
                 type="button"
                 className={cn(
-                  "flex h-10 w-full items-center justify-between gap-2 rounded-xl px-4 text-sm font-medium transition-colors",
+                  "flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-4 text-sm font-medium transition-colors disabled:cursor-default",
                   assignmentSelected
                     ? "bg-primary/20 text-base-content ring-1 ring-primary/40"
                     : "bg-primary/10 text-base-content hover:bg-primary/20",

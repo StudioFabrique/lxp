@@ -1,5 +1,5 @@
 import { useEffect, useState, useContext } from "react";
-import { ArrowDownUp, Plus } from "lucide-react";
+import { ArrowDownUp, FileText, Plus } from "lucide-react";
 import { monitorForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { Activity } from "../../../../../src/utils/interfaces/activity";
 import FadeWrapper from "../../../../../src/components/wrappers/FadeWrapper";
@@ -12,6 +12,7 @@ import {
 } from "@atlaskit/pragmatic-drag-and-drop/dist/types/internal-types";
 import { cn } from "../../../../utils/cn";
 import { formatNumber } from "../../../../utils/helpers/format-number";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 
 type ActivityListProps = {
   readOnly?: boolean;
@@ -62,24 +63,41 @@ export default function ActivityList({
     });
   }, [canUserEdit, isReordering, lessonId, onActivityReorder]);
 
+  const isEmpty = !isLoading && !activities?.length;
+  const createButton = !readOnly && onClickCreateActivity && canEdit && !isReordering && (
+    <PermissionGuard action="update" object="lesson">
+      <button
+        className={cn("btn btn-primary opacity-70 btn-xs gap-1", !isEmpty && "mt-2")}
+        disabled={newActivityButtonDisabled}
+        data-chatbot-target="module-add-activity"
+        onClick={onClickCreateActivity}
+      >
+        <Plus className="h-3.5 w-3.5" />
+        Ajouter une activité
+      </button>
+    </PermissionGuard>
+  );
+
+  if (isEmpty) {
+    return (
+      <EmptyStatePlaceholder
+        compact
+        withBorder={false}
+        icon={FileText}
+        title="Aucune activité"
+      >
+        {createButton}
+      </EmptyStatePlaceholder>
+    );
+  }
+
   return (
     <FadeWrapper>
-      <div
-        className={cn(
-          "flex items-center gap-1 w-full select-none px-4 transition-all mt-2",
-          activities?.length === 0 ? "flex-row flex-wrap justify-center" : "flex-col",
-        )}
-      >
-        <div
-          className={cn(
-            "mb-1 flex items-center justify-between pb-1 mt-2 text-xs font-semibold text-base-content/60",
-            // Sans activité, le libellé et le bouton partagent la ligne et passent à la suivante si la place manque.
-            activities?.length === 0 ? "w-auto" : "w-full",
-          )}
-        >
+      <div className="flex w-full flex-col items-center gap-1 px-4 transition-all mt-2 select-none">
+        <div className="mb-1 mt-2 flex w-full items-center justify-between pb-1 text-xs font-semibold text-base-content/60">
           {isLoading ? (
             <div className="skeleton h-4 w-24" aria-hidden="true" />
-          ) : activities && activities.length > 0 ? (
+          ) : (
             <div className=" flex items-center gap-0.5">
               <span>Activités</span>
               <span>
@@ -88,8 +106,6 @@ export default function ActivityList({
                   : null}
               </span>
             </div>
-          ) : (
-            <p>Aucune activité</p>
           )}
           {canUserEdit && (activities?.length ?? 0) > 1 && (
             <button
@@ -115,8 +131,8 @@ export default function ActivityList({
             <span className="sr-only">Chargement des activités…</span>
             {[0, 1, 2].map((item) => <div key={item} className="skeleton h-8 w-full" aria-hidden="true" />)}
           </output>
-        ) : activities && activities.length > 0 ? (
-          activities.map((activity, index) => (
+        ) : (
+          activities?.map((activity, index) => (
             <ActivityItem
               key={activity.id}
               disabled={readOnly}
@@ -130,23 +146,8 @@ export default function ActivityList({
               onSelect={() => onSelectActivity?.(activity)}
             />
           ))
-        ) : null}
-        {!readOnly && onClickCreateActivity && canEdit && !isReordering && (
-          <PermissionGuard action="update" object="lesson">
-            <button
-              className={cn(
-                "btn btn-primary opacity-70 btn-xs gap-1",
-                activities?.length === 0 ? "mt-0" : "mt-2",
-              )}
-              disabled={newActivityButtonDisabled}
-              data-chatbot-target="module-add-activity"
-              onClick={onClickCreateActivity}
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Ajouter une activité
-            </button>
-          </PermissionGuard>
         )}
+        {!isEmpty && createButton}
       </div>
     </FadeWrapper>
   );

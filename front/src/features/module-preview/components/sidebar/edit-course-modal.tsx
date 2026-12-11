@@ -4,21 +4,14 @@ import { courseDetailsSchema } from "../../assignment.schema";
 import { useFormField } from "../../../../components/form/useFormField";
 import { showFormErrors } from "../../../../components/form/form-errors";
 import { useQuery } from "@tanstack/react-query";
-import { LoaderCircle, Check, X } from "lucide-react";
+import { LoaderCircle, X } from "lucide-react";
 import { createPortal } from "react-dom";
 
 import { modulePreviewApi } from "../../api/module-preview.api";
 import type Course from "../../../../utils/interfaces/course";
 import type Tag from "../../../../utils/interfaces/tag";
-import { cn } from "../../../../utils/cn";
 import type { UpdateCourseFormValues } from "./course-form.types";
-import AssignmentFields from "./assignment-fields";
-import {
-  assignmentDateForInput,
-  assignmentFormIsValid,
-  emptyAssignmentForm,
-} from "./assignment-form.helpers";
-import { readableTextColor } from "../../../../utils/helpers/color-helpers";
+import TagItem from "../../../../components/UI/tag-item/tag-item";
 import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
 import ModifiedFieldsProvider from "../../../../components/form/ModifiedFieldsProvider";
 import { useHasFormChanges } from "../../../../components/form/useHasFormChanges";
@@ -48,29 +41,12 @@ export default function EditCourseModal({
       description: course.description ?? "",
       visibility: course.visibility ?? true,
       tagIds: (course.tags ?? []).map((tag) => tag.id),
-      assignment: course.assignment
-        ? {
-            required: true,
-            dueAt: assignmentDateForInput(course.assignment.dueAt),
-            maxScore: course.assignment.maxScore,
-            rubricVisible: course.assignment.rubricVisible,
-            instructions: course.assignment.instructions,
-            criteria: course.assignment.criteria.map((criterion) => ({
-              key: String(criterion.id),
-              label: criterion.label,
-              weight: criterion.weight,
-            })),
-            files: [],
-            removeFileIds: [],
-          }
-        : emptyAssignmentForm(),
     },
   });
   const [title, setTitle] = useFormField(form, "title");
   const [description, setDescription] = useFormField(form, "description");
   const [visibility, setVisibility] = useFormField(form, "visibility");
   const [selectedTagIds, setSelectedTagIds] = useFormField(form, "tagIds");
-  const [assignment, setAssignment] = useFormField(form, "assignment");
 
   const hasChanges = useHasFormChanges(form.control);
 
@@ -104,21 +80,6 @@ export default function EditCourseModal({
             .map((tag) => tag.name)
             .join(", "),
       },
-      "assignment.required": "Remise d’un devoir",
-      "assignment.maxScore": "Barème",
-      "assignment.dueAt": {
-        label: "Date limite de remise",
-        format: (value) =>
-          value ? new Date(String(value)).toLocaleString("fr-FR") : "Vide",
-      },
-      "assignment.criteria": "Grille de critères",
-      "assignment.rubricVisible": "Grille visible aux apprenants",
-      "assignment.instructions": "Instructions de remise",
-      "assignment.files": "Fichiers de consigne ajoutés",
-      "assignment.removeFileIds": {
-        label: "Fichiers de consigne retirés",
-        format: () => undefined,
-      },
     });
     return changes;
   };
@@ -138,7 +99,7 @@ export default function EditCourseModal({
     <ModifiedFieldsProvider control={form.control}>
     <dialog className="modal modal-open z-[100]">
       <div className="modal-box flex max-h-[90vh] max-w-[45vw] flex-col overflow-hidden p-0">
-        <div className="flex items-center justify-between border-b border-base-300 px-6 py-4">
+        <div className="flex items-center justify-between px-6 py-4">
           <div>
             <h3 className="text-lg font-bold">Modifier le cours</h3>
             <p className="text-sm text-base-content/60 first-letter:uppercase">
@@ -181,7 +142,7 @@ export default function EditCourseModal({
             />
           </label>
 
-          <label className="flex cursor-pointer items-center justify-between gap-3 border-y border-base-300 py-4">
+          <label className="flex cursor-pointer items-center justify-between gap-3">
             <span className="block text-sm font-semibold">
               Visible par les apprenants<ModifiedIndicator name="visibility" />
             </span>
@@ -204,37 +165,20 @@ export default function EditCourseModal({
               {tags.map((tag) => {
                 const selected = selectedTagIds.includes(tag.id);
                 return (
-                  <button
+                  <TagItem
                     key={tag.id}
-                    type="button"
-                    className={cn(
-                      "btn btn-xs border-2",
-                      selected
-                        ? "border-primary ring-2 ring-primary/30"
-                        : "border-transparent",
-                    )}
-                    style={{ backgroundColor: tag.color, color: readableTextColor(tag.color) }}
-                    onClick={() => toggleTag(tag.id)}
-                    aria-pressed={selected}
+                    tag={tag}
+                    selected={selected}
                     disabled={selected && selectedTagIds.length === 1}
-                  >
-                    {selected && <Check className="h-3 w-3" />}
-                    {tag.name}
-                  </button>
+                    onClick={() => toggleTag(tag.id)}
+                  />
                 );
               })}
             </div>
           </section>
-
-          <AssignmentFields
-            errors={form.formState.errors.assignment}
-            value={assignment}
-            existingFiles={course.assignment?.files}
-            onChange={setAssignment}
-          />
         </form>
 
-        <div className="flex justify-end gap-3 border-t border-base-300 bg-base-100 px-6 py-4">
+        <div className="flex justify-end gap-3 bg-base-100 px-6 py-4">
           <button type="button" className="btn btn-ghost" onClick={onClose}>
             Annuler
           </button>
@@ -244,9 +188,7 @@ export default function EditCourseModal({
                   ? "Renseignez le titre du cours"
                   : selectedTagIds.length === 0
                     ? "Sélectionnez au moins un tag"
-                    : !assignmentFormIsValid(assignment)
-                      ? "Complétez le devoir"
-                      : undefined}>
+                    : undefined}>
 <button
             type="submit"
             form={`edit-course-form-${course.id}`}
@@ -255,8 +197,7 @@ export default function EditCourseModal({
               !hasChanges ||
               !title.trim() ||
               selectedTagIds.length === 0 ||
-              isSubmitting ||
-              !assignmentFormIsValid(assignment)
+              isSubmitting
             }
           >
             {isSubmitting && (

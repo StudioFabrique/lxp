@@ -3,18 +3,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { courseDetailsSchema } from "../../assignment.schema";
 import { useFormField } from "../../../../components/form/useFormField";
 import { showFormErrors } from "../../../../components/form/form-errors";
-import { LoaderCircle, Check, X } from "lucide-react";
+import { LoaderCircle, X } from "lucide-react";
 import { createPortal } from "react-dom";
 
 import type Tag from "../../../../utils/interfaces/tag";
 import type { CreateCourseFormValues } from "./course-form.types";
 import { cn } from "../../../../utils/cn";
-import AssignmentFields from "./assignment-fields";
-import {
-  assignmentFormIssue,
-  emptyAssignmentForm,
-} from "./assignment-form.helpers";
-import { readableTextColor } from "../../../../utils/helpers/color-helpers";
+import TagItem from "../../../../components/UI/tag-item/tag-item";
 
 type Props = {
   initialTitle: string;
@@ -38,13 +33,11 @@ export default function CreateCourseDetailsModal({
       description: "",
       visibility: true,
       tagIds: [],
-      assignment: emptyAssignmentForm(),
     },
   });
   const [title, setTitle] = useFormField(form, "title");
   const [description, setDescription] = useFormField(form, "description");
   const [selectedTagIds, setSelectedTagIds] = useFormField(form, "tagIds");
-  const [assignment, setAssignment] = useFormField(form, "assignment");
 
   const toggleTag = (tagId: number) => {
     setSelectedTagIds((current) =>
@@ -57,14 +50,11 @@ export default function CreateCourseDetailsModal({
   };
 
   // Motif affiché à côté du bouton (et en infobulle) tant que la création est désactivée.
-  const assignmentIssue = assignmentFormIssue(assignment);
   const submitBlockReason = !title.trim()
     ? "Renseignez le titre du cours."
     : selectedTagIds.length === 0
       ? "Sélectionnez au moins un tag pour créer le cours."
-      : assignmentIssue
-        ? `Devoir à compléter : ${assignmentIssue}`
-        : null;
+      : null;
 
   const handleSubmit = form.handleSubmit(
     async (values) => {
@@ -80,7 +70,7 @@ export default function CreateCourseDetailsModal({
       <div
         className="modal-box flex max-h-[90vh] w-11/12 max-w-3xl flex-col overflow-hidden p-0"
       >
-        <div className="flex items-center justify-between border-b border-base-300 px-6 py-4">
+        <div className="flex items-center justify-between px-6 py-4">
           <div>
             <h3 className="text-lg font-bold">Ajouter un cours</h3>
             <p className="text-sm text-base-content/60">
@@ -146,23 +136,13 @@ export default function CreateCourseDetailsModal({
                 parcoursTags.map((tag) => {
                   const selected = selectedTagIds.includes(tag.id);
                   return (
-                    <button
+                    <TagItem
                       key={tag.id}
-                      type="button"
-                      onClick={() => toggleTag(tag.id)}
-                      className={cn(
-                        "btn btn-sm border-2",
-                        selected
-                          ? "border-primary ring-2 ring-primary/30"
-                          : "border-transparent",
-                      )}
-                      style={{ backgroundColor: tag.color, color: readableTextColor(tag.color) }}
-                      aria-pressed={selected}
+                      tag={tag}
+                      selected={selected}
                       disabled={selected && selectedTagIds.length === 1}
-                    >
-                      {selected && <Check className="h-3 w-3" />}
-                      {tag.name}
-                    </button>
+                      onClick={() => toggleTag(tag.id)}
+                    />
                   );
                 })
               ) : (
@@ -174,12 +154,9 @@ export default function CreateCourseDetailsModal({
               )}
             </div>
           </section>
-
-          <AssignmentFields
-            errors={form.formState.errors.assignment} value={assignment} onChange={setAssignment} />
         </form>
 
-        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-base-300 px-6 py-4">
+        <div className="flex flex-wrap items-center justify-end gap-3 px-6 py-4">
           {submitBlockReason ? (
             <output className="block mr-auto min-w-0 text-sm text-base-content/80">
               {submitBlockReason}

@@ -11,8 +11,8 @@ const QUIZ_HELP =
 type Props = {
   /** Champ affiché sous le titre (ex. durée du module). */
   children?: React.ReactNode;
-  /** Contenu affiché à gauche du titre (ex. image du module). */
-  header?: React.ReactNode;
+  /** Contenu affiché à droite du titre (ex. image du module). */
+  aside?: React.ReactNode;
   register: UseFormRegister<ModuleCreateFormValues>;
   errors: FieldErrors<ModuleCreateFormValues>;
 };
@@ -21,12 +21,11 @@ function ModuleFields({
   register,
   errors,
   children,
-  header,
+  aside,
 }: Readonly<Props>) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col items-start gap-5 sm:flex-row">
-        {header}
         <div className="flex w-full min-w-0 flex-col gap-3 sm:flex-1">
           <FormInput
             label="Titre du module *"
@@ -37,6 +36,7 @@ function ModuleFields({
           />
           {children}
         </div>
+        {aside}
       </div>
 
       <div>
