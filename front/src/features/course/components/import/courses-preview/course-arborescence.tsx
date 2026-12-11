@@ -4,13 +4,10 @@ import {
   FilePen,
   AlertCircle,
   PenLine,
-  Check,
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { editableTitleSchema } from "../../../../../components/UI/editable-title.schema";
+import InlineTitleEditor from "../../../../../components/UI/inline-title-editor";
 import activityIconType from "../../../../../utils/helpers/activity-icon-type";
 import Lesson from "../../../../../utils/interfaces/lesson";
 import ToolTipWarning from "../../../../../components/UI/tooltip-warning/tooltip-warning";
@@ -51,10 +48,6 @@ const CourseArborescence = ({
   onRemoveActivity,
 }: Props) => {
   const [editingId, setEditingId] = useState<string | null>(null);
-  const titleForm = useForm({
-    resolver: zodResolver(editableTitleSchema),
-    defaultValues: { title: "" },
-  });
 
   if (!activeCourse)
     return (
@@ -70,29 +63,6 @@ const CourseArborescence = ({
       </div>
     );
   }
-
-  const startEditing = (id: string, currentTitle: string) => {
-    setEditingId(id);
-    titleForm.reset({ title: currentTitle });
-  };
-
-  /** Un titre vide abandonne la modification et garde l'ancien titre. */
-  const saveTitle = (onValid: (title: string) => void) =>
-    void titleForm.handleSubmit(
-      ({ title }) => {
-        onValid(title);
-        setEditingId(null);
-      },
-      () => setEditingId(null),
-    )();
-
-  const saveLessonTitle = (lessonId: number) =>
-    saveTitle((title) => onUpdateLessonTitle(activeCourse.id, lessonId, title));
-
-  const saveActivityTitle = (lessonId: number, activityId: number) =>
-    saveTitle((title) =>
-      onUpdateActivityTitle(activeCourse.id, lessonId, activityId, title),
-    );
 
   return (
     <div className="flex flex-col gap-3 text-sm p-1">
@@ -129,28 +99,16 @@ const CourseArborescence = ({
                       className="flex items-center gap-1 w-full"
                       onClick={(e) => e.preventDefault()}
                     >
-                      <input
-                        type="text"
-                        {...titleForm.register("title")}
-                        aria-label="Titre de la leçon"
-                        className="input input-xs input-bordered w-full"
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" && lesson.id)
-                            saveLessonTitle(lesson.id);
-                          e.stopPropagation();
+                      <InlineTitleEditor
+                        initialTitle={lesson.title}
+                        label="Titre de la leçon"
+                        onSave={(title) => {
+                          if (lesson.id)
+                            onUpdateLessonTitle(activeCourse.id, lesson.id, title);
+                          setEditingId(null);
                         }}
-                        onClick={(e) => e.stopPropagation()}
-                        autoFocus
+                        onEmpty={() => setEditingId(null)}
                       />
-                      <button
-                        className="btn btn-xs btn-square btn-primary"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (lesson.id) saveLessonTitle(lesson.id);
-                        }}
-                      >
-                        <Check className="w-3.5 h-3.5" />
-                      </button>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2 group/edit w-full">
@@ -164,7 +122,7 @@ const CourseArborescence = ({
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
-                            startEditing(`lesson-${lesson.id}`, lesson.title);
+                            setEditingId(`lesson-${lesson.id}`);
                           }}
                           className="opacity-0 group-hover/edit:opacity-100 transition-opacity p-1 hover:bg-base-300 rounded"
                         >
@@ -211,26 +169,21 @@ const CourseArborescence = ({
                             <span className="shrink-0">
                               {activityIconType(activity.type)}
                             </span>
-                            <input
-                              type="text"
-                              {...titleForm.register("title")}
-                              aria-label="Titre de l'activité"
-                              className="input input-xs input-bordered w-full"
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" && lesson.id)
-                                  saveActivityTitle(lesson.id, activity.id);
-                              }}
-                              autoFocus
-                            />
-                            <button
-                              className="btn btn-xs btn-square btn-primary"
-                              onClick={() => {
+                            <InlineTitleEditor
+                              initialTitle={activity.title ?? ""}
+                              label="Titre de l'activité"
+                              onSave={(title) => {
                                 if (lesson.id)
-                                  saveActivityTitle(lesson.id, activity.id);
+                                  onUpdateActivityTitle(
+                                    activeCourse.id,
+                                    lesson.id,
+                                    activity.id,
+                                    title,
+                                  );
+                                setEditingId(null);
                               }}
-                            >
-                              <Check className="w-3.5 h-3.5" />
-                            </button>
+                              onEmpty={() => setEditingId(null)}
+                            />
                           </div>
                         ) : (
                           <button
@@ -251,10 +204,7 @@ const CourseArborescence = ({
                               onClick={(e) => {
                                 e.stopPropagation();
                                 if (activity.title)
-                                  startEditing(
-                                    `activity-${activity.id}`,
-                                    activity.title,
-                                  );
+                                  setEditingId(`activity-${activity.id}`);
                               }}
                               className="opacity-0 group-hover/act:opacity-100 p-1 hover:bg-base-300 rounded cursor-pointer"
                             >

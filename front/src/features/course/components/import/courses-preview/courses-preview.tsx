@@ -1,12 +1,10 @@
 import { formatTitle } from "../../../../../utils/helpers/text-helpers";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { editableTitleSchema } from "../../../../../components/UI/editable-title.schema";
+import InlineTitleEditor from "../../../../../components/UI/inline-title-editor";
 import Header from "../../../../../components/headers/Header";
 import FileUpload from "../../../../../components/UI/file-upload/FileUpload";
 import PreviewActivitiesFromImport from "./preview-activities-from-import";
-import { Eye, BookOpen, PenLine, Check, FilePlus2 } from "lucide-react";
+import { Eye, BookOpen, PenLine, FilePlus2 } from "lucide-react";
 import QuestionMarkTooltip from "../../../../../components/UI/question-mark-tooltip/question-mark-tooltip";
 import SelectableCard from "../../../../../components/UI/selectable-card";
 import { CourseImport } from "../../../hooks/useImportCourses";
@@ -61,11 +59,6 @@ const CoursesPreview = ({
     useState<ActivityImport | null>(null);
 
   const [isEditingCourseTitle, setIsEditingCourseTitle] = useState(false);
-  const titleForm = useForm({
-    resolver: zodResolver(editableTitleSchema),
-    defaultValues: { title: "" },
-  });
-  const titleError = titleForm.formState.errors.title;
   const selectedCourse =
     importedCourses?.find((course) => course.id === selectedCourseId) ??
     importedCourses?.[0] ??
@@ -84,15 +77,8 @@ const CoursesPreview = ({
   const handlePreviewCourse = (course: CourseImport) => {
     setSelectedCourseId(course.id);
     setSelectedActivity(null);
-    titleForm.reset({ title: course.title });
     setIsEditingCourseTitle(false);
   };
-
-  const handleSaveCourseTitle = titleForm.handleSubmit(({ title }) => {
-    if (!selectedCourse) return;
-    onUpdateCourseTitle(selectedCourse.id, title);
-    setIsEditingCourseTitle(false);
-  });
 
   return (
     <div className="flex flex-col gap-6 ml-5">
@@ -186,25 +172,16 @@ const CoursesPreview = ({
                     </h3>
                     {isEditingCourseTitle ? (
                       <div className="flex items-center gap-1 w-full">
-                        <input
-                          type="text"
-                          {...titleForm.register("title")}
-                          aria-label="Titre du cours"
-                          aria-invalid={Boolean(titleError)}
-                          className="input input-xs input-bordered w-full"
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") void handleSaveCourseTitle();
+                        <InlineTitleEditor
+                          // La clé repart du bon titre quand on change de cours.
+                          key={selectedCourse.id}
+                          initialTitle={selectedCourse.title}
+                          label="Titre du cours"
+                          onSave={(title) => {
+                            onUpdateCourseTitle(selectedCourse.id, title);
+                            setIsEditingCourseTitle(false);
                           }}
-                          autoFocus
                         />
-                        <button
-                          className="btn btn-xs btn-square btn-primary"
-                          type="button"
-                          aria-label="Enregistrer le titre"
-                          onClick={() => void handleSaveCourseTitle()}
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                        </button>
                       </div>
                     ) : (
                       <div className="flex items-center gap-2 w-full group">
@@ -212,10 +189,7 @@ const CoursesPreview = ({
                           {formatTitle(selectedCourse.title)}
                         </span>
                         <button
-                          onClick={() => {
-                            titleForm.reset({ title: selectedCourse.title });
-                            setIsEditingCourseTitle(true);
-                          }}
+                          onClick={() => setIsEditingCourseTitle(true)}
                           className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-base-200 rounded"
                         >
                           <PenLine className="w-3 h-3 text-base-content/60" />
