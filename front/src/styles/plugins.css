@@ -1,0 +1,40 @@
+/* Plugins Tailwind, dont la configuration de DaisyUI et la liste des thèmes activés. */
+
+@plugin "@tailwindcss/typography";
+
+@plugin "daisyui" {
+    logs: false;
+    exclude: rootscrollgutter;
+    themes:
+        /* Thèmes clairs */
+        classic --default,
+        ocean,
+        linen,
+        sage,
+        lavender,
+        sunrise,
+        glacier,
+        sand,
+        pearl,
+        mint,
+        blossom,
+        sky,
+        lemon,
+        clay,
+        ice,
+        paper,
+        /* Thèmes sombres */ classic-dark,
+        aurora,
+        ember,
+        graphite,
+        plum,
+        moss,
+        cobalt,
+        midnight,
+        forest-night,
+        amethyst,
+        storm,
+        wine,
+        teal-night,
+        obsidian;
+}

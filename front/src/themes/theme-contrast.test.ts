@@ -19,7 +19,8 @@ const readStylesheet = (relativePath: string) =>
   readFileSync(new URL(relativePath, import.meta.url), "utf8");
 
 const themes = parseThemes([
-  readStylesheet("../index.css"),
+  readStylesheet("./core-light-themes.css"),
+  readStylesheet("./core-dark-themes.css"),
   readStylesheet("./light-themes.css"),
   readStylesheet("./dark-themes.css"),
 ]);

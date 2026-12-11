@@ -16,9 +16,12 @@ import {
   parseThemes,
 } from "../src/themes/theme-contrast.ts";
 
-const STYLESHEETS = ["../src/index.css", "../src/themes/light-themes.css", "../src/themes/dark-themes.css"].map(
-  (relativePath) => fileURLToPath(new URL(relativePath, import.meta.url)),
-);
+const STYLESHEETS = [
+  "../src/themes/core-light-themes.css",
+  "../src/themes/core-dark-themes.css",
+  "../src/themes/light-themes.css",
+  "../src/themes/dark-themes.css",
+].map((relativePath) => fileURLToPath(new URL(relativePath, import.meta.url)));
 
 // Affichage en console uniquement : formatNumber est réservé à l'interface.
 const roundTwo = (value: number) => Math.round(value * 100) / 100;

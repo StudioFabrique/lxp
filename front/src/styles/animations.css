@@ -1,0 +1,21 @@
+/* Animations et leurs utilitaires. */
+
+/*
+ * Un chargement rapide ne doit pas faire clignoter son squelette : il occupe sa place
+ * tout de suite, mais n'apparaît que si l'attente se prolonge.
+ */
+@utility skeleton-delayed {
+    animation: skeleton-appear 200ms ease-in 300ms backwards;
+}
+
+@keyframes skeleton-appear {
+    from {
+        opacity: 0;
+    }
+}
+
+/* Entrée en fondu de la barre latérale et du tableau de bord (connexion, rechargement, fin de la présentation). */
+@keyframes app-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
