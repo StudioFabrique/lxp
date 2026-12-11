@@ -36,7 +36,7 @@ const pathway = (title: string, modules: readonly ExampleNode[]): ExampleNode =>
   title,
   children: modules,
   details: {
-    "parcours.groupes": ["Promotion automne 2026"],
+    "parcours.groupes": [`Promotion automne ${new Date().getFullYear()}`],
     "parcours.competences": modules.map((item) => item.title),
   },
 });
