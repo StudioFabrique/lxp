@@ -138,7 +138,7 @@ export default function EditCourseModal({
     <ModifiedFieldsProvider control={form.control}>
     <dialog className="modal modal-open z-[100]">
       <div className="modal-box flex max-h-[90vh] max-w-[45vw] flex-col overflow-hidden p-0">
-        <div className="flex items-center justify-between border-b border-base-300 px-6 py-4">
+        <div className="flex items-center justify-between px-6 py-4">
           <div>
             <h3 className="text-lg font-bold">Modifier le cours</h3>
             <p className="text-sm text-base-content/60 first-letter:uppercase">
@@ -181,7 +181,7 @@ export default function EditCourseModal({
             />
           </label>
 
-          <label className="flex cursor-pointer items-center justify-between gap-3 border-y border-base-300 py-4">
+          <label className="flex cursor-pointer items-center justify-between gap-3">
             <span className="block text-sm font-semibold">
               Visible par les apprenants<ModifiedIndicator name="visibility" />
             </span>
@@ -234,7 +234,7 @@ export default function EditCourseModal({
           />
         </form>
 
-        <div className="flex justify-end gap-3 border-t border-base-300 bg-base-100 px-6 py-4">
+        <div className="flex justify-end gap-3 bg-base-100 px-6 py-4">
           <button type="button" className="btn btn-ghost" onClick={onClose}>
             Annuler
           </button>

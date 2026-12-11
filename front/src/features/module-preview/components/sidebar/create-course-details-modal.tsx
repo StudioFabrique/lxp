@@ -80,7 +80,7 @@ export default function CreateCourseDetailsModal({
       <div
         className="modal-box flex max-h-[90vh] w-11/12 max-w-3xl flex-col overflow-hidden p-0"
       >
-        <div className="flex items-center justify-between border-b border-base-300 px-6 py-4">
+        <div className="flex items-center justify-between px-6 py-4">
           <div>
             <h3 className="text-lg font-bold">Ajouter un cours</h3>
             <p className="text-sm text-base-content/60">
@@ -179,7 +179,7 @@ export default function CreateCourseDetailsModal({
             errors={form.formState.errors.assignment} value={assignment} onChange={setAssignment} />
         </form>
 
-        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-base-300 px-6 py-4">
+        <div className="flex flex-wrap items-center justify-end gap-3 px-6 py-4">
           {submitBlockReason ? (
             <output className="block mr-auto min-w-0 text-sm text-base-content/80">
               {submitBlockReason}
