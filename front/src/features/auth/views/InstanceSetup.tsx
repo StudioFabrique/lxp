@@ -31,6 +31,7 @@ import {
 import EmailTemplateSettings, {
   type EmailTemplateId,
 } from "../../profile/components/email-template-settings";
+import { useAuthExit } from "../hooks/useAuthExit";
 import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 const DEFAULT_NAME = "ANDRIA";
@@ -39,6 +40,7 @@ const LAST_STEP = 3;
 
 export default function InstanceSetup() {
   const navigate = useNavigate();
+  const { play: playExit } = useAuthExit(false);
   const reduceMotion = useReducedMotion();
   const queryClient = useQueryClient();
   const settingsQuery = useQuery({
@@ -99,7 +101,7 @@ export default function InstanceSetup() {
       void queryClient.invalidateQueries({
         queryKey: profileKeys.instanceLogo(),
       });
-      navigate("/admin", { replace: true });
+      void playExit().then(() => navigate("/admin", { replace: true }));
     },
     onError: (error: unknown) => {
       toast.error(getApiErrorMessage(error, "La configuration a échoué."));

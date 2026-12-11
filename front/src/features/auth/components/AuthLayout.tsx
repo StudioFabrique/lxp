@@ -6,7 +6,7 @@ import AuthAnimatedLogo from "./AuthAnimatedLogo";
 import AndriaLogoLightMode from "../../../assets/andria-logo/logo-lightmode.svg";
 import AndriaLogoDarkMode from "../../../assets/andria-logo/logo-darkmode.svg";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from "react";
-import { LoaderCircle, Sun, Moon, LogOut } from "lucide-react";
+import { Sun, Moon, LogOut } from "lucide-react";
 import { ThemeContext } from "../../../store/ThemeProvider";
 import { AuthContext } from "../../../store/AuthProvider";
 import { useDemoMode } from "../../../store/DemoContext";
@@ -21,7 +21,15 @@ import ReleaseNotesModal from "../../../components/UI/ReleaseNotesModal";
 import { currentRelease } from "../../../config/release-notes";
 import { AuthHeaderActionContext } from "./AuthHeaderActionContext";
 import { AuthIntroContext } from "./AuthIntroContext";
+import { AuthExitContext } from "./AuthExitContext";
+import { isIntroStillPending } from "../../intro-presentation/intro-presentation-status";
+import { setIntroFirstRunHint } from "../../intro-presentation/intro-first-run-hint";
 import { AuthChatbotTransitionContext, type ChatbotMemory, type ChatbotMemoryAccess } from "./AuthChatbotTransitionContext";
+
+/** Le panneau de droite glisse hors de l'écran, puis la partie gauche s'efface. */
+const EXIT_DURATION_MS = 1400;
+const EXIT_COLUMN_TRANSITION =
+  "translate 1.1s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.7s ease 0.6s";
 
 const AuthLayout = ({ children, setupStyle = false }: PropsWithChildren<{ setupStyle?: boolean }>) => {
   const reduceMotion = useReducedMotion();
@@ -35,8 +43,8 @@ const AuthLayout = ({ children, setupStyle = false }: PropsWithChildren<{ setupS
     setIntroAvatar: rect => { chatbotPosition.current.introAvatar = rect; },
   }), []);
   const { theme, toggleTheme } = useContext(ThemeContext);
-  const { isLoggedIn, isLoading, isAppInitialized, logout } = useContext(AuthContext);
-  const { isConfigLoaded } = useDemoMode();
+  const { isLoggedIn, isAppInitialized, logout, user } = useContext(AuthContext);
+  const { isConfigLoaded, demoMode } = useDemoMode();
   const isSessionLoading = !(isAppInitialized && isConfigLoaded);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [showReleaseNotes, setShowReleaseNotes] = useState(false);
@@ -50,6 +58,40 @@ const AuthLayout = ({ children, setupStyle = false }: PropsWithChildren<{ setupS
     setIntroActive(active);
   }, []);
   const { background, isFailed } = useAuthBackground(theme);
+  const isExitAnimated =
+    !reduceMotion &&
+    !demoMode &&
+    Boolean(user) &&
+    isIntroStillPending(user?.onboarding?.status ?? "pending");
+  const [isLeaving, setIsLeaving] = useState(false);
+  const exitRef = useRef<Promise<void> | null>(null);
+  const playExit = useCallback(() => {
+    if (!isExitAnimated) return Promise.resolve();
+    exitRef.current ??= new Promise<void>((resolve) => {
+      setIsLeaving(true);
+      // L'écran de chargement qui peut suivre reste uni, comme la séquence qu'il précède.
+      setIntroFirstRunHint(true);
+      window.setTimeout(resolve, EXIT_DURATION_MS);
+    });
+    return exitRef.current;
+  }, [isExitAnimated]);
+  const authExit = useMemo(
+    () => ({ isAnimated: isExitAnimated, play: playExit }),
+    [isExitAnimated, playExit],
+  );
+  // L'assistant virtuel est posé hors de la page : il s'efface avec la partie gauche.
+  useEffect(() => {
+    if (!isLeaving) return;
+    document
+      .querySelectorAll<HTMLElement>('[data-chatbot-placement="page"]')
+      .forEach((element) => {
+        element.animate?.([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 600,
+          delay: 500,
+          fill: "forwards",
+        });
+      });
+  }, [isLeaving]);
   const navigate = useNavigate();
   const isStudentOnboarding = pathname === "/student/onboarding";
   const isStaffOnboarding = pathname === "/staff/onboarding";
@@ -109,7 +151,9 @@ const AuthLayout = ({ children, setupStyle = false }: PropsWithChildren<{ setupS
       <div className={cn("grid grid-cols-1 lg:grid-cols-2 w-full overflow-x-clip", isOnboardingLayout && "lg:h-[85vh] lg:min-h-[600px]")}>
         <div
           data-auth-column
-          className={cn("relative flex flex-col items-center px-8 w-full h-full ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none", introPlayed && "transition-transform duration-1100", fullIntro ? "lg:translate-x-1/2" : "lg:translate-none", isOnboardingLayout ? "min-h-[calc(100vh-2rem)] lg:min-h-0 lg:h-full" : "min-h-[calc(100vh-6rem)]")}
+          className={cn("relative flex flex-col items-center px-8 w-full h-full ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none", introPlayed && "transition-transform duration-1100", fullIntro || isLeaving ? "lg:translate-x-1/2" : "lg:translate-none", isOnboardingLayout ? "min-h-[calc(100vh-2rem)] lg:min-h-0 lg:h-full" : "min-h-[calc(100vh-6rem)]", isLeaving && "pointer-events-none opacity-0")}
+          // À la sortie, la colonne rejoint le centre et s'efface une fois bien engagée.
+          style={isLeaving ? { transition: EXIT_COLUMN_TRANSITION } : undefined}
         >
           <div className={cn("absolute right-4 z-10 flex flex-col-reverse items-end gap-1 lg:right-8 lg:flex-row lg:items-center", isStudentOnboarding ? "top-6" : "top-0")}>
             <div ref={setHeaderActionHost} className="contents" />
@@ -170,18 +214,12 @@ const AuthLayout = ({ children, setupStyle = false }: PropsWithChildren<{ setupS
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : 0.15 }}
             >
-              {pathname === "/login" && (isLoading || isLoggedIn) && (
-                <output className="absolute inset-0 z-20 flex items-start justify-center bg-base-100/90 pt-36" aria-live="polite">
-                  <div className="flex items-center gap-3 rounded-lg px-4 py-3 text-base-content">
-                    <LoaderCircle className="size-5 animate-spin text-primary" aria-hidden="true" />
-                    <span className="font-medium">Connexion en cours…</span>
-                  </div>
-                </output>
-              )}
               <AuthHeaderActionContext value={headerActionHost}>
                 <AuthIntroContext value={updateIntroActive}>
                   <AuthChatbotTransitionContext value={chatbotMemory}>
-                  <AuthChatbotProvider>{children ?? <LoginGuard />}</AuthChatbotProvider>
+                  <AuthExitContext value={authExit}>
+                    <AuthChatbotProvider>{children ?? <LoginGuard />}</AuthChatbotProvider>
+                  </AuthExitContext>
                   </AuthChatbotTransitionContext>
                 </AuthIntroContext>
               </AuthHeaderActionContext>
@@ -239,8 +277,12 @@ const AuthLayout = ({ children, setupStyle = false }: PropsWithChildren<{ setupS
         <motion.div
           className="hidden min-w-0 overflow-hidden lg:block"
           initial={false}
-          animate={{ opacity: fullIntro ? 0 : 1, x: fullIntro ? "100%" : "0%" }}
-          transition={{ duration: reduceMotion || fullIntro || !introPlayed ? 0 : 1.1, ease: [0.22, 1, 0.36, 1] }}
+          animate={{ opacity: fullIntro || isLeaving ? 0 : 1, x: fullIntro || isLeaving ? "100%" : "0%" }}
+          transition={
+            isLeaving
+              ? { duration: 0.8, ease: [0.65, 0, 0.35, 1] }
+              : { duration: reduceMotion || fullIntro || !introPlayed ? 0 : 1.1, ease: [0.22, 1, 0.36, 1] }
+          }
           inert={fullIntro}
           aria-hidden={fullIntro || undefined}
         >
