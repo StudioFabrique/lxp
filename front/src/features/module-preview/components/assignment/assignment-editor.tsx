@@ -68,7 +68,7 @@ export default function AssignmentEditor({
     !isNew && !hasChanges ? NO_CHANGES_REASON : (issue ?? undefined);
 
   return (
-    <ModifiedFieldsProvider control={form.control}>
+    <ModifiedFieldsProvider control={form.control} enabled={!isNew}>
       <form className="flex flex-col gap-6" onSubmit={handleSubmit} noValidate>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
