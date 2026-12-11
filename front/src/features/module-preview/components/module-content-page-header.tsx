@@ -30,7 +30,7 @@ export default function ModuleContentPageHeader({
         <PermissionGuard object="lesson" action="update">
           <Link
             className="btn btn-outline btn-primary gap-2"
-            to={`/admin/parcours/edit/${module?.parcoursId}?step=4&moduleId=${module?.id}`}
+            to={`/admin/parcours/edit/${module?.parcoursId}?step=4&moduleId=${module?.id}&edit=true`}
           >
             <PenBox /> Modifier le module
           </Link>

@@ -72,8 +72,9 @@ const ParcoursPreviewModules = (props: ParcoursPreviewModulesProps) => {
                   <ImageActionButton
                     tooltip="Modifier le module"
                     label={`Modifier le module ${module.title}`}
-                    to={`?step=4&moduleId=${module.id}`}
-                    onClick={() => props.onEdit(4)}
+                    // L'adresse seule change l'étape : le faire aussi ici réécrirait l'adresse
+                    // avant la navigation, et le module demandé serait perdu.
+                    to={`?step=4&moduleId=${module.id}&edit=true`}
                   >
                     <Pencil className="size-[1.2em]" />
                   </ImageActionButton>
