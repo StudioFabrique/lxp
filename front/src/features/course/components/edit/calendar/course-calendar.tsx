@@ -11,6 +11,7 @@ import DatesForm from "./dates-form";
 import setId from "../../../helpers/set-id";
 import Module from "../../../../../../src/utils/interfaces/module";
 import { courseApi } from "../../../api/course.api";
+import { getApiErrorMessage } from "../../../../../utils/helpers/api-error-message";
 
 const CourseCalendar = () => {
   const dispatch = useCourseDispatch();
@@ -49,8 +50,8 @@ const CourseCalendar = () => {
     try {
       await courseApi.mutations.addDate(courseId!, tmpDates);
       dispatch({ type: "SET_COURSE_DATES", payload: [...dates, tmpDates] });
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? "Erreur inconnue");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Erreur inconnue"));
     }
     setIsLoading(false);
   };
@@ -59,8 +60,8 @@ const CourseCalendar = () => {
     try {
       await courseApi.mutations.deleteDate(courseId!, id);
       dispatch({ type: "DELETE_COURSE_DATES", payload: id });
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? "Erreur inconnue");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Erreur inconnue"));
     }
   };
 

@@ -1,12 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
-import type { AxiosError } from "axios";
 import toast from "react-hot-toast";
 import { tagApi } from "../api/tag.api";
+import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 
 export function useTagActions(onSuccessCallback: () => void) {
-  const showMutationError = (error: AxiosError<{ message?: string }>) => {
+  const showMutationError = (error: unknown) => {
     toast.error(
-      error.response?.data?.message ?? "Impossible d'enregistrer le tag",
+      getApiErrorMessage(error, "Impossible d'enregistrer le tag"),
     );
   };
 

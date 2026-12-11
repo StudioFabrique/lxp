@@ -11,6 +11,7 @@ import {
   getStoredItemsPerPage,
   storeItemsPerPage,
 } from "../../../components/table/pagination-storage";
+import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 
 /**
  * Interface définissant la structure de l'état de pagination
@@ -170,7 +171,7 @@ const usePaginatedMediatheque = <T>(paginationStorageLocation?: string) => {
       .catch((err) => {
         if (activeRequestId !== requestId.current) return;
         const errorMessage =
-          err?.response?.data?.message ?? "Erreur inconnue";
+          getApiErrorMessage(err, "Erreur inconnue");
         setError(errorMessage);
       })
       .finally(() => {

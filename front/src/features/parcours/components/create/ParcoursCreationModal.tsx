@@ -7,7 +7,6 @@ import { showFormErrors } from "../../../../components/form/form-errors";
 import { formatTitle } from "../../../../utils/helpers/text-helpers";
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import type { AxiosError } from "axios";
 import {
   Copy,
   Layers3,
@@ -44,6 +43,7 @@ import { cn } from "../../../../utils/cn";
 import { formatNumber } from "../../../../utils/helpers/format-number";
 import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 import ModalDetailList from "../../../../components/UI/modal/modal-detail-list";
+import { getApiErrorMessage } from "../../../../utils/helpers/api-error-message";
 
 // À tenir aligné avec la duplication de l'API (post-duplicate-parcours.ts).
 const duplicationDetails = [
@@ -138,10 +138,9 @@ export default function ParcoursCreationModal({
     onSuccess: (data) => {
       navigate(`/admin/parcours/edit/${data.parcoursId}`);
     },
-    onError: (error: AxiosError<{ message?: string }>) => {
+    onError: (error: unknown) => {
       toast.error(
-        error.response?.data?.message ??
-          "Le parcours n'a pas pu être enregistré.",
+        getApiErrorMessage(error, "Le parcours n'a pas pu être enregistré."),
       );
     },
   });
@@ -170,9 +169,9 @@ export default function ParcoursCreationModal({
       }
       navigate(`/admin/parcours/edit/${data.parcoursId}`);
     },
-    onError: (error: AxiosError<{ message?: string }>) => {
+    onError: (error: unknown) => {
       toast.error(
-        error.response?.data?.message ?? "Le parcours n'a pas pu être importé.",
+        getApiErrorMessage(error, "Le parcours n'a pas pu être importé."),
       );
     },
   });

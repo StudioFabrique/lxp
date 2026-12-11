@@ -5,7 +5,7 @@ import { useFormField } from "../../../../components/form/useFormField";
 import { showFormErrors } from "../../../../components/form/form-errors";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { isAxiosError } from "axios";
+import { getApiErrorMessage } from "../../../../utils/helpers/api-error-message";
 import { MessageSquareText } from "lucide-react";
 import Modal from "../../../../components/UI/modal/modal";
 import { indicatorsApi } from "../../api/indicators.api";
@@ -159,10 +159,10 @@ export default function AnalysisFeedbackForm({
             </label>
             {mutation.isError ? (
               <p role="alert" className="text-error">
-                {isAxiosError(mutation.error)
-                  ? (mutation.error.response?.data?.message ??
-                    "Impossible d'enregistrer le retour.")
-                  : "Impossible d'enregistrer le retour."}
+                {getApiErrorMessage(
+                  mutation.error,
+                  "Impossible d'enregistrer le retour.",
+                )}
               </p>
             ) : null}
             {mutation.isSuccess ? (

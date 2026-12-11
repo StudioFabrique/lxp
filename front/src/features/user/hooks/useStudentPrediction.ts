@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { isAxiosError } from "axios";
+import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 import toast from "react-hot-toast";
 import { indicatorsApi } from "../api/indicators.api";
 
@@ -11,11 +11,7 @@ const DEFAULT_ERROR = "Le modèle de prédiction n'a pas pu être interrogé.";
  * inconnue » n'aiderait personne à savoir quoi faire.
  */
 function predictionErrorMessage(error: unknown): string {
-  if (isAxiosError<{ message?: string }>(error)) {
-    return error.response?.data?.message ?? DEFAULT_ERROR;
-  }
-
-  return DEFAULT_ERROR;
+  return getApiErrorMessage(error, DEFAULT_ERROR);
 }
 
 /**
