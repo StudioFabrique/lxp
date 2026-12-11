@@ -1,0 +1,49 @@
+/* Ajustements propres à un composant : en-têtes de page, menus, infobulles. */
+
+/* data-tip tooltips are rendered in a page-level layer so cards cannot clip them. */
+.tooltip[data-tip]::before,
+.tooltip[data-tip]::after {
+    display: none;
+}
+
+.header-actions-main .btn:not(.btn-circle) {
+    min-height: 2.75rem;
+    height: auto;
+    padding-inline: 1rem;
+    gap: 0.5rem;
+    font-weight: 600;
+    white-space: normal;
+    text-align: center;
+}
+
+.header-actions-main .btn svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+    margin-inline: 0;
+}
+
+/* Keep page headers subtly distinct from card surfaces. */
+.themed-page-header {
+    background-color: color-mix(in oklab, var(--color-base-200) 95%, var(--color-primary));
+    border-color: color-mix(in oklab, var(--color-base-300) 85%, var(--color-primary));
+}
+
+.theme-tinted-dropdown {
+    background-color: color-mix(in oklab, var(--color-base-200) 95%, var(--color-primary));
+    border-color: color-mix(in oklab, var(--color-base-300) 60%, var(--color-primary));
+}
+
+.root-activation-content {
+    overflow-y: clip;
+}
+
+.root-activation-content:has(.collapse > input:checked) {
+    overflow-y: auto;
+}
+
+@media (max-width: 1023px), (max-height: 700px) {
+    .root-activation-content {
+        overflow-y: auto;
+    }
+}

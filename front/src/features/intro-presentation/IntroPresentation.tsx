@@ -13,9 +13,10 @@ import IntroMobileScene from "./IntroMobileScene";
 import IntroOverviewScene from "./IntroOverviewScene";
 import IntroSceneHeading from "./IntroSceneHeading";
 import IntroSkipConfirmModal from "./IntroSkipConfirmModal";
+import { useExitPrompt } from "../../components/UI/unsaved-changes/useExitPrompt";
 import { useIntroPresentation } from "./useIntroPresentation";
 import { useIntroSpaceReady } from "./useIntroSpaceReady";
-import { useIsMobile } from "../../hooks/useMediaQuery";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 type Props = {
   isSaving: boolean;
@@ -29,13 +30,13 @@ type Props = {
  * à côté de sa plaque, jusqu'aux activités.
  */
 const IntroPresentation = ({ isSaving, onSkip, onComplete }: Props) => {
-  const { setChatbotHidden } = useIntroPresentation();
+  const { setChatbotHidden, needsSkipConfirmation } = useIntroPresentation();
   const { cards, isLoading, onSelectChild, formationOptions, selectedFormationId, onSelectFormation } = useIntroCards(true);
   // Les titres réels sont attendus, mais jamais plus de quelques secondes.
   const isReady = useIntroSpaceReady(isLoading);
-  // Sur mobile, une scène dédiée remplace celle du bureau (défilement, mesures et assistant à côté des plaques).
-  const isMobile = useIsMobile();
-  const Scene = isMobile ? IntroMobileScene : IntroOverviewScene;
+  // Sous `lg`, la scène du bureau n'a plus la place de ses deux colonnes : la scène à une colonne la remplace.
+  const isNarrow = useMediaQuery("(max-width: 1023px)");
+  const Scene = isNarrow ? IntroMobileScene : IntroOverviewScene;
   const rootRef = useRef<HTMLElement>(null);
   const [isSkipConfirmOpen, setIsSkipConfirmOpen] = useState(false);
   // Position et geste de l’assistant virtuel, conservés d'une étape à l'autre pour qu'il se déplace au lieu de réapparaître.
@@ -52,6 +53,22 @@ const IntroPresentation = ({ isSaving, onSkip, onComplete }: Props) => {
       setIntroAvatar: (rect) => { memory.current.introAvatar = rect; },
     }),
     [],
+  );
+
+  // Quitter la page par un lien revient à passer la présentation : même confirmation que le bouton.
+  useExitPrompt(
+    needsSkipConfirmation
+      ? ({ leave, stay }) => (
+          <IntroSkipConfirmModal
+            isSaving={isSaving}
+            onCancel={stay}
+            onConfirm={() => {
+              onSkip();
+              leave();
+            }}
+          />
+        )
+      : null,
   );
 
   // Pendant toute la présentation, son assistant virtuel remplace celui de l'application.
@@ -102,7 +119,9 @@ const IntroPresentation = ({ isSaving, onSkip, onComplete }: Props) => {
         type="button"
         className="btn btn-ghost btn-xs absolute bottom-4 left-4 z-10 h-6 min-h-0 gap-1 px-2 text-[0.7rem] font-normal"
         disabled={isSaving}
-        onClick={() => setIsSkipConfirmOpen(true)}
+        onClick={() =>
+          needsSkipConfirmation ? setIsSkipConfirmOpen(true) : onSkip()
+        }
       >
         <SkipForward className="size-3" aria-hidden="true" />
         Passer la présentation

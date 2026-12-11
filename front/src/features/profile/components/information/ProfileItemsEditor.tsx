@@ -109,6 +109,7 @@ export default function ProfileItemsEditor({
           <>
             <div className="join flex">
               <input
+                aria-invalid={Boolean(passionError)}
                 className="input input-bordered join-item min-w-0 flex-1"
                 value={passion}
                 onChange={(event) => {
@@ -184,6 +185,7 @@ export default function ProfileItemsEditor({
           <>
             <div className="join flex">
               <input
+                aria-invalid={Boolean(urlError)}
                 className="input input-bordered join-item min-w-0 flex-1"
                 type="url"
                 value={url}

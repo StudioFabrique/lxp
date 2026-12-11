@@ -111,7 +111,7 @@ export default function TeacherAssignments() {
       </div>
 
       {query.isPending && (
-        <Loader variant="cards" label="Chargement des devoirs" />
+        <Loader variant="block" label="Chargement des devoirs" />
       )}
       {!query.isPending && query.isError && (
         <ErrorStatePlaceholder

@@ -71,7 +71,7 @@ describe("ParcoursPreviewModules", () => {
     expect(markup).not.toContain("Ajouter des compétences");
     expect(markup).not.toContain("Retirer le membre de l&#x27;équipe pédagogique");
     expect(markup).not.toContain("Retirer la compétence");
-    expect(markup).toContain("?step=4&amp;moduleId=7");
+    expect(markup).toContain("?step=4&amp;moduleId=7&amp;edit=true");
   });
 
   it("signale l'absence de modules", () => {
@@ -117,7 +117,8 @@ describe("ParcoursPreviewModules", () => {
     expect(markup).toContain("flex items-center gap-2");
   });
 
-  it("redéclenche l'étape Modules à chaque clic sur Modifier", async () => {
+  it("demande par l'adresse la modification du module cliqué", async () => {
+    const CurrentLocation = () => <output>{useLocation().search}</output>;
     const container = document.createElement("div");
     document.body.appendChild(container);
     const root = createRoot(container);
@@ -126,6 +127,7 @@ describe("ParcoursPreviewModules", () => {
     await act(async () => {
       root.render(
         <MemoryRouter initialEntries={["/admin/parcours/edit/12?step=7"]}>
+          <CurrentLocation />
           <Routes>
             <Route
               path="/admin/parcours/edit/:id"
@@ -140,11 +142,10 @@ describe("ParcoursPreviewModules", () => {
       '[aria-label="Modifier le module Module illustré"]',
     );
     await act(async () => editLink?.click());
-    await act(async () => editLink?.click());
 
-    expect(onEdit).toHaveBeenCalledTimes(2);
-    expect(onEdit).toHaveBeenNthCalledWith(1, 4);
-    expect(onEdit).toHaveBeenNthCalledWith(2, 4);
+    expect(container.querySelector("output")?.textContent).toBe("?step=4&moduleId=7&edit=true");
+    // L'étape suit l'adresse : la changer aussi ici ferait perdre le module demandé.
+    expect(onEdit).not.toHaveBeenCalled();
 
     await act(async () => root.unmount());
     container.remove();

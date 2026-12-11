@@ -9,9 +9,9 @@ const QUIZ_HELP =
   "Obligatoire pour enregistrer le module, même sans IA : ces instructions servent à générer le quiz diagnostique. Exemple : questionnaire diagnostique en français, au ton clair et pédagogique, centré sur les prérequis et composé uniquement de questions auto-corrigeables.";
 
 type Props = {
-  /** Champ affiché à côté du titre (ex. durée du module). */
+  /** Champ affiché sous le titre (ex. durée du module). */
   children?: React.ReactNode;
-  /** Contenu affiché en tête du formulaire, à gauche (ex. image du module). */
+  /** Contenu affiché à gauche du titre (ex. image du module). */
   header?: React.ReactNode;
   register: UseFormRegister<ModuleCreateFormValues>;
   errors: FieldErrors<ModuleCreateFormValues>;
@@ -25,10 +25,9 @@ function ModuleFields({
 }: Readonly<Props>) {
   return (
     <div className="flex flex-col gap-3">
-      {header}
-
-      <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2">
-        <div className="min-w-0">
+      <div className="flex flex-col items-start gap-5 sm:flex-row">
+        {header}
+        <div className="flex w-full min-w-0 flex-col gap-3 sm:flex-1">
           <FormInput
             label="Titre du module *"
             name="title"
@@ -36,8 +35,8 @@ function ModuleFields({
             register={register}
             error={errors.title}
           />
+          {children}
         </div>
-        {children}
       </div>
 
       <div>

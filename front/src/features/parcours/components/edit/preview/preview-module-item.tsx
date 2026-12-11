@@ -53,7 +53,7 @@ const PreviewModuleItem = (props: PreviewModuleItemProps) => {
         <p className="text-xs">{dates}</p>
         <p className="text-xs xl:text-sm font-bold">{text}</p>
         <Link
-          to={`?step=4&moduleId=${module.id}`}
+          to={`?step=4&moduleId=${module.id}&edit=true`}
           reloadDocument
           className="self-end btn btn-sm btn-ghost tooltip tooltip-left"
         >

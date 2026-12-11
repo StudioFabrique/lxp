@@ -12,6 +12,7 @@ import FollowUpFormEditor from "../components/FollowUpFormEditor";
 import { toFormValues } from "../follow-up-form.schema";
 import type { FollowUpFormPayload } from "../follow-up-form.types";
 import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
+import { skipUnsavedChangesWarning } from "../../../components/UI/unsaved-changes/unsaved-changes";
 
 export default function FollowUpFormEdit() {
   const formId = Number(useParams().formId);
@@ -28,6 +29,7 @@ export default function FollowUpFormEdit() {
     onSuccess: async () => {
       toast.success("Formulaire de suivi enregistré.");
       await queryClient.invalidateQueries({ queryKey: followUpFormKeys.all });
+      skipUnsavedChangesWarning();
       await navigate(followUpFormListPath);
     },
     onError: (error) =>

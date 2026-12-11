@@ -10,6 +10,8 @@ export function chooseChatbotPlacement(
   area: ChatbotRect = { left: 0, top: 0, ...viewport },
   preferred?: ChatbotPoint,
   previous?: ChatbotPoint | null,
+  /** Position actuelle à quitter le moins possible : l'emplacement libre le plus proche l'emporte. */
+  near?: ChatbotPoint | null,
 ): ChatbotPoint | null {
   const margin = 20;
   const clearance = 16;
@@ -18,6 +20,10 @@ export function chooseChatbotPlacement(
   const verticalSpace = Math.max(area.height - size.height - margin * 2, 0);
   if (horizontalSpace < 0 || area.height < size.height) return null;
   const candidates: ChatbotPoint[] = [];
+  const nearest = (points: ChatbotPoint[], target: ChatbotPoint): ChatbotPoint | null =>
+    [...points].sort((a, b) =>
+      Math.hypot(a.left - target.left, a.top - target.top) -
+      Math.hypot(b.left - target.left, b.top - target.top))[0] ?? null;
   const left = area.left + (area.width - size.width) / 2;
   const blocking = obstacles
     .filter(rect => left < rect.left + rect.width + clearance && left + size.width + clearance > rect.left)
@@ -38,6 +44,7 @@ export function chooseChatbotPlacement(
     const centred = gaps
       .sort((a, b) => b.height - a.height)
       .map(gap => ({ left, top: gap.top + (gap.height - size.height) / 2 }));
+    if (near) return nearest(centred, near);
     const moved = previous ? centred.filter(point => Math.hypot(point.left - previous.left, point.top - previous.top) > 24) : centred;
     return moved[0] ?? centred[0] ?? null;
   }
@@ -55,6 +62,7 @@ export function chooseChatbotPlacement(
       );
       if (!overlaps) candidates.push(point);
   }
+  if (near) return nearest(candidates, near);
   const different = previous ? candidates.filter(point => Math.hypot(point.left - previous.left, point.top - previous.top) > 24) : candidates;
   const available = different.length ? different : candidates;
   return available[Math.min(available.length - 1, Math.floor(random * available.length))] ?? null;

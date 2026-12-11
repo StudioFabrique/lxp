@@ -122,6 +122,7 @@ export default function ResourceForm({
         </label>
         <span className="flex items-center gap-x-2 w-full">
           <input
+            aria-invalid={Boolean(data.errors.tags)}
             className={style}
             type="text"
             name="tag"

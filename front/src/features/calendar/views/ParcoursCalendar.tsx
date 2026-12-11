@@ -1,7 +1,7 @@
 import { formatTitle } from "../../../utils/helpers/text-helpers";
 import { useMemo, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { Link, useLocation } from "react-router";
 import { ArrowRight, X } from "lucide-react";
@@ -80,6 +80,8 @@ export function ParcoursCalendar({
           `/course/calendar/parcours/${parcours.id}`,
         )
       ).data,
+    // Le calendrier précédent reste affiché pendant le changement de parcours.
+    placeholderData: keepPreviousData,
   });
   const saveColor = async (courseId: number, color: CalendarColor) => {
     if (colorSaving) return;

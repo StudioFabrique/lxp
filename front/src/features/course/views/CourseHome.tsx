@@ -12,10 +12,10 @@ const CourseHome = () => {
     queryClient.invalidateQueries({ queryKey: ["courses"] });
 
   return (
-    <main className="w-full min-h-screen flex justify-center">
+    <main className="w-full flex justify-center">
       {isLoading ? (
-        <div className="flex items-center">
-          <Loader variant="cards" label="Chargement des cours" />
+        <div className="w-full">
+          <Loader variant="block" label="Chargement des cours" />
         </div>
       ) : (
         <div className="w-full">

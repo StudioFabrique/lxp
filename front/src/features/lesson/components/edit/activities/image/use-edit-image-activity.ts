@@ -13,6 +13,7 @@ import type SuccessWithMessage from "../../../../../../../src/utils/interfaces/s
 import { useHasFormChanges } from "../../../../../../components/form/useHasFormChanges";
 import { confirmChanges } from "../../../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 const useEditImageActivity = (
   activity: Activity | undefined,
@@ -49,21 +50,29 @@ const useEditImageActivity = (
   const { lessonId, resourceId } = useParams();
   const [selectedImage, setSelectedImage] = useFormField(form, "selectedImage");
 
+  const listChanges = (formValues: ImageFormValues) => {
+    const changes = describeChanges(
+      form.formState.defaultValues,
+      formValues,
+      {
+        title: "Titre",
+        description: "Description",
+      },
+    );
+    const saved = form.formState.defaultValues?.selectedImage;
+    if (formValues.file || formValues.selectedImage !== saved) {
+      changes.push({ label: "Image" });
+    }
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    activity ? listChanges(form.getValues()) : [],
+  );
+
   const handleSubmit = rhfHandleSubmit(async (formValues) => {
     if (isLoading) return;
     if (activity) {
-      const changes = describeChanges(
-        form.formState.defaultValues,
-        formValues,
-        {
-          title: "Titre",
-          description: "Description",
-        },
-      );
-      const saved = form.formState.defaultValues?.selectedImage;
-      if (formValues.file || formValues.selectedImage !== saved) {
-        changes.push({ label: "Image" });
-      }
+      const changes = listChanges(formValues);
       if (!(await confirmChanges(changes))) return;
     }
     const dataToSend = {

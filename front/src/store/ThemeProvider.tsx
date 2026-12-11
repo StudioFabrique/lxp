@@ -21,12 +21,14 @@ type ThemeContextType = {
   chooseTheme: (newTheme: string, mode: "light" | "dark") => void;
   availableLightThemes: readonly string[];
   availableDarkThemes: readonly string[];
+  setEnabledThemes: (enabledThemes: readonly string[]) => void;
 };
 
 const ThemeContext = createContext<ThemeContextType>({
   theme: "light",
   toggleTheme: () => {},
   chooseTheme: () => {},
+  setEnabledThemes: () => {},
   availableLightThemes: defaultEnabledThemes.filter((theme) => lightThemes.includes(theme as never)),
   availableDarkThemes: defaultEnabledThemes.filter((theme) => darkThemes.includes(theme as never)),
 });
@@ -91,6 +93,11 @@ const ThemeProvider = ({ children }: PropsWithChildren) => {
     [availableDarkThemes, availableLightThemes],
   );
 
+  const setEnabledThemes = useCallback((enabledThemes: readonly string[]) => {
+    setAvailableLightThemes(lightThemes.filter((item) => enabledThemes.includes(item)));
+    setAvailableDarkThemes(darkThemes.filter((item) => enabledThemes.includes(item)));
+  }, []);
+
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
       const newTheme = prev === "light" ? "dark" : "light";
@@ -135,8 +142,8 @@ const ThemeProvider = ({ children }: PropsWithChildren) => {
   }, [theme]);
 
   const contextValue = useMemo(
-    () => ({ theme, toggleTheme, chooseTheme, availableLightThemes, availableDarkThemes }),
-    [theme, toggleTheme, chooseTheme, availableLightThemes, availableDarkThemes],
+    () => ({ theme, toggleTheme, chooseTheme, availableLightThemes, availableDarkThemes, setEnabledThemes }),
+    [theme, toggleTheme, chooseTheme, availableLightThemes, availableDarkThemes, setEnabledThemes],
   );
 
   return (

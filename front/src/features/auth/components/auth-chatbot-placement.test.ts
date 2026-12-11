@@ -24,6 +24,13 @@ describe("emplacement aléatoire du dialogue dans la page", () => {
     }
   });
 
+  it("reste au plus près de la position actuelle après un redimensionnement", () => {
+    const near = { left: 590, top: 700 };
+    for (const random of [0, 0.5, 0.99]) {
+      expect(chooseChatbotPlacement(viewport, size, [], random, undefined, undefined, null, near)).toEqual({ left: 590, top: 760 });
+    }
+  });
+
   it("garde les mêmes coordonnées tant que la page et le tirage ne changent pas", () => {
     expect(chooseChatbotPlacement(viewport, size, [], 0.4)).toEqual(chooseChatbotPlacement(viewport, size, [], 0.4));
   });

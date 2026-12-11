@@ -109,6 +109,7 @@ const UserFormInformations = ({
       <span className="flex flex-col gap-y-2">
         <label htmlFor="user-nickname">Pseudo<ModifiedIndicator name="nickname" /></label>
         <input
+          aria-invalid={nicknameError && nickname.length > 0}
           id="user-nickname"
           className={inputStyle(nicknameError && nickname.length > 0)}
           type="text"

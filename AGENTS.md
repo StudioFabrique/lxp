@@ -92,6 +92,10 @@ const inputClassName = cn("input input-bordered", hasError && "input-error");
 - Ne pas utiliser `toFixed` ni `new Intl.NumberFormat` pour l'affichage : une règle ESLint (`no-restricted-syntax`) les interdit. Ne pas formater les années, identifiants, codes ni valeurs transmises à une API ou à un attribut non affiché.
 - Les dates restent formatées par `front/src/utils/helpers/locale-date.ts`.
 
+## Frontend : organisation des styles
+
+- `front/src/index.css` ne contient que des imports. Ajouter une règle dans le fichier de `front/src/styles/` qui correspond à son rôle : `base.css` (éléments HTML), `forms.css` (champs), `components.css` (ajustements d'un composant), `utilities.css` (utilitaires Tailwind), `animations.css`, `plugins.css` (plugins Tailwind, dont DaisyUI). Les couleurs de thème restent dans `front/src/themes/`.
+
 ## Frontend : composants et couleurs DaisyUI
 
 - Utiliser autant que possible les composants et classes DaisyUI : `btn`, `card`, `modal`, `input`, `select`, `badge`, `alert`, `tabs`, `divider`, etc.
@@ -105,12 +109,12 @@ const inputClassName = cn("input input-bordered", hasError && "input-error");
 
 ## Frontend : thèmes et contrastes avec Leonardo
 
-- Tout nouveau thème et toute modification des couleurs d'un thème (`front/src/index.css`, `front/src/themes/*.css`) doivent être conçus et vérifiés avec Leonardo (`@adobe/leonardo-contrast-colors`, déjà installé en devDependency). Ne pas choisir les teintes de texte, de contenu ou d'état « à l'œil » ni ajouter un autre outil de contraste.
+- Tout nouveau thème et toute modification des couleurs d'un thème (`front/src/themes/*.css`) doivent être conçus et vérifiés avec Leonardo (`@adobe/leonardo-contrast-colors`, déjà installé en devDependency). Ne pas choisir les teintes de texte, de contenu ou d'état « à l'œil » ni ajouter un autre outil de contraste.
 - Partir des couleurs de marque, puis faire générer par Leonardo les couleurs qui doivent respecter un rapport de contraste (`base-content`, les `*-content`, les couleurs d'état utilisées comme texte, les variables `--sidebar-*`). La commande `npm run theme:contrast:fix` applique cette génération en conservant la teinte et en modifiant le moins possible les valeurs déjà conformes.
 - Un thème est complet lorsqu'il déclare explicitement toutes les variables DaisyUI (`primary`, `secondary`, `accent`, `neutral`, `base-100/200/300`, `info`, `success`, `warning`, `error`, leurs `*-content` et `base-content`) et les variables `--sidebar-*`. Ne pas compter sur les valeurs par défaut de DaisyUI ni sur les blocs partagés `:where([data-theme])` pour des couleurs de contenu.
 - Seuils WCAG AA à respecter dans les thèmes clairs comme sombres : 4,5:1 pour le texte (y compris `base-content` à 60 % d'opacité sur `base-100` et `base-200`, les couleurs `primary`, `info`, `success`, `warning`, `error` utilisées comme texte, chaque `*-content` sur sa couleur et le texte de la barre latérale), 3:1 pour les composants d'interface et les indicateurs de focus.
 - Dans les composants, ne pas descendre sous `text-base-content/60` pour du texte lisible (aide, sous-titre, placeholder). Les opacités inférieures sont réservées aux éléments décoratifs ou désactivés.
-- Un nouveau thème s'ajoute dans la liste du plugin `daisyui` de `front/src/index.css` et dans les sélecteurs des blocs partagés s'il en utilise. Mettre à jour le nombre de thèmes attendu dans `front/src/themes/theme-contrast.test.ts`.
+- Un nouveau thème s'ajoute dans la liste du plugin `daisyui` de `front/src/styles/plugins.css` et dans les sélecteurs des blocs partagés s'il en utilise. Mettre à jour le nombre de thèmes attendu dans `front/src/themes/theme-contrast.test.ts`.
 - Lancer `npm run theme:contrast` depuis `front/` après toute modification de thème : la commande doit afficher `0 mesure(s) sous le seuil`. Le test `src/themes/theme-contrast.test.ts` échoue sinon. Ne pas assouplir un seuil ni retirer un thème du test pour le faire passer.
 
 ## Frontend : un composant par fichier

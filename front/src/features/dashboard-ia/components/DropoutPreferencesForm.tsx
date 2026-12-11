@@ -24,6 +24,7 @@ import DisabledReason from "../../../components/UI/disabled-reason";
 import { NO_CHANGES_REASON } from "../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 export default function DropoutPreferencesForm({
   initial,
@@ -65,10 +66,28 @@ export default function DropoutPreferencesForm({
   const mutation = useMutation({
     mutationFn: (input: Parameters<typeof dashboardIAApi.updateDropoutPreferences>[0]) => dashboardIAApi.updateDropoutPreferences(input),
     onSuccess: (value) => {
+      // La saisie enregistrée devient la référence : plus rien à perdre en quittant.
+      form.reset(form.getValues());
       client.setQueryData(["dropout-preferences"], value);
       onSaved();
     },
   });
+  const listChanges = (values: Parameters<Parameters<typeof form.handleSubmit>[0]>[0]) => {
+    const changes = describeChanges(form.formState.defaultValues, values, {
+      enabled: "Analyse automatique du décrochage",
+      frequency: {
+        label: "Récapitulatif par e-mail",
+        format: (value) =>
+          value === "weekly" ? "Chaque semaine" : "Chaque mois",
+      },
+      minCritical: "Seuil d’alerte (cas critiques)",
+    });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    isEditing ? listChanges(form.getValues()) : [],
+  );
+
   const card = (
     <BoxWrapper
       className={cn("relative z-10 h-auto rounded-lg transition-colors", enabled ? "border-primary/25 bg-primary/5" : "border-base-300 bg-base-200/70")}
@@ -203,15 +222,7 @@ export default function DropoutPreferencesForm({
       onSubmit={form.handleSubmit(async (values) => {
         if (mutation.isPending) return;
         if (isEditing) {
-          const changes = describeChanges(form.formState.defaultValues, values, {
-            enabled: "Analyse automatique du décrochage",
-            frequency: {
-              label: "Récapitulatif par e-mail",
-              format: (value) =>
-                value === "weekly" ? "Chaque semaine" : "Chaque mois",
-            },
-            minCritical: "Seuil d’alerte (cas critiques)",
-          });
+          const changes = listChanges(values);
           if (!(await confirmChanges(changes))) return;
         }
         mutation.mutate({

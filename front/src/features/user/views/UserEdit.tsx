@@ -8,6 +8,7 @@ import {
   getApiErrorMessage,
   isConflictError,
 } from "../../../utils/helpers/api-error-message";
+import { skipUnsavedChangesWarning } from "../../../components/UI/unsaved-changes/unsaved-changes";
 
 const UserEdit = () => {
   const { id } = useParams();
@@ -36,6 +37,7 @@ const UserEdit = () => {
     }) => userApi.mutations.updateWithRole(id!, userData, file),
     onSuccess: (res) => {
       toast.success(res.message ?? "Utilisateur mis à jour avec succès");
+      skipUnsavedChangesWarning();
       navigate("/admin/user");
     },
     onError: (error, variables) => {

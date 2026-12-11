@@ -26,6 +26,7 @@ import {
 } from "../../../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 interface VideoEditorProps {
   propVideo?: string;
@@ -97,14 +98,22 @@ export default function VideoEditor({
     setVideo(url);
   }, [url]);
 
+  const listChanges = (formData: VideoFormValues) => {
+    const changes = describeChanges(form.formState.defaultValues, formData, {
+      title: "Titre",
+      description: "Description",
+      url: "Lien de la vidéo",
+      file: "Fichier vidéo",
+    });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    propVideo ? listChanges(form.getValues()) : [],
+  );
+
   const handleSubmit = rhfHandleSubmit(async (formData) => {
     if (propVideo) {
-      const changes = describeChanges(form.formState.defaultValues, formData, {
-        title: "Titre",
-        description: "Description",
-        url: "Lien de la vidéo",
-        file: "Fichier vidéo",
-      });
+      const changes = listChanges(formData);
       if (!(await confirmChanges(changes))) return;
     }
     onSubmit({
@@ -165,6 +174,7 @@ export default function VideoEditor({
                 <ModifiedIndicator name={["origin", "url", "file"]} />
               </label>
               <select
+                aria-invalid={Boolean(errors.origin)}
                 className="pl-2 select select-primary select-sm focus:outline-none"
                 name="origin"
                 id="origin"
@@ -187,6 +197,7 @@ export default function VideoEditor({
               ) : (
                 <div className="flex items-center gap-x-2">
                   <input
+                    aria-invalid={Boolean(errors.url)}
                     className="w-full input input-sm input-primary focus:outline-none active:outline-none"
                     type="text"
                     name="httpsLink"

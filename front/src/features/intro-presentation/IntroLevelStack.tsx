@@ -17,8 +17,6 @@ type Props = {
   plateColors: { glass: string; text: string };
   /** Appelé avec l'indice (dans la pyramide) de la plaque cliquée. */
   onSelect: (index: number) => void;
-  /** Décalage horizontal (px) de toute la scène, cadre de l'organisme compris. */
-  offsetX?: number;
   /** Pile des éléments enfants, posée dans le même repère 3D que les plaques : même caméra par construction. */
   children?: ReactNode;
 };
@@ -37,7 +35,6 @@ const IntroLevelStack = ({
   backgroundColor,
   plateColors,
   onSelect,
-  offsetX = 0,
   children,
 }: Props) => {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -61,20 +58,29 @@ const IntroLevelStack = ({
       // `scale`, elle garderait sinon sa taille d'origine et agrandirait la colonne dans une fenêtre courte.
       className="relative h-full min-h-0 w-full"
     >
+      {/* Le cadre est à plat, hors de la scène 3D : `zoom` dessine son texte et son logo à leur taille finale,
+          alors qu'une réduction par `transform` les rendrait flous. */}
+      <div
+        className="pointer-events-none absolute inset-0 flex items-center justify-center"
+        style={{ transform: `translateY(${70 * scale}px)` }}
+      >
+        <div className="relative h-[500px] w-[700px] shrink-0" style={{ zoom: scale }}>
+          <IntroOrganisationFrame
+            name={organisationName}
+            logoUrl={logoUrl}
+            backgroundColor={backgroundColor}
+          />
+        </div>
+      </div>
       <div
         style={
           {
             "--intro-glass": plateColors.glass,
             "--intro-plate-text": plateColors.text,
-            transform: `translate(calc(-50% + ${offsetX}px), calc(-50% + ${70 * scale}px)) scale(${scale})`,
+            transform: `translate(-50%, calc(-50% + ${70 * scale}px)) scale(${scale})`,
           } as CSSProperties
         }
         className="intro-plate-scope absolute left-1/2 top-1/2 h-[500px] w-[700px] [perspective:1500px]">
-        <IntroOrganisationFrame
-          name={organisationName}
-          logoUrl={logoUrl}
-          backgroundColor={backgroundColor}
-        />
         <div className="intro-stack absolute left-1/2 top-1/2 size-0 [transform-style:preserve-3d]">
           {/* L'animation d'ouverture incline la pile ici, sans entrer en conflit
               avec l'inclinaison de `.intro-stack` pilotée par le scroll. */}

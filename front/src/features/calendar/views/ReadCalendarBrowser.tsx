@@ -1,6 +1,6 @@
 import { useContext, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarX } from "lucide-react";
+import { Calendar } from "lucide-react";
 import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 import EmptyStatePlaceholder from "../../../components/UI/empty-state-placeholder";
 import ParcoursFilterBadges from "../../../components/UI/parcours-filter-badges";
@@ -59,7 +59,6 @@ export function ReadCalendarBrowser({
           )}
           {selected ? (
             <ParcoursCalendar
-              key={selected.id}
               parcours={selected}
               scopeKey={scopeKey}
               allowedViews={allowedViews}
@@ -70,7 +69,7 @@ export function ReadCalendarBrowser({
             />
           ) : (
             <EmptyStatePlaceholder
-              icon={CalendarX}
+              icon={Calendar}
               title="Aucun événement à afficher"
               description="Le calendrier apparaîtra dès qu'un parcours vous sera accessible."
             />

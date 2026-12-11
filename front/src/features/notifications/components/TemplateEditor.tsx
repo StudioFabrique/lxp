@@ -20,6 +20,8 @@ import DisabledReason from "../../../components/UI/disabled-reason";
 import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../components/UI/unsaved-changes/useUnsavedChanges";
+import { skipUnsavedChangesWarning } from "../../../components/UI/unsaved-changes/unsaved-changes";
 
 const TemplateEditor = ({ template }: { template?: NotificationTemplate }) => {
   const navigate = useNavigate();
@@ -43,11 +45,24 @@ const TemplateEditor = ({ template }: { template?: NotificationTemplate }) => {
     onSuccess: async () => {
       toast.success("Modèle enregistré.");
       await queryClient.invalidateQueries({ queryKey: notificationKeys.templates() });
+      skipUnsavedChangesWarning();
       await navigate(templateListPath);
     },
     onError: (error) =>
       toast.error(getApiErrorMessage(error, "Le modèle n'a pas pu être enregistré.")),
   });
+
+  const listChanges = (values: TemplateFormValues) => {
+    const changes = describeChanges(
+      form.formState.defaultValues,
+      values,
+      { name: "Nom du modèle", subject: "Objet", body: "Message" },
+    );
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    template ? listChanges(form.getValues()) : [],
+  );
 
   return (
     <FormProvider {...form}>
@@ -58,11 +73,7 @@ const TemplateEditor = ({ template }: { template?: NotificationTemplate }) => {
         onSubmit={(event) =>
           void form.handleSubmit(async (values) => {
             if (template) {
-              const changes = describeChanges(
-                form.formState.defaultValues,
-                values,
-                { name: "Nom du modèle", subject: "Objet", body: "Message" },
-              );
+              const changes = listChanges(values);
               if (!(await confirmChanges(changes))) return;
             }
             saving.mutate(values);

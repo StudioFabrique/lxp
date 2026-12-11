@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { requiredText } from "../../utils/validation/fields";
+import { createImportedRowsSchema } from "./imported-csv-data.schema";
 import { showFormErrors } from "../form/form-errors";
 import { useFormField } from "../form/useFormField";
 import DrawerFormButtons from "./drawer-form-buttons/drawer-form-buttons.component";
@@ -23,29 +22,7 @@ export default function ImportedCSVData<T extends Row>({
   onCloseDrawer,
   onPostData,
 }: Readonly<Props<T>>) {
-  const schema = useMemo(
-    () =>
-      z
-        .object({
-          selected: z
-            .array(z.number().int().nonnegative())
-            .min(1, "Sélectionnez au moins une ligne."),
-        })
-        .superRefine(({ selected }, context) =>
-          selected.forEach((index) => {
-            const result = requiredText(
-              "La description est obligatoire.",
-            ).safeParse(data[index]?.description);
-            if (!result.success)
-              context.addIssue({
-                code: "custom",
-                path: ["selected"],
-                message: `Ligne ${index + 1} : ${result.error.issues[0].message}`,
-              });
-          }),
-        ),
-    [data],
-  );
+  const schema = useMemo(() => createImportedRowsSchema(data), [data]);
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: { selected: [] as number[] },

@@ -22,6 +22,7 @@ import DisabledReason from "../../../../components/UI/disabled-reason";
 import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 type Props = {
   user?: User | null;
@@ -39,6 +40,8 @@ type Props = {
   fieldsDisabled?: boolean;
   editMode?: boolean;
   initialRoleRank?: number;
+  /** Rôle présélectionné s'il fait partie des rôles proposés. */
+  initialRoleId?: string;
   requiredRoleRank?: number;
   initialSendEmail?: boolean;
   cancelTo?: string;
@@ -54,6 +57,7 @@ const UserForm = ({
   fieldsDisabled = false,
   editMode = false,
   initialRoleRank,
+  initialRoleId,
   requiredRoleRank,
   initialSendEmail = false,
   cancelTo,
@@ -114,6 +118,8 @@ const UserForm = ({
     const selectedRoleIsAllowed = roleOptions.roles.some((role) => role._id === roleId);
     if (requiredRoleRank !== undefined && !selectedRoleIsAllowed) {
       setRoleId(roleOptions.roles[0]?._id ?? null);
+    } else if (!roleId && roleOptions.roles.some((role) => role._id === initialRoleId)) {
+      setRoleId(initialRoleId ?? null);
     } else if (!roleId && initialRoleRank !== undefined) {
       const initialRole = roleOptions.roles.find((role) => role.rank === initialRoleRank);
       if (initialRole) setRoleId(initialRole._id);
@@ -126,7 +132,7 @@ const UserForm = ({
       );
       if (leastPrivilegedRole) setRoleId(leastPrivilegedRole._id);
     }
-  }, [editMode, initialRoleRank, requiredRoleRank, roleId, roleOptions.isSuccess, roleOptions.roles, setRoleId]);
+  }, [editMode, initialRoleId, initialRoleRank, requiredRoleRank, roleId, roleOptions.isSuccess, roleOptions.roles, setRoleId]);
 
   useEffect(() => {
     if (error && error.length > 0) {
@@ -146,6 +152,32 @@ const UserForm = ({
       ? emailConflict.message
       : null;
 
+  const listChanges = (values: Parameters<Parameters<typeof form.handleSubmit>[0]>[0]) => {
+    const changes = describeChanges(form.formState.defaultValues, values, {
+      firstname: "Prénom",
+      lastname: "Nom",
+      nickname: "Pseudo",
+      email: "Adresse mail",
+      roleId: {
+        label: "Type d'utilisateur",
+        format: (id) => roleOptions.roles.find((role) => role._id === id)?.label,
+      },
+      birthDate: "Date de naissance",
+      address: "Adresse",
+      city: "Ville",
+      postCode: "Code postal",
+      phoneNumber: "Téléphone",
+      hobbies: "Centres d'intérêt",
+      graduations: "Certifications",
+      links: "Liens",
+    });
+    if (file) changes.push({ label: "Avatar" });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    editMode ? listChanges(form.getValues()) : [],
+  );
+
   const handleSubmit = form.handleSubmit(async (values) => {
     if (fieldsDisabled || isLoading) return;
     if (!values.roleId || !roleOptions.isSuccess || !roleOptions.roles.some((role) => role._id === values.roleId)) {
@@ -155,25 +187,7 @@ const UserForm = ({
       return;
     }
     if (editMode) {
-      const changes = describeChanges(form.formState.defaultValues, values, {
-        firstname: "Prénom",
-        lastname: "Nom",
-        nickname: "Pseudo",
-        email: "Adresse mail",
-        roleId: {
-          label: "Type d'utilisateur",
-          format: (id) => roleOptions.roles.find((role) => role._id === id)?.label,
-        },
-        birthDate: "Date de naissance",
-        address: "Adresse",
-        city: "Ville",
-        postCode: "Code postal",
-        phoneNumber: "Téléphone",
-        hobbies: "Centres d'intérêt",
-        graduations: "Certifications",
-        links: "Liens",
-      });
-      if (file) changes.push({ label: "Avatar" });
+      const changes = listChanges(values);
       if (!(await confirmChanges(changes))) return;
     }
     onSubmitForm(values, file);

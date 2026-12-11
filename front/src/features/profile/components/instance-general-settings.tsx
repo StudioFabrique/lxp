@@ -7,9 +7,9 @@ import {
 } from "../schemas/instance-schema";
 import { useFormField } from "../../../components/form/useFormField";
 import { showFormErrors } from "../../../components/form/form-errors";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Eye, LoaderCircle, Plus, Settings, X } from "lucide-react";
+import { LoaderCircle, Settings } from "lucide-react";
 import toast from "react-hot-toast";
 import Header from "../../../components/headers/Header";
 import BoxWrapper from "../../../components/wrappers/BoxWrapper";
@@ -31,6 +31,8 @@ import EmailTemplateSettings, {
 import { cn } from "../../../utils/cn";
 import { storeThemePreference } from "../../../utils/helpers/store-theme-preference";
 import RoleLabelsSettings from "./role-labels-settings";
+import ThemeFamilySection from "./theme-family-section";
+import ThemeCatalogDrawer from "./theme-catalog-drawer";
 import { profileKeys } from "../api/profile.keys";
 import {
   resolveRoleLabels,
@@ -43,6 +45,7 @@ import { NO_CHANGES_REASON } from "../../../components/form/save-block-reasons";
 import { emailTemplates } from "./email-template-settings.utils";
 import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 const emptySettings: InstanceSettings = {
   name: "",
@@ -55,9 +58,6 @@ const emptySettings: InstanceSettings = {
 
 const defaultBackgroundColor = "#ffffff";
 const validBackgroundColor = /^#[0-9a-f]{6}$/i;
-
-/** Thèmes actifs montrés par famille avant « Afficher plus ». */
-const VISIBLE_THEMES_COUNT = 4;
 
 export default function InstanceGeneralSettings() {
   const { chooseTheme, availableLightThemes, availableDarkThemes } =
@@ -95,13 +95,9 @@ export default function InstanceGeneralSettings() {
     emailForm,
     "emailTemplate",
   );
-  // Familles dont tous les thèmes actifs sont affichés.
-  const [expandedThemeModes, setExpandedThemeModes] = useState<string[]>([]);
   const [themeDrawerMode, setThemeDrawerMode] = useState<
     "light" | "dark" | null
   >(null);
-  const [previewedTheme, setPreviewedTheme] = useState<string | null>(null);
-  const themeBeforePreview = useRef<string | null>(null);
   const [logo, setLogo] = useState<TemporaryImage>({
     file: null,
     url: INSTANCE_LOGO,
@@ -199,6 +195,49 @@ export default function InstanceGeneralSettings() {
     );
   };
 
+  const listGeneralChanges = (identity: {
+    name: string;
+    website: string;
+    color: string;
+  }) => {
+    const themeNames = {
+      label: "Thèmes accessibles",
+      format: (value: unknown) =>
+        (value as string[]).map((theme) => themeLabels[theme] ?? theme).join(", "),
+    };
+    const changes = describeChanges(
+      { ...initialSettings, color: initialBackgroundColor },
+      { ...identity, enabledThemes },
+      {
+        name: "Nom de l’organisme",
+        website: "Site internet",
+        color: "Couleur de fond du logo",
+        enabledThemes: themeNames,
+      },
+    );
+    if (logo.file) changes.push({ label: "Nouveau logo" });
+    if (deleteLogo) changes.push({ label: "Suppression du logo" });
+    return changes;
+  };
+  const listEmailChanges = () =>
+    describeChanges(
+      initialSettings,
+      { emailTemplate: draftEmailTemplate },
+      {
+        emailTemplate: {
+          label: "Template de l’e-mail",
+          format: (id) =>
+            emailTemplates.find((template) => template.id === id)?.name,
+        },
+      },
+    );
+  useUnsavedChanges(() => [
+    ...(hasUnsavedChanges
+      ? listGeneralChanges({ name, website, color: backgroundColor })
+      : []),
+    ...(isEmailTemplateModalOpen ? listEmailChanges() : []),
+  ]);
+
   const save = async (
     scope: "general" | "email" | "roles",
     roleLabels?: RoleLabels,
@@ -227,37 +266,9 @@ export default function InstanceGeneralSettings() {
         ? instanceIdentitySchema.parse(identityForm.getValues())
         : { ...initialSettings, color: initialBackgroundColor };
     if (scope === "general") {
-      const themeNames = {
-        label: "Thèmes accessibles",
-        format: (value: unknown) =>
-          (value as string[]).map((theme) => themeLabels[theme] ?? theme).join(", "),
-      };
-      const changes = describeChanges(
-        { ...initialSettings, color: initialBackgroundColor },
-        { ...identity, enabledThemes },
-        {
-          name: "Nom de l’organisme",
-          website: "Site internet",
-          color: "Couleur de fond du logo",
-          enabledThemes: themeNames,
-        },
-      );
-      if (logo.file) changes.push({ label: "Nouveau logo" });
-      if (deleteLogo) changes.push({ label: "Suppression du logo" });
-      if (!(await confirmChanges(changes))) return false;
+      if (!(await confirmChanges(listGeneralChanges(identity)))) return false;
     } else if (scope === "email") {
-      const changes = describeChanges(
-        initialSettings,
-        { emailTemplate: draftEmailTemplate },
-        {
-          emailTemplate: {
-            label: "Template de l’e-mail",
-            format: (id) =>
-              emailTemplates.find((template) => template.id === id)?.name,
-          },
-        },
-      );
-      if (!(await confirmChanges(changes))) return false;
+      if (!(await confirmChanges(listEmailChanges()))) return false;
     }
     setIsSaving(true);
     try {
@@ -330,25 +341,6 @@ export default function InstanceGeneralSettings() {
     );
   };
 
-  const openThemeDrawer = (mode: "light" | "dark") => {
-    themeBeforePreview.current =
-      document.documentElement.getAttribute("data-theme");
-    setPreviewedTheme(null);
-    setThemeDrawerMode(mode);
-  };
-
-  const closeThemeDrawer = () => {
-    if (themeBeforePreview.current) {
-      document.documentElement.setAttribute(
-        "data-theme",
-        themeBeforePreview.current,
-      );
-    }
-    themeBeforePreview.current = null;
-    setPreviewedTheme(null);
-    setThemeDrawerMode(null);
-  };
-
   // Un thème ajouté mais non enregistré n'est pas encore disponible dans le
   // ThemeProvider : on l'applique en aperçu temporaire sans le mémoriser.
   const applyTheme = (theme: string, mode: "light" | "dark") => {
@@ -358,14 +350,7 @@ export default function InstanceGeneralSettings() {
       chooseTheme(theme, mode);
       return;
     }
-    themeBeforePreview.current ??=
-      document.documentElement.getAttribute("data-theme");
     document.documentElement.setAttribute("data-theme", theme);
-  };
-
-  const previewTheme = (theme: string) => {
-    document.documentElement.setAttribute("data-theme", theme);
-    setPreviewedTheme(theme);
   };
 
   const sendTestEmail = async () => {
@@ -422,7 +407,7 @@ export default function InstanceGeneralSettings() {
 
             <fieldset
               disabled={isLoading || isSaving}
-              className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]"
+              className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]"
             >
               <div className="flex min-w-0 flex-col gap-6">
               <label className="flex flex-col gap-2">
@@ -431,6 +416,7 @@ export default function InstanceGeneralSettings() {
                   <ModifiedIndicator when={!isLoading && name !== initialSettings.name} previous={initialSettings.name} />
                 </span>
                 <input
+                  aria-invalid={Boolean(identityForm.formState.errors.name)}
                   className="input input-bordered w-full max-w-xl focus:outline-none"
                   value={settings.name}
                   maxLength={80}
@@ -478,10 +464,11 @@ export default function InstanceGeneralSettings() {
 
               </div>
 
-              <div className="w-full max-w-sm justify-self-center lg:justify-self-end">
+              <div className="flex w-full max-w-sm justify-self-center lg:justify-self-end">
                 <InstanceLogoControls
                   temporaryImage={logo}
                   optional
+                  fillHeight
                   onSetTemporaryImage={(image) => {
                     setLogo(image);
                     setDeleteLogo(false);
@@ -547,208 +534,50 @@ export default function InstanceGeneralSettings() {
                   settings.enabledThemes.includes(theme),
                 );
                 return (
-                  <section key={mode}>
-                    <div className="mb-3 flex items-center justify-between gap-3">
-                      <h3 className="text-sm font-bold">
-                        {label} *
-                        <ModifiedIndicator
-                          previous={themeList.filter((theme) => initialSettings.enabledThemes.includes(theme)).map((theme) => themeLabels[theme] ?? theme)}
-                          when={
-                            !isLoading &&
-                            themeList.some(
-                              (theme) =>
-                                settings.enabledThemes.includes(theme) !==
-                                initialSettings.enabledThemes.includes(theme),
-                            )
-                          }
-                        />
-                      </h3>
-                      <span className="badge badge-ghost text-xs">
-                        {formatNumber(enabledThemes.length)} actifs
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
-                      {(expandedThemeModes.includes(mode)
-                        ? enabledThemes
-                        : enabledThemes.slice(0, VISIBLE_THEMES_COUNT)
-                      ).map((theme) => (
-                        <div
-                          key={theme}
-                          data-theme={theme}
-                          className="group relative flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-primary bg-base-300 p-3 text-left shadow-sm transition hover:-translate-y-0.5"
-                        >
-                          <button
-                            type="button"
-                            aria-label={`Appliquer le thème ${themeLabels[theme] ?? theme}`}
-                            onClick={() => applyTheme(theme, mode)}
-                            className="absolute inset-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                          />
-                          <span className="pointer-events-none flex size-9 shrink-0 overflow-hidden rounded-full ring-1 ring-base-content/20">
-                            <span className="h-full w-1/2 bg-primary" />
-                            <span className="h-full w-1/2 bg-secondary" />
-                          </span>
-                          <span className="pointer-events-none min-w-0 flex-1">
-                            <span className="block truncate text-sm font-semibold text-base-content">
-                              {themeLabels[theme] ?? theme}
-                            </span>
-                          </span>
-                          <button
-                            type="button"
-                            aria-label={`Retirer le thème ${themeLabels[theme] ?? theme}`}
-                            onClick={() =>
-                              toggleAvailableTheme(theme, themeList)
+                  <ThemeFamilySection
+                    key={mode}
+                    themes={enabledThemes}
+                    onApply={(theme) => applyTheme(theme, mode)}
+                    onRemove={(theme) => toggleAvailableTheme(theme, themeList)}
+                    onAdd={() => setThemeDrawerMode(mode)}
+                    isAddOpen={themeDrawerMode === mode}
+                    header={
+                      <div className="mb-3 flex items-center justify-between gap-3">
+                        <h3 className="text-sm font-bold">
+                          {label} *
+                          <ModifiedIndicator
+                            previous={themeList.filter((theme) => initialSettings.enabledThemes.includes(theme)).map((theme) => themeLabels[theme] ?? theme)}
+                            when={
+                              !isLoading &&
+                              themeList.some(
+                                (theme) =>
+                                  settings.enabledThemes.includes(theme) !==
+                                  initialSettings.enabledThemes.includes(theme),
+                              )
                             }
-                            className="btn btn-ghost btn-xs btn-circle relative z-10 shrink-0 opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100"
-                          >
-                            <X className="size-4" aria-hidden="true" />
-                          </button>
-                        </div>
-                      ))}
-
-                      <button
-                        type="button"
-                        aria-expanded={themeDrawerMode === mode}
-                        aria-controls="theme-drawer-panel"
-                        onClick={() => openThemeDrawer(mode)}
-                        className="flex min-h-16 items-center justify-center gap-2 rounded-xl border border-dashed border-base-content/30 bg-base-200/50 p-3 text-sm font-semibold text-base-content/70 transition hover:border-primary hover:bg-base-200 hover:text-primary"
-                      >
-                        <Plus className="size-5" aria-hidden="true" />
-                        Ajouter
-                      </button>
-                    </div>
-                    {enabledThemes.length > VISIBLE_THEMES_COUNT ? (
-                      <div className="mt-2 flex justify-center">
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-ghost text-primary transition hover:scale-105 hover:bg-primary hover:text-primary-content"
-                          aria-expanded={expandedThemeModes.includes(mode)}
-                          onClick={() =>
-                            setExpandedThemeModes((current) =>
-                              current.includes(mode)
-                                ? current.filter((item) => item !== mode)
-                                : [...current, mode],
-                            )
-                          }
-                        >
-                          {expandedThemeModes.includes(mode)
-                            ? "Afficher moins"
-                            : `Afficher plus de thèmes (${formatNumber(enabledThemes.length - VISIBLE_THEMES_COUNT)})`}
-                        </button>
+                          />
+                        </h3>
+                        <span className="badge badge-ghost text-xs">
+                          {formatNumber(enabledThemes.length)} actifs
+                        </span>
                       </div>
-                    ) : null}
-                  </section>
+                    }
+                  />
                 );
               })}
             </fieldset>
 
-            <div className="drawer drawer-end">
-              <input
-                id="theme-drawer"
-                type="checkbox"
-                className="drawer-toggle"
-                checked={themeDrawerMode !== null}
-                readOnly
-              />
-              <div className="drawer-content" />
-              <div className="drawer-side z-50">
-                <label
-                  htmlFor="theme-drawer"
-                  aria-label="Fermer le sélecteur de thèmes"
-                  className="drawer-overlay"
-                  onClick={closeThemeDrawer}
-                />
-                <aside
-                  id="theme-drawer-panel"
-                  className="min-h-full w-full max-w-md overflow-y-auto bg-base-100 p-5 text-base-content shadow-2xl"
-                >
-                  <div className="mb-6 flex items-start justify-between gap-4">
-                    <div>
-                      <h3 className="text-lg font-bold">
-                        Ajouter un thème{" "}
-                        {themeDrawerMode === "dark" ? "sombre" : "clair"}
-                      </h3>
-                      <p className="mt-1 text-sm text-base-content/60">
-                        Sélectionnez un thème pour le rendre accessible à tous.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm btn-square shrink-0"
-                      aria-label="Fermer le sélecteur de thèmes"
-                      onClick={closeThemeDrawer}
-                    >
-                      <X className="size-4" />
-                    </button>
-                  </div>
-
-                  {themeDrawerMode &&
-                    (() => {
-                      const themeList =
-                        themeDrawerMode === "light" ? lightThemes : darkThemes;
-                      const disabledThemes = themeList.filter(
-                        (theme) => !settings.enabledThemes.includes(theme),
-                      );
-
-                      return disabledThemes.length > 0 ? (
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                          {disabledThemes.map((theme) => (
-                            <article
-                              key={theme}
-                              data-theme={theme}
-                              className={cn(
-                                "min-w-0 rounded-xl border bg-base-100 p-3 text-left transition",
-                                previewedTheme === theme
-                                  ? "border-primary ring-2 ring-primary/25"
-                                  : "border-base-300",
-                              )}
-                            >
-                              <div className="flex min-w-0 items-center gap-3">
-                                <span className="flex size-9 shrink-0 overflow-hidden rounded-full ring-1 ring-base-content/20">
-                                  <span className="h-full w-1/2 bg-primary" />
-                                  <span className="h-full w-1/2 bg-secondary" />
-                                </span>
-                                <span className="block min-w-0 truncate text-sm font-semibold text-base-content">
-                                  {themeLabels[theme] ?? theme}
-                                </span>
-                              </div>
-                              <div className="mt-3 grid grid-cols-2 gap-2">
-                                <button
-                                  type="button"
-                                  className={cn(
-                                    "btn btn-ghost btn-xs gap-1 px-1 normal-case",
-                                    previewedTheme === theme && "invisible",
-                                  )}
-                                  disabled={previewedTheme === theme}
-                                  aria-hidden={previewedTheme === theme}
-                                  tabIndex={previewedTheme === theme ? -1 : undefined}
-                                  onClick={() => previewTheme(theme)}
-                                >
-                                  <Eye className="size-3.5" />
-                                  Prévisualiser
-                                </button>
-                                <button
-                                  type="button"
-                                  className="btn btn-primary btn-xs normal-case"
-                                  onClick={() =>
-                                    toggleAvailableTheme(theme, themeList)
-                                  }
-                                >
-                                  Ajouter
-                                </button>
-                              </div>
-                            </article>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="rounded-xl bg-base-200 px-4 py-8 text-center text-sm text-base-content/60">
-                          Tous les thèmes sont déjà accessibles.
-                        </p>
-                      );
-                    })()}
-                </aside>
-              </div>
-            </div>
+            <ThemeCatalogDrawer
+              mode={themeDrawerMode}
+              enabledThemes={settings.enabledThemes}
+              onAdd={(theme) =>
+                toggleAvailableTheme(
+                  theme,
+                  themeDrawerMode === "dark" ? darkThemes : lightThemes,
+                )
+              }
+              onClose={() => setThemeDrawerMode(null)}
+            />
           </form>
         </BoxWrapper>
       </div>

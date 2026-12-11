@@ -1,0 +1,10 @@
+/* Utilitaires Tailwind maison. */
+
+/*
+ * Estompe le bas d'une zone qui défile pour éviter une coupe nette du contenu.
+ * À utiliser sur un conteneur dont le padding bas est au moins égal à
+ * --scroll-fade-size (1.25rem par défaut) : le fondu est alors invisible en fin de défilement.
+ */
+@utility scroll-fade-bottom {
+    mask-image: linear-gradient(to bottom, black calc(100% - var(--scroll-fade-size, 1.25rem)), transparent);
+}

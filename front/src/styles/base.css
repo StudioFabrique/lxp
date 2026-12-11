@@ -1,0 +1,6 @@
+/* Règles appliquées aux éléments HTML dans toute l'application. */
+
+/* User-entered headings may arrive with a lowercase initial. */
+:where(h1, h2, h3, h4, h5, h6)::first-letter {
+    text-transform: uppercase;
+}

@@ -15,6 +15,7 @@ import { useParams } from "react-router";
 import toast from "react-hot-toast";
 import type { SearchResultsData } from "./search-result.types";
 import { cn } from "../../utils/cn";
+import { getApiErrorMessage } from "../../utils/helpers/api-error-message";
 
 const SearchModal: FC<{
   isModalOpen: boolean;
@@ -37,7 +38,7 @@ const SearchModal: FC<{
         .then((response) => setSearchResultsData(response.data))
         .catch((err) => {
           const errorMessage =
-            err?.response?.data?.message ?? "Erreur inconnue";
+            getApiErrorMessage(err, "Erreur inconnue");
           toast.error(errorMessage);
         })
         .finally(() => setIsLoading(false));

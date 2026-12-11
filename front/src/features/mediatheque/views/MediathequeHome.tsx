@@ -106,7 +106,7 @@ function MediathequeHomePage() {
       <div
         role="group"
         aria-label="Type de média"
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-wrap items-center justify-center gap-2"
       >
         {mediaTypes.map((mediaType) => (
           <button
@@ -156,7 +156,7 @@ function MediathequeHomePage() {
       ) : null}
 
       {isLoading ? (
-        <LoadingSkeleton variant="cards" label="Chargement des médias" />
+        <LoadingSkeleton variant="block" label="Chargement des médias" />
       ) : error ? (
         <ErrorStatePlaceholder
           title="Les médias n'ont pas pu être chargés"

@@ -61,10 +61,13 @@ export default function AppLoadingSkeleton() {
       </aside>
       </>
       )}
-      {/* La présentation remplace le contenu de la page : un voile et un spinner, pas de squelette de page. */}
+      {/* La présentation remplace le contenu de la page : un fond uni, pas de squelette de page. Le spinner
+          n'apparaît que si l'attente se prolonge, pour ne pas clignoter entre la connexion et la séquence. */}
       {isIntroFirstRun ? (
-        <div className="absolute inset-0 grid place-items-center bg-(--sidebar-bg)/15" aria-hidden="true">
-          <span className="loading loading-spinner loading-lg text-primary" />
+        <div className="absolute inset-0 grid place-items-center" aria-hidden="true">
+          <div className="animate-[app-fade-in_0.3s_ease-out_0.8s_both]">
+            <span className="loading loading-spinner loading-lg text-primary" />
+          </div>
         </div>
       ) : null}
       <main className={cn("min-w-0 flex-1 overflow-hidden", isIntroFirstRun && "invisible")} aria-hidden="true">

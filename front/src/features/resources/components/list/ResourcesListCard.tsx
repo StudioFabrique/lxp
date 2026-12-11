@@ -1,14 +1,13 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { cloneElement, ReactNode, useContext } from "react";
-import { Link } from "react-router";
 import { ResourceListItem } from "../../views/ResourcesHome";
 import { AbilityContext } from "../../../../rbac/AbilityProvider";
 import PermissionGuard from "../../../../components/guards/PermissionGuard";
 import HierarchicalListCard from "../../../../components/UI/hierarchical-list-card/HierarchicalListCard";
 import activityIconType from "../../../../utils/helpers/activity-icon-type";
 import { ACTIVITIES } from "../../../../config/urls";
-import { cn } from "../../../../utils/cn";
 import { formatNumber } from "../../../../utils/helpers/format-number";
+import ImageActionButton from "../../../../components/UI/image-action-button";
 
 type Props = {
   resourcesList?: ResourceListItem[] | null;
@@ -51,36 +50,26 @@ export default function ResourcesListCard({
               <div className="flex items-center gap-1">
                 {adminView && (
                   <PermissionGuard action="update" object="resource">
-                    <Link
-                      className={cn(
-                        "btn btn-square btn-sm tooltip tooltip-left",
-                        hasHeaderImage
-                          ? "border-0 bg-base-100/90 text-base-content shadow-sm transition hover:scale-110 hover:bg-primary hover:text-primary-content"
-                          : "btn-ghost",
-                      )}
-                      data-tip="Modifier la ressource"
+                    <ImageActionButton
+                      overImage={hasHeaderImage}
+                      tooltip="Modifier la ressource"
+                      label={`Modifier la ressource ${resource.title}`}
                       to={path}
-                      aria-label={`Modifier la ressource ${resource.title}`}
                     >
                       <Pencil className="size-[1.2em]" />
-                    </Link>
+                    </ImageActionButton>
                   </PermissionGuard>
                 )}
                 {onDeleteResource && ability.can("delete", "resource") && (
-                  <button
-                    type="button"
-                    className={cn(
-                      "btn btn-square btn-sm text-error tooltip tooltip-left",
-                      hasHeaderImage
-                        ? "border-0 bg-base-100/90 shadow-sm transition hover:scale-110 hover:bg-error hover:text-error-content"
-                        : "btn-ghost",
-                    )}
-                    data-tip="Supprimer la ressource"
-                    aria-label={`Supprimer la ressource ${resource.title}`}
+                  <ImageActionButton
+                    tone="danger"
+                    overImage={hasHeaderImage}
+                    tooltip="Supprimer la ressource"
+                    label={`Supprimer la ressource ${resource.title}`}
                     onClick={() => onDeleteResource(resource)}
                   >
                     <Trash2 className="size-[1.2em]" />
-                  </button>
+                  </ImageActionButton>
                 )}
               </div>
             }

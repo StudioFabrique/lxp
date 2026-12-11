@@ -15,6 +15,7 @@ import { courseApi } from "../../../api/course.api";
 import ButtonAdd from "../../../../../components/UI/button-add/button-add";
 import LoadingSkeleton from "../../../../../components/loaders/LoadingSkeleton";
 import ErrorStatePlaceholder from "../../../../../components/UI/error-state-placeholder";
+import { getApiErrorMessage } from "../../../../../utils/helpers/api-error-message";
 
 const CourseScenario = () => {
   const { courseId } = useParams();
@@ -60,8 +61,8 @@ const CourseScenario = () => {
         toast.success(data.message);
         dispatch({ type: "ADD_MANY_LESSONS", payload: [data.response as Lesson] });
       }
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? "Erreur inconnue");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Erreur inconnue"));
     }
     setLoading(false);
   };
@@ -74,8 +75,8 @@ const CourseScenario = () => {
       );
       setLoading(false);
       setSuccess(true);
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? "Erreur inconnue");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Erreur inconnue"));
       setLoading(false);
     }
     dispatch({ type: "RESET_SUBMIT" });

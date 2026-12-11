@@ -20,6 +20,13 @@ type Props = {
   typingMs?: number;
   scopeRef?: RefObject<HTMLDivElement | null>;
   stepId?: string;
+  /**
+   * L'assistant ne se déplace et ne refait son geste que lorsque cette clé change : à fournir quand
+   * plusieurs messages (`stepId`) se lisent à la même place. Par défaut, chaque message.
+   */
+  moveKey?: string;
+  /** Messages à venir au même endroit : la bulle réserve d'emblée la hauteur du plus long, pour que l'avatar ne bouge pas. */
+  reservedMessages?: ReactNode[];
 };
 
 const welcomeMessage = "Je serai là pour vous aider.";
@@ -37,6 +44,8 @@ export default function AuthChatbotDialogue({
   typingMs,
   scopeRef,
   stepId,
+  moveKey = stepId,
+  reservedMessages = [],
 }: Readonly<Props>) {
   const reducedMotion = useReducedMotion();
   // Mobile : pas d'assistant virtuel dans les séquences d'onboarding, il ne laisse pas assez de place aux écrans.
@@ -63,20 +72,25 @@ export default function AuthChatbotDialogue({
   // A dialogue taking over from a previous one moves from there rather than entering again.
   const [continued] = useState(() => !introduction && (memory?.getPosition() != null || memory?.getIntroAvatar() != null));
   const [gesture, setGesture] = useState(() => chooseChatbotGesture(memory?.getGesture() ?? null, Math.random()));
+  const lastMoveKey = useRef<string | undefined>(undefined);
   useLayoutEffect(() => {
     if (stepId === undefined) return;
     if (responseTimer.current !== null) clearTimeout(responseTimer.current);
     const frame = requestAnimationFrame(() => {
-    setWaiting(typingStep);
+    const hasMoved = lastMoveKey.current !== moveKey;
+    // Les points d'attente n'annoncent qu'une nouvelle étape : au même endroit, le message suivant s'affiche aussitôt.
+    setWaiting(hasMoved && typingStep);
     setAnswer(null);
     setReserved([]);
     setSelected(0);
     setQuestionsOpen(false);
+    if (!hasMoved) return;
+    lastMoveKey.current = moveKey;
     setGesture(current => chooseChatbotGesture(current, Math.random()));
     setReplaySignal(current => current + 1);
     });
     return () => cancelAnimationFrame(frame);
-  }, [stepId, typingStep]);
+  }, [stepId, moveKey, typingStep]);
   // Les points restent affichés typingMs après l'apparition de l’assistant virtuel, pas depuis le montage :
   // il est caché jusqu'à son placement.
   // `delay` retarde le premier message : l'assistant virtuel a d'abord rejoint sa place.
@@ -115,7 +129,7 @@ export default function AuthChatbotDialogue({
   if (hiddenOnMobile) return null;
   const enterFromRight = !reducedMotion && !continued && introduction;
   return (
-    <AuthChatbotPlacement floating={!introduction} scopeRef={scopeRef} stepId={stepId} placementDelayMs={placementDelayMs}>
+    <AuthChatbotPlacement floating={!introduction} scopeRef={scopeRef} stepId={moveKey} placementDelayMs={placementDelayMs}>
     <div>
     <motion.div
       data-chatbot-position="right"
@@ -126,7 +140,7 @@ export default function AuthChatbotDialogue({
     >
       {/* Fixed slot: the bubble grows leftwards inside it, so the avatar never shifts. */}
       <div className="grid w-[300px] min-w-0">
-        {[...(followUp ? [] : [message ?? welcomeMessage]), ...reserved].map((text, index) =>
+        {[...(followUp ? [] : [message ?? welcomeMessage]), ...reservedMessages, ...reserved].map((text, index) =>
           <div key={index} aria-hidden="true" className="invisible col-start-1 row-start-1 rounded-2xl border px-4 py-3 text-left leading-6">{text}</div>)}
         <AuthChatbotBubble bubbleRef={bubbleRef} message={answer ?? message ?? welcomeMessage} waiting={waiting}
           hidden={questionsOpen && bubbleObstructed} delay={replaySignal > 0 ? 0 : delay + (introduction ? .7 : .3)} />

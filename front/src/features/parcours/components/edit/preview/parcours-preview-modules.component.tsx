@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { Pencil } from "lucide-react";
-import { Link, useParams, useSearchParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 
 import BoxWrapper from "../../../../../../src/components/wrappers/BoxWrapper";
 import EditIcon from "../../../../../../src/components/UI/svg/edit-icon";
@@ -8,6 +8,7 @@ import { useParcoursModules } from "../../../hooks/useParcoursModules";
 import { AuthContext } from "../../../../../store/AuthProvider";
 import { getModulesLabel } from "../../../../../utils/helpers/user-role";
 import ModuleCard from "../modules/ModuleCard";
+import ImageActionButton from "../../../../../components/UI/image-action-button";
 
 interface ParcoursPreviewModulesProps {
   onEdit: (id: number) => void;
@@ -68,15 +69,15 @@ const ParcoursPreviewModules = (props: ParcoursPreviewModulesProps) => {
                   skills: module.bonusSkills,
                 }}
                 headerAction={
-                  <Link
-                    to={`?step=4&moduleId=${module.id}`}
-                    onClick={() => props.onEdit(4)}
-                    className="btn btn-square btn-sm border-0 bg-base-100/90 text-base-content shadow-sm tooltip tooltip-left transition hover:scale-110 hover:bg-primary hover:text-primary-content"
-                    data-tip="Modifier le module"
-                    aria-label={`Modifier le module ${module.title}`}
+                  <ImageActionButton
+                    tooltip="Modifier le module"
+                    label={`Modifier le module ${module.title}`}
+                    // L'adresse seule change l'étape : le faire aussi ici réécrirait l'adresse
+                    // avant la navigation, et le module demandé serait perdu.
+                    to={`?step=4&moduleId=${module.id}&edit=true`}
                   >
                     <Pencil className="size-[1.2em]" />
-                  </Link>
+                  </ImageActionButton>
                 }
               />
             ),

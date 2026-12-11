@@ -24,6 +24,8 @@ type ImageFileUploadProps = {
   previewBackgroundColor?: string;
   onPreviewAvailabilityChange?: (isAvailable: boolean) => void;
   compact?: boolean;
+  /** Personnalise la zone de dépôt des variantes avec aperçu. */
+  className?: string;
 };
 
 const avatarAllowedExtensions = /(\.jpeg|\.jpg|\.png|\.gif|\.webp)$/i;
@@ -38,6 +40,7 @@ const ImageFileUpload = ({
   previewBackgroundColor,
   onPreviewAvailabilityChange,
   compact = false,
+  className,
   children,
 }: PropsWithChildren<ImageFileUploadProps>) => {
   const fileUploadRef = useRef<HTMLInputElement>(null);
@@ -128,7 +131,8 @@ const ImageFileUpload = ({
       className={
         cn(isPreviewVariant
           ? `group relative flex cursor-pointer ${previewHeightClass} w-full min-w-0 max-w-72 items-center justify-center overflow-hidden rounded-xl border border-base-content/30 border-dashed bg-base-200 p-3 text-base-content shadow-sm transition hover:border-primary hover:shadow-md`
-          : "btn btn-ghost group relative h-fit w-fit rounded-full bg-white p-0 text-white")
+          : "btn btn-ghost group relative h-fit w-fit rounded-full bg-white p-0 text-white",
+          isPreviewVariant && className)
       }
       style={
         isPreviewVariant && hasPreview && previewBackgroundColor

@@ -76,7 +76,7 @@ const IntroMobileScene = ({
   return (
     <div className={cn("absolute inset-0 flex flex-col", isCompactSidebar ? "pt-16" : "pt-2")}>
       <div ref={contentRef} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pb-4">
-        <IntroSceneHeading className="text-center text-xl" />
+        <IntroSceneHeading />
         <IntroMobilePyramid activeIndex={step - 1} visibleLevelCount={maxStep} onSelect={(index) => goToStep(index + 1)} />
 
         <p className="sr-only" aria-live="polite">

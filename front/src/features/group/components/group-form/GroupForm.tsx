@@ -20,6 +20,7 @@ import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../../components/for
 import { useQueryClient } from "@tanstack/react-query";
 import { confirmChanges } from "../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 type Props = {
   form: UseFormReturn<GroupFormValues>;
@@ -55,21 +56,29 @@ const GroupForm = ({
           .getQueryData<Array<{ id: number; title: string }>>(queryKey)
           ?.find((item) => item.id === id)?.title;
 
+  const listChanges = (values: GroupFormValues) => {
+    const changes = describeChanges(form.formState.defaultValues, values, {
+      name: "Titre du groupe",
+      formationId: {
+        label: "Formation",
+        format: (id) => titleOf(["formations", "group-form"], id),
+      },
+      parcoursId: {
+        label: "Parcours",
+        format: (id) =>
+          titleOf(["parcours", "by-formation", values.formationId], id),
+      },
+    });
+    if (hasUserChanges) changes.push({ label: "Apprenants du groupe" });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    isEditing ? listChanges(form.getValues()) : [],
+  );
+
   const handleValidSubmit = async (values: GroupFormValues) => {
     if (isEditing) {
-      const changes = describeChanges(form.formState.defaultValues, values, {
-        name: "Titre du groupe",
-        formationId: {
-          label: "Formation",
-          format: (id) => titleOf(["formations", "group-form"], id),
-        },
-        parcoursId: {
-          label: "Parcours",
-          format: (id) =>
-            titleOf(["parcours", "by-formation", values.formationId], id),
-        },
-      });
-      if (hasUserChanges) changes.push({ label: "Apprenants du groupe" });
+      const changes = listChanges(values);
       if (!(await confirmChanges(changes))) return;
     }
     onSubmitForm(values);

@@ -1,5 +1,8 @@
 import { formatTitle } from "../../../utils/helpers/text-helpers";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { lessonCommentSchema } from "../lesson-rating.schema";
 import { motion, useReducedMotion } from "motion/react";
 import RatingWithStars from "../../../../src/components/UI/lesson-rating/rating-with-stars";
 import PortalConfetti from "../../../../src/components/wrappers/ConfettiWrapper";
@@ -39,22 +42,26 @@ const LessonCompletionModal = ({
   const [canShowButton, setShowButton] = useState<boolean>(false);
   const [isCompleting, setIsCompleting] = useState(false);
   const [showComment, setShowComment] = useState(false);
-  const [comment, setComment] = useState("");
+  const form = useForm({
+    resolver: zodResolver(lessonCommentSchema),
+    defaultValues: { comment: "" },
+  });
+  const commentError = form.formState.errors.comment?.message;
 
   const handleSelectStarRate = (stars: number) => {
     setSelectedStars(stars);
   };
 
-  const handleRateContent = async () => {
+  const handleRateContent = form.handleSubmit(async ({ comment }) => {
     if (isCompleting) return;
     setIsCompleting(true);
     try {
-      await onRateAndComplete(selectedStars, comment.trim() || undefined);
+      await onRateAndComplete(selectedStars, comment || undefined);
       setShowButton(true);
     } finally {
       setIsCompleting(false);
     }
-  };
+  });
 
   const handleSkipRating = async () => {
     if (isCompleting) return;
@@ -129,13 +136,18 @@ const LessonCompletionModal = ({
                   <span className="text-sm font-medium">Commentaire</span>
                   <textarea
                     className="textarea textarea-bordered w-full min-h-24"
-                    value={comment}
-                    onChange={(event) => setComment(event.target.value)}
+                    {...form.register("comment")}
+                    aria-invalid={Boolean(commentError)}
                     maxLength={2000}
                     disabled={isLessonCompleted || isCompleting}
                     autoFocus
                     rows={3}
                   />
+                  {commentError ? (
+                    <span role="alert" className="text-sm text-error">
+                      {commentError}
+                    </span>
+                  ) : null}
                 </label>
               </motion.div>
             )}
@@ -145,7 +157,7 @@ const LessonCompletionModal = ({
             className="btn btn-primary text-base-100 btn-sm text-nowrap"
             feedbackType="stars"
             elementCount={selectedStars}
-            onClick={handleRateContent}
+            onClick={() => void handleRateContent()}
             showFeedback={!isLessonCompleted}
             disabled={isLessonCompleted || isCompleting}
           >

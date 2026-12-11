@@ -1,4 +1,5 @@
 import { Eye, EyeOff, FileText, Plus, Trash2 } from "lucide-react";
+import type { FieldErrors } from "react-hook-form";
 import FileInputButton from "../../../../components/form/FileInputButton";
 import DatePicker from "../../../../components/UI/date-picker/date-picker";
 import { cn } from "../../../../utils/cn";
@@ -9,6 +10,7 @@ import type {
 import ModifiedIndicator from "../../../../components/form/ModifiedIndicator";
 
 type Props = {
+  errors?: FieldErrors<AssignmentFormValue>;
   value: AssignmentFormValue;
   existingFiles?: AssignmentFile[];
   onChange: (value: AssignmentFormValue) => void;
@@ -18,6 +20,7 @@ export default function AssignmentFields({
   value,
   existingFiles = [],
   onChange,
+  errors,
 }: Readonly<Props>) {
   const visibleExistingFiles = existingFiles.filter(
     (file) => !value.removeFileIds.includes(file.id),
@@ -75,6 +78,7 @@ export default function AssignmentFields({
               <div className="flex items-center gap-2">
                 <span className="text-sm text-base-content/60">Sur</span>
                 <input
+                  aria-invalid={Boolean(errors?.maxScore)}
                   type="number"
                   min="0.5"
                   max="1000"
@@ -105,6 +109,7 @@ export default function AssignmentFields({
                   Heure *<ModifiedIndicator name="assignment.dueAt" />
                 </span>
                 <input
+                  aria-invalid={Boolean(errors?.dueAt)}
                   type="time"
                   className="input input-sm input-bordered w-full"
                   value={dueTime || "17:00"}
@@ -138,6 +143,7 @@ export default function AssignmentFields({
                 className="grid grid-cols-[1fr_7rem_auto] items-center gap-2 rounded-lg border border-base-300 bg-base-100 p-2"
               >
                 <input
+                  aria-invalid={Boolean(errors?.criteria?.[index]?.label)}
                   className="input input-sm input-bordered min-w-0"
                   value={criterion.label}
                   placeholder="Ex. Qualité de l’argumentation"
@@ -154,6 +160,7 @@ export default function AssignmentFields({
                 />
                 <label className="input input-sm input-bordered flex items-center gap-1">
                   <input
+                    aria-invalid={Boolean(errors?.criteria?.[index]?.weight)}
                     type="number"
                     min="0.5"
                     max={value.maxScore}
@@ -232,6 +239,7 @@ export default function AssignmentFields({
               <ModifiedIndicator name="assignment.instructions" />
             </span>
             <textarea
+              aria-invalid={Boolean(errors?.instructions)}
               className="textarea textarea-bordered min-h-28 w-full resize-y"
               value={value.instructions}
               required

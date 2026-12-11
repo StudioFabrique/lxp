@@ -109,6 +109,7 @@ export default function CreateCourseDetailsModal({
               Titre *
             </span>
             <input
+              aria-invalid={Boolean(form.formState.errors.title)}
               autoFocus
               className="input input-bordered w-full"
               value={title}
@@ -119,6 +120,7 @@ export default function CreateCourseDetailsModal({
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold">Description</span>
             <textarea
+              aria-invalid={Boolean(form.formState.errors.description)}
               className="textarea textarea-bordered min-h-24 w-full resize-y"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
@@ -173,7 +175,8 @@ export default function CreateCourseDetailsModal({
             </div>
           </section>
 
-          <AssignmentFields value={assignment} onChange={setAssignment} />
+          <AssignmentFields
+            errors={form.formState.errors.assignment} value={assignment} onChange={setAssignment} />
         </form>
 
         <div className="flex flex-wrap items-center justify-end gap-3 border-t border-base-300 px-6 py-4">

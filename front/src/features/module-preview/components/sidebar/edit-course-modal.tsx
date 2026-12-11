@@ -26,6 +26,7 @@ import DisabledReason from "../../../../components/UI/disabled-reason";
 import { NO_CHANGES_REASON } from "../../../../components/form/save-block-reasons";
 import { confirmChanges } from "../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 type Props = {
   course: Course;
@@ -90,8 +91,7 @@ export default function EditCourseModal({
     );
   };
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    if (isSubmitting) return;
+  const listChanges = (values: Parameters<Parameters<typeof form.handleSubmit>[0]>[0]) => {
     const changes = describeChanges(form.formState.defaultValues, values, {
       title: "Titre",
       description: "Description",
@@ -120,6 +120,15 @@ export default function EditCourseModal({
         format: () => undefined,
       },
     });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    listChanges(form.getValues()),
+  );
+
+  const handleSubmit = form.handleSubmit(async (values) => {
+    if (isSubmitting) return;
+    const changes = listChanges(values);
     if (!(await confirmChanges(changes))) return;
     const success = await onSubmit(values);
     if (success) onClose();
@@ -154,6 +163,7 @@ export default function EditCourseModal({
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold">Titre *<ModifiedIndicator name="title" /></span>
             <input
+              aria-invalid={Boolean(form.formState.errors.title)}
               autoFocus
               className="input input-bordered w-full"
               value={title}
@@ -164,6 +174,7 @@ export default function EditCourseModal({
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold">Description<ModifiedIndicator name="description" /></span>
             <textarea
+              aria-invalid={Boolean(form.formState.errors.description)}
               className="textarea textarea-bordered min-h-28 w-full resize-y"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
@@ -216,6 +227,7 @@ export default function EditCourseModal({
           </section>
 
           <AssignmentFields
+            errors={form.formState.errors.assignment}
             value={assignment}
             existingFiles={course.assignment?.files}
             onChange={setAssignment}

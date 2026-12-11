@@ -42,40 +42,6 @@ export const getIntroStackTilt = (scale: number, pixelRatio: number): number => 
 export const getIntroTextBoost = (scale: number, pixelRatio: number): number =>
   Math.min(Math.max(SHARP_PIXEL_SCALE / physicalScale(scale, pixelRatio), 1), MAX_TEXT_BOOST);
 
-/**
- * Rabat (en degrés) de la pile au dernier niveau, relatif à son inclinaison : faible, pour que la caméra
- * ne bascule pas brusquement et que les proportions des plaques restent proches de celles des niveaux précédents.
- */
-export const LEAF_STACK_PITCH = 10;
-
-/** Rotation (en degrés) autour de l'axe vertical : la pile se tourne légèrement vers la droite de l'écran. */
-export const LEAF_STACK_YAW = 0;
-
-/** Décalage (unités de la scène) de la pyramide vers la droite au dernier niveau. */
-export const LEAF_STACK_SHIFT_X = 0;
-
-/** Hauteur (unités de la scène) dont les cartes d'activité sont relevées au-dessus de la pile. */
-export const LEAF_CARD_LIFT = 110;
-
-/** Contre-rotation X (en degrés) des cartes d'activité : plus faible que l'inclinaison de la pile, elles restent donc un peu penchées. */
-export const LEAF_CARD_PITCH = 22;
-
-/** Relève les cartes face au lecteur (rotation X inverse) en gardant l’inclinaison latérale de la pile, pour rester alignées avec les couches. */
-export const activityFacingTransform = (level: number): string =>
-  `translateZ(${level * STACK_DEPTH}px) rotateX(${-LEAF_CARD_PITCH}deg) translateY(${-LEAF_CARD_LIFT}px)`;
-
-/** Quatre cartes de taille lisible, alignées dans leur propre plan face au lecteur. */
-export const activityTypeBox = (index: number, count: number): StackBox => {
-  const width = 160;
-  const gap = 16;
-  return {
-    x: (index - (count - 1) / 2) * (width + gap),
-    y: 0,
-    width,
-    height: 150,
-    z: 0,
-  };
-};
 const ROW_GAP = 14;
 const ROW_HEIGHT_SHARE = 0.62;
 

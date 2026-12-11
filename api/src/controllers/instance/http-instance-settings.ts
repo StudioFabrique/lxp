@@ -60,11 +60,11 @@ export async function httpPutInstanceSettings(
 
   if (
     typeof name !== "string" ||
-    name.trim().length < 2 ||
+    name.trim().length < 1 ||
     name.trim().length > 80
   ) {
     return res.status(400).json({
-      message: "Le nom de l’organisme doit contenir entre 2 et 80 caractères.",
+      message: "Le nom de l’organisme est obligatoire (80 caractères maximum).",
     });
   }
 
@@ -133,6 +133,26 @@ export async function httpPutInstanceSettings(
   if (req.body?.deleteLogo === "true" && !req.file) {
     await fs.promises.rm(instanceLogoPath, { force: true });
   }
+
+  res.json({ ...settings, hasLogo: await hasInstanceLogo() });
+}
+
+/** Ajoute un thème sans toucher aux autres paramètres de l'instance. */
+export async function httpPostInstanceTheme(
+  req: CustomRequest,
+  res: Response,
+) {
+  const theme: unknown = req.body?.theme;
+  if (typeof theme !== "string" || !allowedThemes.has(theme)) {
+    return res.status(400).json({ message: "Le thème sélectionné est invalide." });
+  }
+
+  const currentSettings = await readInstanceSettings();
+  const settings = {
+    ...currentSettings,
+    enabledThemes: [...new Set([...currentSettings.enabledThemes, theme])],
+  };
+  await writeInstanceSettings(settings);
 
   res.json({ ...settings, hasLogo: await hasInstanceLogo() });
 }

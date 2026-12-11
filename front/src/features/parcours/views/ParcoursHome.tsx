@@ -63,8 +63,8 @@ const ParcoursHome = () => {
 
   if (!asStudent) {
     return isAdminParcoursLoading ? (
-      <div className="flex items-center">
-        <Loader variant="cards" label="Chargement des parcours" />
+      <div className="w-full">
+        <Loader variant="block" label="Chargement des parcours" />
       </div>
     ) : (
       <AdminParcoursManagement formations={formations} layout="admin" />
@@ -78,8 +78,8 @@ const ParcoursHome = () => {
   return (
     <div>
       {isStudentParcoursLoading ? (
-        <div className="flex items-center">
-          <Loader variant="cards" label="Chargement des parcours" />
+        <div className="w-full">
+          <Loader variant="block" label="Chargement des parcours" />
         </div>
       ) : (
         <AdminParcoursManagement

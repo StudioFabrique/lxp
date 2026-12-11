@@ -63,7 +63,9 @@ const AppWrapper = ({ children, sidebar }: PropsWithChildren<Props>) => {
           <main
             ref={mainRef}
             id="main-scroll-container"
-            className="min-h-0 min-w-0 overflow-y-auto w-full h-full relative"
+            // La place de la barre de défilement est réservée des deux côtés : le contenu reste centré
+            // et ne bouge pas d'une page à l'autre, qu'elle défile ou non.
+            className="min-h-0 min-w-0 overflow-y-auto w-full h-full relative [scrollbar-gutter:stable_both-edges]"
           >
             {/* Children */}
 

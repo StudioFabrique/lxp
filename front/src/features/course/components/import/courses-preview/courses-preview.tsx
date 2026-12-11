@@ -1,9 +1,10 @@
 import { formatTitle } from "../../../../../utils/helpers/text-helpers";
 import { useState } from "react";
+import InlineTitleEditor from "../../../../../components/UI/inline-title-editor";
 import Header from "../../../../../components/headers/Header";
 import FileUpload from "../../../../../components/UI/file-upload/FileUpload";
 import PreviewActivitiesFromImport from "./preview-activities-from-import";
-import { Eye, BookOpen, PenLine, Check, FilePlus2 } from "lucide-react";
+import { Eye, BookOpen, PenLine, FilePlus2 } from "lucide-react";
 import QuestionMarkTooltip from "../../../../../components/UI/question-mark-tooltip/question-mark-tooltip";
 import SelectableCard from "../../../../../components/UI/selectable-card";
 import { CourseImport } from "../../../hooks/useImportCourses";
@@ -58,7 +59,6 @@ const CoursesPreview = ({
     useState<ActivityImport | null>(null);
 
   const [isEditingCourseTitle, setIsEditingCourseTitle] = useState(false);
-  const [tempCourseTitle, setTempCourseTitle] = useState("");
   const selectedCourse =
     importedCourses?.find((course) => course.id === selectedCourseId) ??
     importedCourses?.[0] ??
@@ -77,15 +77,7 @@ const CoursesPreview = ({
   const handlePreviewCourse = (course: CourseImport) => {
     setSelectedCourseId(course.id);
     setSelectedActivity(null);
-    setTempCourseTitle(course.title);
     setIsEditingCourseTitle(false);
-  };
-
-  const handleSaveCourseTitle = () => {
-    if (selectedCourse && tempCourseTitle.trim() !== "") {
-      onUpdateCourseTitle(selectedCourse.id, tempCourseTitle);
-      setIsEditingCourseTitle(false);
-    }
   };
 
   return (
@@ -180,22 +172,16 @@ const CoursesPreview = ({
                     </h3>
                     {isEditingCourseTitle ? (
                       <div className="flex items-center gap-1 w-full">
-                        <input
-                          type="text"
-                          value={tempCourseTitle}
-                          onChange={(e) => setTempCourseTitle(e.target.value)}
-                          className="input input-xs input-bordered w-full"
-                          onKeyDown={(e) =>
-                            e.key === "Enter" && handleSaveCourseTitle()
-                          }
-                          autoFocus
+                        <InlineTitleEditor
+                          // La clé repart du bon titre quand on change de cours.
+                          key={selectedCourse.id}
+                          initialTitle={selectedCourse.title}
+                          label="Titre du cours"
+                          onSave={(title) => {
+                            onUpdateCourseTitle(selectedCourse.id, title);
+                            setIsEditingCourseTitle(false);
+                          }}
                         />
-                        <button
-                          className="btn btn-xs btn-square btn-primary"
-                          onClick={handleSaveCourseTitle}
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                        </button>
                       </div>
                     ) : (
                       <div className="flex items-center gap-2 w-full group">
@@ -203,10 +189,7 @@ const CoursesPreview = ({
                           {formatTitle(selectedCourse.title)}
                         </span>
                         <button
-                          onClick={() => {
-                            setTempCourseTitle(selectedCourse.title);
-                            setIsEditingCourseTitle(true);
-                          }}
+                          onClick={() => setIsEditingCourseTitle(true)}
                           className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-base-200 rounded"
                         >
                           <PenLine className="w-3 h-3 text-base-content/60" />

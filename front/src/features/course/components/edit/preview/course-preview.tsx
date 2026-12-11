@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCourseSelector } from "../../../store/CourseContext";
 import toast from "react-hot-toast";
 import CoursePreviewInfos from "./course-preview-infos";
@@ -10,6 +9,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import useValidateCourse from "./hook/use-validate-course";
 import { courseApi } from "../../../api/course.api";
 import FloatingBottomNavigation from "../../../../../components/buttons/FloatingBottomNavigation";
+import { getApiErrorMessage } from "../../../../../utils/helpers/api-error-message";
 
 interface CoursePreviewProps {
   onEdit: (id: number) => void;
@@ -43,8 +43,8 @@ const CoursePreview = (props: CoursePreviewProps) => {
             });
           }, 500);
         }
-      } catch (err: any) {
-        toast.error(err?.response?.data?.message ?? "Erreur inconnue");
+      } catch (err) {
+        toast.error(getApiErrorMessage(err, "Erreur inconnue"));
       }
     }
   };

@@ -8,7 +8,6 @@ import toast from "react-hot-toast";
 import { formationApi } from "../api/formation.api";
 import { formationSchema, type FormationFormValues } from "../formation.schema";
 import type FormationItem from "../interfaces/formation-item";
-import type { AxiosError } from "axios";
 import {
   addPendingTag,
   partitionTagInput,
@@ -16,17 +15,12 @@ import {
 import { useHasFormChanges } from "../../../components/form/useHasFormChanges";
 import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
+import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
+import { useUnsavedChanges } from "../../../components/UI/unsaved-changes/useUnsavedChanges";
 
-type FormationMutationError = AxiosError<{
-  message?: string;
-  errors?: Array<{ msg?: string }>;
-}>;
-
-const showFormationMutationError = (error: FormationMutationError) => {
+const showFormationMutationError = (error: unknown) => {
   toast.error(
-    error.response?.data?.message ??
-      error.response?.data?.errors?.[0]?.msg ??
-      "La formation n'a pas pu être enregistrée.",
+    getApiErrorMessage(error, "La formation n'a pas pu être enregistrée."),
   );
 };
 
@@ -179,10 +173,9 @@ export function useFormationForm(options: UseFormationFormOptions = {}) {
       refetchFormations();
       void queryClient.invalidateQueries({ queryKey: ["root-parcours"] });
     },
-    onError: (error: AxiosError<{ message?: string }>) => {
+    onError: (error: unknown) => {
       toast.error(
-        error.response?.data.message ??
-          "La formation n'a pas pu être supprimée.",
+        getApiErrorMessage(error, "La formation n'a pas pu être supprimée."),
       );
     },
   });
@@ -203,6 +196,20 @@ export function useFormationForm(options: UseFormationFormOptions = {}) {
     onError: showFormationMutationError,
   });
 
+  const listChanges = (values: FormationFormValues) => {
+    const changes = describeChanges(form.formState.defaultValues, values, {
+      title: "Formation",
+      description: "Description",
+      code: "RNCP",
+      level: "Niveau",
+      tags: "Tags",
+    });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    isEditing ? listChanges(form.getValues()) : [],
+  );
+
   const handleSubmit = form.handleSubmit(async (values) => {
     if (createMutation.isPending || updateMutation.isPending) return;
     if (
@@ -217,13 +224,7 @@ export function useFormationForm(options: UseFormationFormOptions = {}) {
       return;
     }
     if (isEditing) {
-      const changes = describeChanges(form.formState.defaultValues, values, {
-        title: "Formation",
-        description: "Description",
-        code: "RNCP",
-        level: "Niveau",
-        tags: "Tags",
-      });
+      const changes = listChanges(values);
       if (!(await confirmChanges(changes))) return;
       await updateMutation.mutateAsync(values).catch(() => undefined);
     } else await createMutation.mutateAsync(values).catch(() => undefined);
@@ -231,6 +232,7 @@ export function useFormationForm(options: UseFormationFormOptions = {}) {
 
   return {
     control: form.control,
+    errors: form.formState.errors,
     hasChanges,
     title,
     setTitle,

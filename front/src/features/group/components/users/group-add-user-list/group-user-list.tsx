@@ -108,9 +108,7 @@ const GroupUserList = ({
   );
 
   return (
-    <BoxWrapper
-      unstyled={displayedUsers.length === 0 && !isSearching}
-    >
+    <BoxWrapper>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold flex gap-2">
@@ -160,6 +158,8 @@ const GroupUserList = ({
         columns={columns}
         data={displayedUsers}
         isSearching={isSearching}
+        // L'état vide est déjà dans le cadre de la section, avec son en-tête.
+        emptyPlaceholderWithBorder={false}
         rowSelection={rowSelection}
         setRowSelection={setRowSelection}
         sorting={sorting}

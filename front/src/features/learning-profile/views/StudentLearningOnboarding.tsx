@@ -32,6 +32,7 @@ import AuthPageWrapper from "../../auth/components/AuthPageWrapper";
 import ProfileItemsEditor from "../../profile/components/information/ProfileItemsEditor";
 import { profileApi } from "../../profile/api/profile.api";
 import ThemeSelectionStep from "../ThemeSelectionStep";
+import { useAuthExit } from "../../auth/hooks/useAuthExit";
 import AuthIntroLoading from "../../auth/components/AuthIntroLoading";
 import { paceOptions, preferenceOptions } from "../learning-choice-options";
 import {
@@ -223,6 +224,11 @@ export default function StudentLearningOnboarding() {
     if (contentScrollRef.current) contentScrollRef.current.scrollTop = 0;
   }, [index]);
 
+  // Plus rien à renseigner : retour au tableau de bord, une fois la page effacée.
+  const { canRedirect, play: playExit } = useAuthExit(
+    Boolean(context && (!context.hasAvailableContent || !context.onboardingRequired || steps.length === 0)),
+  );
+
   if (query.isLoading) return <AuthIntroLoading />;
   if (query.isError) {
     return (
@@ -235,10 +241,8 @@ export default function StudentLearningOnboarding() {
       </AuthPageWrapper>
     );
   }
-  if (!context?.hasAvailableContent)
-    return <Navigate to="/student/dashboard" replace />;
-  if (!context.onboardingRequired || steps.length === 0) {
-    return <Navigate to="/student/dashboard" replace />;
+  if (!context?.hasAvailableContent || !context.onboardingRequired || steps.length === 0) {
+    return canRedirect ? <Navigate to="/student/dashboard" replace /> : <AuthIntroLoading />;
   }
 
   const isAdditional = context.onboardingMode === "additional";
@@ -383,6 +387,7 @@ export default function StudentLearningOnboarding() {
     ]);
     await queryClient.invalidateQueries({ queryKey: learningProfileKey });
     toast.success("Votre profil d’apprentissage est prêt.");
+    await playExit();
     navigate("/student/dashboard", { replace: true });
   };
 

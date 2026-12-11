@@ -6,7 +6,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
-import { ArrowRight, ChevronsDown } from "lucide-react";
+import { ArrowRight, MousePointerClick } from "lucide-react";
 
 import { cn } from "../../utils/cn";
 import type { IntroCard } from "./intro-content";
@@ -30,11 +30,7 @@ import IntroActivityPreviewModal from "./IntroActivityPreviewModal";
 import IntroChildrenStack, {
   type IntroChildrenStackHandle,
 } from "./IntroChildrenStack";
-import {
-  getIntroInitialShift,
-  isWideScreen,
-  useIntroInitialShift,
-} from "./useIntroInitialShift";
+import { isWideScreen } from "./is-wide-screen";
 import {
   introActivityKind,
   type IntroActivityKind,
@@ -64,8 +60,12 @@ const LAST_STEP = INTRO_PYRAMID_LEVEL_COUNT;
 /** Distance de défilement qui sépare deux paliers, en hauteurs de la zone. */
 const STEP_HEIGHT_CQH = 70;
 const PLATE_DEPTH = 60;
+/** Attente après le dernier redimensionnement ; plus courte que celle de l'assistant virtuel, qui se replace ensuite. */
+const RESIZE_SETTLE_MS = 100;
 
 const pad = (value: number) => String(value).padStart(2, "0");
+/** Décalage vers la gauche de l'assistant à l'introduction, pour qu'il reste dégagé de la pyramide. */
+const INTRO_PANEL_OFFSET = 160;
 /** Délai après le dernier changement de palier avant que la pyramide soit au repos. */
 const SETTLE_MS = 800;
 /** Délai entre deux niveaux, où seul un léger mouvement de la pile subsiste. */
@@ -84,30 +84,29 @@ const PANEL_BOTTOM_SLACK = 20;
 /** Hauteur de la ligne du titre de la scène, en haut de la zone. */
 const HEADING_ROW_HEIGHT = 60;
 /** Largeur du détail du niveau, en part de la colonne, et son plafond en pixels. */
-const DETAIL_SHARE = 0.46;
-const DETAIL_MAX_WIDTH = 512;
+const DETAIL_SHARE = 0.42;
+const DETAIL_MAX_WIDTH = 384;
 const DETAIL_GAP = 24;
-/** Réduction de la pile quand elle laisse la place au détail du niveau. */
-const STACK_SCALE_WITH_DETAIL = 0.85;
+/** Taille de la pile quand la place le permet à côté du détail : celle de l'introduction, pour qu'elle ne s'éloigne pas. */
+const STACK_SCALE_WITH_DETAIL = 1;
 /** Largeur (px) en deçà de laquelle la pile devient peu lisible : dans une fenêtre courte, elle est agrandie jusque-là si la place le permet. */
 const MIN_STACK_VISUAL_PX = 300;
 /** Réduction minimale : en deçà, la pile deviendrait illisible, mieux vaut qu'elle déborde un peu. */
-const MIN_STACK_SCALE_WITH_DETAIL = 0.4;
-/** Largeur occupée à l'écran par la pile inclinée, en unités de la scène (700 de base, plus la projection). */
-const STACK_VISUAL_WIDTH = 840;
+const MIN_STACK_SCALE_WITH_DETAIL = 0.7;
+/** Largeur occupée à l'écran par la pile inclinée, en unités de la scène (la plus grande plaque en fait 700). */
+const STACK_VISUAL_WIDTH = 720;
 
 /**
- * Découverte des niveaux par le défilement.
+ * Découverte des niveaux, palier par palier.
  *
  * Au palier 0, aucun niveau n'est sélectionné : la pyramide est vue du dessus
  * (presque en 2D) devant l'encadré « Organisme de formation », dont le nom est
  * affiché en grand, et l’assistant virtuel dialogue. La zone démarre en haut de son
- * défilement et on progresse en défilant vers le bas. La progression du scroll
+ * défilement, que seuls les boutons et le clavier déplacent. Sa progression
  * pilote une timeline GSAP : la pile s'incline
  * puis se range sur le côté, et le détail du niveau se déploie depuis sa plaque
  * sans toucher aux autres plaques. L’assistant virtuel explique le niveau puis chacun de
- * ses composants. Les boutons et le clavier déplacent la même zone, il n'y a
- * donc qu'une source de vérité.
+ * ses composants.
  */
 const IntroOverviewScene = ({
   cards,
@@ -132,7 +131,6 @@ const IntroOverviewScene = ({
     kind: IntroActivityKind;
     title: string;
   } | null>(null);
-  const initialShift = useIntroInitialShift();
   const scrollRef = useRef<HTMLDivElement>(null);
   const spacerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -140,6 +138,12 @@ const IntroOverviewScene = ({
   const detailRef = useRef<HTMLDivElement>(null);
   const childrenStackRef = useRef<IntroChildrenStackHandle>(null);
   const [activeStep, setActiveStep] = useState(0);
+  const activeStepRef = useRef(activeStep);
+  useLayoutEffect(() => {
+    activeStepRef.current = activeStep;
+  }, [activeStep]);
+  // Change après chaque redimensionnement, pour replacer la zone de l'assistant virtuel.
+  const [layoutVersion, setLayoutVersion] = useState(0);
   // Repli de la pyramide en cours, avant d'enregistrer la fin de la présentation.
   const [isClosing, setIsClosing] = useState(false);
   const closeRef = useRef<((done: () => void) => void) | null>(null);
@@ -203,23 +207,29 @@ const IntroOverviewScene = ({
         settledStep === 0
           ? stage?.querySelector<HTMLElement>(".intro-organisation-fade b")
           : null;
-      const firstItem = stage?.querySelector<HTMLElement>(".intro-rail-item");
-      if (column && title && firstItem) {
-        // La barre latérale reste complète et l'espace vide
-        // est au-dessus de l'arborescence, à gauche du titre de la scène.
+      const railItems = stage?.querySelectorAll<HTMLElement>(
+        ".intro-rail-item:not([hidden])",
+      );
+      const firstItem = railItems?.[0];
+      const lastItem = railItems?.[railItems.length - 1];
+      if (column && title && firstItem && lastItem) {
+        // L'en-tête occupe le haut de la page : l'espace libre est sous l'arborescence.
         const columnRect = column.getBoundingClientRect();
-        const itemRect = firstItem.getBoundingClientRect();
-        const left = itemRect.left - columnRect.left - 40;
-        const top = stage
-          ? stage.getBoundingClientRect().top - columnRect.top
-          : 0;
+        const left =
+          firstItem.getBoundingClientRect().left -
+          columnRect.left -
+          INTRO_PANEL_OFFSET;
+        const top = Math.min(
+          lastItem.getBoundingClientRect().bottom - columnRect.top + 8,
+          columnRect.height - MIN_PANEL_BELOW_STACK,
+        );
         setPanelStyle({
           left,
           top,
           width: PANEL_WIDTH - 40,
           height: Math.min(
             PANEL_HEIGHT,
-            itemRect.top - columnRect.top - top - 8,
+            columnRect.height + PANEL_BOTTOM_SLACK - top,
           ),
           right: "auto",
           margin: 0,
@@ -334,7 +344,7 @@ const IntroOverviewScene = ({
       right: "auto",
       margin: 0,
     });
-  }, [isDetailShown, settledCard, settledStep, activeDetail, isChatbotReady]);
+  }, [isDetailShown, settledCard, settledStep, activeDetail, isChatbotReady, layoutVersion]);
 
   // Le détail se déploie depuis la plaque : il s'étire vers la droite, puis ses
   // parties apparaissent l'une après l'autre. Rien ne bouge dans la pyramide.
@@ -365,14 +375,118 @@ const IntroOverviewScene = ({
     const stage = stageRef.current;
     if (!scroller || !spacer || !stage) return;
 
+    // Positions et tailles sont calculées sur les dimensions du moment : la timeline est
+    // reconstruite quand la fenêtre est redimensionnée.
+    const buildTimeline = () => {
+      const stack = stage.querySelector<HTMLElement>(".intro-stack");
+      const plates = gsap.utils.toArray<HTMLElement>(".intro-plate", stage);
+      const organisation = stage.querySelector<HTMLElement>(
+        ".intro-organisation",
+      );
+      const timeline = gsap.timeline({
+        paused: true,
+        defaults: { ease: "none" },
+      });
+
+        // L'encadré de l'organisme s'efface dès le premier palier ; les
+        // plaques, qui reposent alors sur la page, reprennent les couleurs du thème.
+        timeline.to(organisation, { autoAlpha: 0, duration: 0.5 }, 0.1);
+        timeline.set(
+          stage.querySelector(".intro-plate-scope"),
+          {
+            "--intro-glass": INTRO_THEME_PLATE_COLORS.glass,
+            "--intro-plate-text": INTRO_THEME_PLATE_COLORS.text,
+          },
+          0.3,
+        );
+        // La pile se redresse vers le lecteur, d'abord vite puis doucement.
+        timeline.to(stack, { rotationX: 54, rotation: -12, duration: 1 }, 0);
+        // La pyramide remonte en haut de la zone et se range sur la gauche, avec une
+        // réduction légère : le détail du niveau prend la place libérée à droite.
+        const column = columnRef.current;
+        const container = stack?.parentElement;
+        const columnWidth = column?.clientWidth ?? 0;
+        // Échelle réelle de la scène, calculée comme `IntroLevelStack` à partir de la zone disponible : au
+        // montage, la scène n'a pas encore pris cette échelle et sa taille affichée n'est pas fiable.
+        const area = container?.parentElement?.getBoundingClientRect();
+        const unit =
+          area && area.width > 0 && area.height > 0
+            ? getIntroStackScale(area.width, area.height)
+            : 1;
+        // Dès que la scène est sur deux colonnes, le détail occupe la droite : la pile se range à gauche et
+        // se réduit pour tenir dans la place restante, même dans une fenêtre moyenne.
+        const sideBySide = isWideScreen() && unit > 0;
+        const detailWidth = Math.min(
+          columnWidth * DETAIL_SHARE,
+          DETAIL_MAX_WIDTH,
+        );
+        const shift = sideBySide ? (detailWidth + DETAIL_GAP) / 2 / unit : 0;
+        const freeWidth = columnWidth - detailWidth - DETAIL_GAP;
+        const stackScale = sideBySide
+          ? Math.min(
+              Math.max(
+                STACK_SCALE_WITH_DETAIL,
+                MIN_STACK_VISUAL_PX / (unit * STACK_VISUAL_WIDTH),
+              ),
+              Math.max(
+                MIN_STACK_SCALE_WITH_DETAIL,
+                freeWidth / (unit * STACK_VISUAL_WIDTH),
+              ),
+            )
+          : 1;
+        const stackX = -shift;
+        timeline.to(
+          stack,
+          {
+            y: -70,
+            x: stackX,
+            scale: stackScale,
+            duration: 1,
+          },
+          0,
+        );
+        // Le point de fuite suit la pile horizontalement : décentrée, elle serait vue de biais et ses bords
+        // pencheraient. Centre de la scène : 350 px.
+        timeline.to(
+          stage.querySelector(".intro-plate-scope"),
+          { perspectiveOrigin: `${350 + stackX}px 50%`, duration: 1 },
+          0,
+        );
+        const pixelRatio = window.devicePixelRatio || 1;
+        const visualScale = unit * stackScale;
+        stage
+          .querySelector<HTMLElement>(".intro-plate-scope")
+          ?.style.setProperty("--intro-text-boost", String(getIntroTextBoost(visualScale, pixelRatio)));
+        timeline.to(
+          stack,
+          {
+            rotationX: getIntroStackTilt(visualScale, pixelRatio),
+            rotation: FINAL_STACK_ROTATION,
+            // La pile atteint sa position à l'avant-dernier niveau : elle ne tourne plus en arrivant aux activités.
+            duration: LAST_STEP - 2,
+          },
+          1,
+        );
+        // La timeline garde un palier par niveau.
+        timeline.set(stack, {}, LAST_STEP);
+        // Dès le premier niveau, les plaques des niveaux suivants s'affaissent sur la
+        // formation, qui reste visible et sert de première couche à la pile des
+        // éléments du niveau, rangée au même endroit sur le côté.
+        timeline.to(
+          plates.slice(1),
+          { autoAlpha: 0, z: 0, duration: 0.8, ease: "power2.in" },
+          0.2,
+        );
+
+      return timeline;
+    };
+    let timeline: ReturnType<typeof buildTimeline>;
+
     const context = gsap.context(() => {
       const reduced = prefersReducedMotion();
       const stack = stage.querySelector<HTMLElement>(".intro-stack");
       const tilt = stage.querySelector<HTMLElement>(".intro-tilt");
       const plates = gsap.utils.toArray<HTMLElement>(".intro-plate", stage);
-      const organisation = stage.querySelector<HTMLElement>(
-        ".intro-organisation",
-      );
       const organisationFade = stage.querySelector<HTMLElement>(
         ".intro-organisation-fade",
       );
@@ -474,13 +588,8 @@ const IntroOverviewScene = ({
         setIsOrganisationShown(true);
       }
 
-      // Le scroll démarre en haut : défiler vers le bas fait avancer.
+      // La zone démarre en haut : chaque palier correspond à une position plus basse.
       scroller.scrollTop = 0;
-
-      const timeline = gsap.timeline({
-        paused: true,
-        defaults: { ease: "none" },
-      });
 
       // Repli de fin : la pile s'écrase sur la plaque de la formation, les plus hautes
       // plaques d'abord, puis la fin de la présentation est enregistrée.
@@ -546,97 +655,36 @@ const IntroOverviewScene = ({
         },
       });
 
-      // L'encadré de l'organisme s'efface dès le premier palier ; les
-      // plaques, qui reposent alors sur la page, reprennent les couleurs du thème.
-      timeline.to(organisation, { autoAlpha: 0, duration: 0.5 }, 0.1);
-      timeline.set(
-        stage.querySelector(".intro-plate-scope"),
-        {
-          "--intro-glass": INTRO_THEME_PLATE_COLORS.glass,
-          "--intro-plate-text": INTRO_THEME_PLATE_COLORS.text,
-        },
-        0.3,
-      );
-      // La pile se redresse vers le lecteur, d'abord vite puis doucement.
-      timeline.to(stack, { rotationX: 54, rotation: -12, duration: 1 }, 0);
-      // La pyramide remonte en haut de la zone et se range sur la gauche, avec une
-      // réduction légère : le détail du niveau prend la place libérée à droite.
-      const column = columnRef.current;
-      const container = stack?.parentElement;
-      const columnWidth = column?.clientWidth ?? 0;
-      // Échelle réelle de la scène, calculée comme `IntroLevelStack` à partir de la zone disponible : au
-      // montage, la scène n'a pas encore pris cette échelle et sa taille affichée n'est pas fiable.
-      const area = container?.parentElement?.getBoundingClientRect();
-      const unit =
-        area && area.width > 0 && area.height > 0
-          ? getIntroStackScale(area.width, area.height)
-          : 1;
-      // Dès que la scène est sur deux colonnes, le détail occupe la droite : la pile se range à gauche et
-      // se réduit pour tenir dans la place restante, même dans une fenêtre moyenne. Calculé au démarrage.
-      const sideBySide = isWideScreen() && unit > 0;
-      const detailWidth = Math.min(
-        columnWidth * DETAIL_SHARE,
-        DETAIL_MAX_WIDTH,
-      );
-      const shift = sideBySide ? (detailWidth + DETAIL_GAP) / 2 / unit : 0;
-      const freeWidth = columnWidth - detailWidth - DETAIL_GAP;
-      const stackScale = sideBySide
-        ? Math.min(
-            Math.max(
-              STACK_SCALE_WITH_DETAIL,
-              MIN_STACK_VISUAL_PX / (unit * STACK_VISUAL_WIDTH),
-            ),
-            Math.max(
-              MIN_STACK_SCALE_WITH_DETAIL,
-              freeWidth / (unit * STACK_VISUAL_WIDTH),
-            ),
-          )
-        : 1;
-      const stackX = -shift + getIntroInitialShift() / unit;
-      timeline.to(
-        stack,
-        {
-          y: -70,
-          // Le décalage initial de la scène est repris ici : la position finale ne change pas.
-          x: stackX,
-          scale: stackScale,
-          duration: 1,
-        },
-        0,
-      );
-      // Le point de fuite suit la pile horizontalement : décentrée, elle serait vue de biais et ses bords
-      // pencheraient. Centre de la scène : 350 px.
-      timeline.to(
-        stage.querySelector(".intro-plate-scope"),
-        { perspectiveOrigin: `${350 + stackX}px 50%`, duration: 1 },
-        0,
-      );
-      const pixelRatio = window.devicePixelRatio || 1;
-      const visualScale = unit * stackScale;
-      stage
-        .querySelector<HTMLElement>(".intro-plate-scope")
-        ?.style.setProperty("--intro-text-boost", String(getIntroTextBoost(visualScale, pixelRatio)));
-      timeline.to(
-        stack,
-        {
-          rotationX: getIntroStackTilt(visualScale, pixelRatio),
-          rotation: FINAL_STACK_ROTATION,
-          duration: LAST_STEP - 1,
-        },
-        1,
-      );
-      // Dès le premier niveau, les plaques des niveaux suivants s'affaissent sur la
-      // formation, qui reste visible et sert de première couche à la pile des
-      // éléments du niveau, rangée au même endroit sur le côté.
-      timeline.to(
-        plates.slice(1),
-        { autoAlpha: 0, z: 0, duration: 0.8, ease: "power2.in" },
-        0.2,
-      );
+      timeline = buildTimeline();
     }, stage);
 
+    let resizeTimer: number | undefined;
+    let stepToKeep = 0;
+    const handleResize = () => {
+      // Le palier est relevé au début du geste : le redimensionnement déplace lui-même le défilement.
+      if (resizeTimer === undefined) stepToKeep = activeStepRef.current;
+      else window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resizeTimer = undefined;
+        // Retour à l'état de départ, pour que les nouvelles valeurs partent des mêmes repères.
+        gsap.killTweensOf(timeline);
+        timeline.progress(0);
+        timeline.kill();
+        timeline = buildTimeline();
+        const distance = scroller.scrollHeight - scroller.clientHeight;
+        scroller.scrollTop = (distance / maxStepRef.current) * stepToKeep;
+        timeline.progress(stepToKeep / LAST_STEP);
+        setActiveStep(stepToKeep);
+        setLayoutVersion((version) => version + 1);
+      }, RESIZE_SETTLE_MS);
+    };
+    window.addEventListener("resize", handleResize);
+
     return () => {
+      window.removeEventListener("resize", handleResize);
+      window.clearTimeout(resizeTimer);
       closeRef.current = null;
+      timeline.kill?.();
       context.revert();
     };
   }, []);
@@ -680,16 +728,17 @@ const IntroOverviewScene = ({
   const isLast = activeStep >= maxStep;
 
   return (
-    // La zone de défilement est atteignable au clavier : ses flèches changent de palier.
+    // Le défilement n'est que programmatique (`overflow-hidden`) : la molette et le tactile ne changent pas de
+    // palier. La zone reste atteignable au clavier, dont les flèches en changent.
     <div
       ref={scrollRef}
       tabIndex={0}
       role="region"
-      aria-label="Découverte des niveaux, faites défiler vers le bas ou utilisez les flèches"
+      aria-label="Découverte des niveaux, choisissez un niveau ou utilisez les flèches du clavier"
       onKeyDown={handleKeyDown}
       className={cn(
-        "absolute inset-0 overflow-y-auto overscroll-contain [container-type:size]",
-        // Pendant le repli, ni défilement ni clic ne doivent interrompre l'animation.
+        "absolute inset-0 overflow-hidden [container-type:size]",
+        // Pendant le repli, aucun clic ne doit interrompre l'animation.
         isClosing && "pointer-events-none",
       )}
     >
@@ -709,7 +758,33 @@ const IntroOverviewScene = ({
               : "Comment s'organisent vos contenus ?"}
           </p>
 
-          <div className="grid min-h-0 flex-1 items-center gap-6 lg:grid-cols-[minmax(16rem,22rem)_1fr]">
+          {/* Même largeur et même hauteur que les en-têtes des autres pages. Les explications des niveaux
+              sont dites par l’assistant virtuel. */}
+          <div className="absolute left-1/2 top-4 z-20 w-[90cqw] -translate-x-1/2 md:top-[8vh] xl:w-[80cqw]">
+            <IntroSceneHeading>
+              {/* Toujours en place, masqué au palier 0 : l'en-tête garde la même hauteur. */}
+              <div
+                ref={formationSelectorRef}
+                className={cn(activeStep < 1 && "invisible")}
+              >
+                {formationOptions &&
+                selectedFormationId &&
+                onSelectFormation ? (
+                  <IntroFormationSelector
+                    compact
+                    options={formationOptions}
+                    selectedId={selectedFormationId}
+                    onSelect={(id) => {
+                      onSelectFormation(id);
+                      goToStep(1);
+                    }}
+                  />
+                ) : null}
+              </div>
+            </IntroSceneHeading>
+          </div>
+
+          <div className="grid min-h-0 w-[90cqw] flex-1 items-center gap-6 self-center lg:grid-cols-[18rem_1fr] xl:w-[80cqw]">
             <IntroLevelRail
               activeIndex={
                 activeStep === 0 && !isOrganisationShown ? -1 : activeStep
@@ -721,10 +796,8 @@ const IntroOverviewScene = ({
               ref={columnRef}
               className="relative flex min-w-0 flex-col items-center self-stretch"
             >
-              {/* Les explications des niveaux sont dites par l’assistant virtuel. */}
-              <div className="grid min-h-24 w-full shrink-0 place-items-center lg:min-h-32">
-                <IntroSceneHeading className="text-center" />
-              </div>
+              {/* Place de l'en-tête, posé au-dessus sur toute la largeur de la page. */}
+              <div className="min-h-24 w-full shrink-0 lg:min-h-[calc(8vh+3.25rem)]" />
               {/* Zone réservée à l’assistant virtuel : le calcul de placement de l'onboarding
                   ignore la pyramide 3D et le restreint à l'espace de ce panneau,
                   vide entre le titre et la pyramide. */}
@@ -739,32 +812,9 @@ const IntroOverviewScene = ({
               >
                 <div ref={chatbotAnchorRef} />
               </div>
-              {/* Toujours en place, masqué au palier 0 : la zone de la pyramide a ainsi dès le départ la
-                  hauteur qu'elle gardera, et les mesures du démarrage restent justes. */}
-              <div
-                ref={formationSelectorRef}
-                className={cn(
-                  "relative z-20 min-h-20 w-full shrink-0 pt-2 lg:w-[52%] lg:self-start",
-                  activeStep < 1 && "invisible",
-                )}
-              >
-                {formationOptions &&
-                selectedFormationId &&
-                onSelectFormation ? (
-                  <IntroFormationSelector
-                    options={formationOptions}
-                    selectedId={selectedFormationId}
-                    onSelect={(id) => {
-                      onSelectFormation(id);
-                      goToStep(1);
-                    }}
-                  />
-                ) : null}
-              </div>
-              {/* Sous `lg`, la zone est courte et basse (titre et sélecteur au-dessus) : la scène est un peu remontée pour ne pas passer sous l'indication de défilement, sans recouvrir le titre que son logo et son libellé surplombent. */}
+              {/* Sous `lg`, la zone est courte et basse : la scène est un peu remontée pour ne pas passer sous l'indication du bas, sans recouvrir le titre que son logo et son libellé surplombent. */}
               <div className="flex min-h-0 w-full flex-1 items-center justify-center max-lg:-translate-y-12">
                 <IntroLevelStack
-                  offsetX={-initialShift}
                   activeIndex={levelIndex}
                   visibleLevelCount={maxStep}
                   organisationName={cards[0].title}
@@ -776,7 +826,6 @@ const IntroOverviewScene = ({
                   <IntroChildrenStack
                     ref={childrenStackRef}
                     card={settledCard}
-                    formationSelectorRef={formationSelectorRef}
                     // Dès le retour vers l'introduction, les cartes s'effacent sans attendre
                     // que la pyramide soit au repos : elle se redresse déjà sous elles.
                     levelIndex={activeStep >= 1 ? settledStep : 0}
@@ -785,10 +834,6 @@ const IntroOverviewScene = ({
                       setHover({ step: settledStep, row })
                     }
                     onSelectLevel={goToStep}
-                    onSelectActivity={(title) => {
-                      const kind = introActivityKind(title);
-                      if (kind) setActivityPreview({ kind, title });
-                    }}
                     onSelectChild={(rowIndex) => {
                       onSelectChild?.(settledStep, rowIndex);
                       goToStep(settledStep + 1);
@@ -800,9 +845,11 @@ const IntroOverviewScene = ({
                 <>
                   <div
                     className={cn(
-                      "intro-detail-wrap mt-4 w-full lg:absolute lg:right-0 lg:top-32 lg:z-10 lg:mt-0 lg:w-[min(46%,32rem)]",
+                      "intro-detail-wrap mt-4 w-full lg:absolute lg:right-0 lg:top-32 lg:z-10 lg:mt-0 lg:w-[min(42%,24rem)]",
                       // Fenêtre basse : le détail défile plutôt que de passer sous l'indication de défilement et le compteur.
                       "lg:max-h-[calc(100%-14rem)] lg:overflow-y-auto lg:overscroll-contain lg:pb-3 lg:pr-1 lg:[scrollbar-width:thin]",
+                      // La barre de défilement ne se montre qu'au survol, ou quand le clavier est dans le détail.
+                      "lg:[scrollbar-color:transparent_transparent] lg:hover:[scrollbar-color:color-mix(in_oklab,var(--color-base-content)_35%,transparent)_transparent] lg:focus-within:[scrollbar-color:color-mix(in_oklab,var(--color-base-content)_35%,transparent)_transparent]",
                     )}
                   >
                     <IntroLevelDetail
@@ -835,17 +882,16 @@ const IntroOverviewScene = ({
 
           {/* Ancrés au bas de la scène, sur la même grille que la colonne de la pyramide : ils
               restent visibles et centrés sur elle, quelle que soit la hauteur de la fenêtre. */}
-          <div className="pointer-events-none absolute inset-x-4 bottom-5 z-30 grid gap-6 sm:inset-x-8 lg:grid-cols-[minmax(16rem,22rem)_1fr]">
-            <div className="col-start-1 flex lg:-translate-x-24 flex-col items-center gap-3 lg:col-start-2">
+          <div className="pointer-events-none absolute bottom-5 left-1/2 z-30 grid w-[90cqw] -translate-x-1/2 gap-6 lg:grid-cols-[18rem_1fr] xl:w-[80cqw]">
+            <div className="col-start-1 flex flex-col items-center gap-3 lg:col-start-2">
               <p
                 className={cn(
                   "intro-scroll-hint flex max-w-full items-center justify-center gap-2 text-center text-sm text-base-content/80",
                   activeStep >= maxStep && "invisible",
                 )}
               >
-                <ChevronsDown className="size-4 shrink-0" aria-hidden="true" />
-                Faire défiler vers le bas pour naviguer entre les différents
-                niveaux
+                <MousePointerClick className="size-4 shrink-0" aria-hidden="true" />
+                Cliquez sur un niveau pour le découvrir
               </p>
               {/* Numérotation du palier. */}
               <p
@@ -871,6 +917,9 @@ const IntroOverviewScene = ({
             scopeRef={chatbotAnchorRef}
             step={settledStep}
             detailMessage={detailMessage}
+            levelDetailMessages={settledCard?.details.map(
+              (detail) => detail.explanation,
+            )}
             guide={guide}
             onContinue={() =>
               settledStep >= maxStep
@@ -881,7 +930,7 @@ const IntroOverviewScene = ({
 
           {/* En bas à droite, au dernier niveau seulement : « Continuer la découverte » termine la présentation.
               Pour avancer ou reculer, l’assistant virtuel propose « Précédent », « Suivant » et « Continuer »,
-              et le défilement ou les flèches du clavier restent disponibles. */}
+              et les flèches du clavier restent disponibles. */}
           {isLast ? (
             <div className="absolute bottom-4 right-4 flex items-center gap-2 sm:right-8">
               <button

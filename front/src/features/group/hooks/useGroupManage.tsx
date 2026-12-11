@@ -21,6 +21,7 @@ import {
   isConflictError,
 } from "../../../utils/helpers/api-error-message";
 import { parcoursKeys } from "../../parcours/api/parcours.keys";
+import { skipUnsavedChangesWarning } from "../../../components/UI/unsaved-changes/unsaved-changes";
 
 const mergeUsers = (currentUsers: User[], usersToAdd: User[]) => {
   const usersById = new Map(currentUsers.map((user) => [user._id, user]));
@@ -105,10 +106,12 @@ function useGroupManage() {
         exact: true,
         refetchType: "none",
       });
+      skipUnsavedChangesWarning();
       navigate(`/admin/parcours/edit/${fromParcours}?step=6`, {
         state: { refreshParcoursGroups: true },
       });
     } else {
+      skipUnsavedChangesWarning();
       navigate("/admin/group", {
         state: {
           toastFrom: id

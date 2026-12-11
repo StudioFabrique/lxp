@@ -67,7 +67,7 @@ const TagsHomeAdding = ({
     <div>
       <AddTag
         required
-        error={tagError}
+        error={tagError || duplicateName}
         tag={tag}
         placeholder="Exemple : artisanal, technologie, industriel"
         onChangeValue={handleChangeValue}

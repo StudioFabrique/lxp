@@ -15,6 +15,8 @@ import type { z } from "zod";
 import ModifiedFieldsProvider from "../../../../components/form/ModifiedFieldsProvider";
 import { confirmChanges } from "../../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../../components/UI/changes-confirmation/describe-changes";
+import { getApiErrorMessage } from "../../../../utils/helpers/api-error-message";
+import { useUnsavedChanges } from "../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 type UserInformation = {
   _id: string;
@@ -65,8 +67,7 @@ const InformationAndSettings: FC<{
   const [links, setLinks] = useFormField(form, "links");
 
   const [userData, setUserData] = useState<UserInformation>();
-  const onSubmit = async (data: z.infer<typeof profileInformationSchema>) => {
-    if (isSubmitting) return;
+  const listChanges = (data: Parameters<Parameters<typeof form.handleSubmit>[0]>[0]) => {
     const changes = describeChanges(form.formState.defaultValues, data, {
       firstname: "Prénom",
       lastname: "Nom",
@@ -79,6 +80,15 @@ const InformationAndSettings: FC<{
       hobbies: "Mes passions",
       links: "Mes liens",
     });
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    isLoading ? [] : listChanges(form.getValues()),
+  );
+
+  const onSubmit = async (data: z.infer<typeof profileInformationSchema>) => {
+    if (isSubmitting) return;
+    const changes = listChanges(data);
     if (!(await confirmChanges(changes))) return;
     const formData = new FormData();
     formData.append("data", JSON.stringify({ user: data }));
@@ -91,11 +101,11 @@ const InformationAndSettings: FC<{
             ? "Profil sauvegardé. Consultez votre nouvelle adresse pour valider l'email."
             : "Profil sauvegardé avec succès !",
         );
-        onSaved?.();
         reset(data);
+        onSaved?.();
       })
       .catch((err) => {
-        const errorMessage = err?.response?.data?.message ?? "Erreur inconnue";
+        const errorMessage = getApiErrorMessage(err, "Erreur inconnue");
         toast.error(errorMessage);
       });
   };
@@ -105,7 +115,7 @@ const InformationAndSettings: FC<{
       .getInformation()
       .then((data) => setUserData(data.data))
       .catch((err) => {
-        const errorMessage = err?.response?.data?.message ?? "Erreur inconnue";
+        const errorMessage = getApiErrorMessage(err, "Erreur inconnue");
         toast.error(errorMessage);
       })
       .finally(() => setIsLoading(false));

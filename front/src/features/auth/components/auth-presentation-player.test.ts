@@ -54,6 +54,48 @@ describe("embedded presentation initialization", () => {
     },
   );
 
+  it("resumes the animation when the tab becomes visible again", () => {
+    const root = document.createElement("div");
+    root.id = "root";
+    document.body.append(root);
+    let onVisibility: (() => void) | undefined;
+    let onMessage: ((event: { source: object; data: object }) => void) | undefined;
+    const parent = { postMessage: vi.fn() };
+    const page = {
+      hidden: false,
+      documentElement: document.documentElement,
+      getElementById: (id: string) => document.getElementById(id),
+      querySelector: (selector: string) => document.querySelector(selector),
+      querySelectorAll: (selector: string) => document.querySelectorAll(selector),
+      addEventListener: (type: string, listener: () => void) => { if (type === "visibilitychange") onVisibility = listener; },
+    };
+    const requestFrame = vi.fn();
+    runInNewContext(`
+      const sequences = [];
+      const opening = { id: 'identity', start: 0, duration: 3 };
+      ${player}
+    `, {
+      window: {
+        __timelines: { main: { totalTime: vi.fn() } },
+        addEventListener: (type: string, listener: typeof onMessage) => { if (type === "message") onMessage = listener; },
+      },
+      document: page, parent, URLSearchParams, location: { search: "?mode=logo" },
+      innerWidth: 900, innerHeight: 280, getComputedStyle,
+      CSS: { supports: () => true },
+      requestAnimationFrame: requestFrame, cancelAnimationFrame: vi.fn(),
+    });
+    onMessage?.({ source: parent, data: { channel: "andria-auth-presentation", action: "initialize", autoplay: true } });
+    expect(requestFrame).toHaveBeenCalledTimes(1);
+
+    page.hidden = true;
+    onVisibility?.();
+    expect(requestFrame).toHaveBeenCalledTimes(1);
+
+    page.hidden = false;
+    onVisibility?.();
+    expect(requestFrame).toHaveBeenCalledTimes(2);
+  });
+
   it.each([true, false])("fits the preview and fullscreen without losing its center (zoom: %s)", (supportsZoom) => {
     const root = document.createElement("div");
     root.id = "root";

@@ -34,7 +34,7 @@ export default function TemplatesHome() {
           Créer un modèle
         </Link>
       </Header>
-      {query.isPending && <LoadingSkeleton variant="cards" label="Chargement des modèles" />}
+      {query.isPending && <LoadingSkeleton variant="block" label="Chargement des modèles" />}
       {query.isError && (
         <ErrorStatePlaceholder
           title="Les modèles n'ont pas pu être chargés"

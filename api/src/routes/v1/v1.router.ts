@@ -47,6 +47,7 @@ import {
   httpGetInstanceSettings,
   httpPostInstanceTemplateTestEmail,
   httpPutInstanceSettings,
+  httpPostInstanceTheme,
 } from "../../controllers/instance/http-instance-settings.ts";
 
 // Création du routeur principal pour l'API v1
@@ -114,6 +115,12 @@ v1Router.put(
   checkRoleRank([0]),
   uploadInstanceLogo(),
   httpPutInstanceSettings,
+);
+v1Router.post(
+  "/instance-settings/themes",
+  checkPermissions("formation"),
+  checkRoleRank([0]),
+  httpPostInstanceTheme,
 );
 v1Router.post(
   "/instance-settings/test-email",

@@ -1,5 +1,4 @@
 import { formatTitle } from "../../../../../utils/helpers/text-helpers";
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCourseSelector, useCourseDispatch } from "../../../store/CourseContext";
 import toast from "react-hot-toast";
 import { autoSaveToastId } from "../../../../../config/auto-submit-timer";
@@ -16,6 +15,7 @@ import ContactsWithDrawer from "../../../../../../src/components/shared/inherite
 import SubWrapper from "../../../../../../src/components/wrappers/SubBoxWrapper";
 import CourseTags from "./course-tags";
 import { courseApi } from "../../../api/course.api";
+import { getApiErrorMessage } from "../../../../../utils/helpers/api-error-message";
 
 const CourseInfos = () => {
   const { courseId } = useParams();
@@ -72,8 +72,8 @@ const CourseInfos = () => {
             courseId!,
             currentTags.map((item) => item.id).filter((id): id is number => id !== undefined),
           );
-        } catch (err: any) {
-          toast.error(err?.response?.data?.message ?? "Erreur inconnue");
+        } catch (err) {
+          toast.error(getApiErrorMessage(err, "Erreur inconnue"));
         }
         setLoadingTags(false);
         setSubmitTags(false);
@@ -91,8 +91,8 @@ const CourseInfos = () => {
             courseId!,
             currentContacts.map((item) => item.id).filter((id): id is number => id !== undefined),
           );
-        } catch (err: any) {
-          toast.error(err?.response?.data?.message ?? "Erreur inconnue");
+        } catch (err) {
+          toast.error(getApiErrorMessage(err, "Erreur inconnue"));
         }
         setLoadingContacts(false);
         setSubmitContacts(false);

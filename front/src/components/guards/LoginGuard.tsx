@@ -7,6 +7,7 @@ import { onboardingApi } from "../../features/auth/api/onboarding.api";
 import { useDemoMode } from "../../store/DemoContext";
 import { getUserHomePath, hasRoleRank } from "../../utils/helpers/user-role";
 import Modal from "../UI/modal/modal";
+import { useAuthExit } from "../../features/auth/hooks/useAuthExit";
 
 const LoginGuard = () => {
   const { isLoggedIn, isAppInitialized, user, logout } = useContext(AuthContext);
@@ -28,6 +29,16 @@ const LoginGuard = () => {
   const isInstanceSetupRoute = location.pathname === "/instance-setup";
   const isStudentOnboardingRoute = location.pathname === "/student/onboarding";
   const isStaffOnboardingRoute = location.pathname === "/staff/onboarding";
+  const isActivationLink =
+    location.pathname === "/register" &&
+    new URLSearchParams(location.search).has("id");
+  // Connexion réussie : la page va être remplacée par l'accueil de l'utilisateur.
+  const isGoingHome = Boolean(
+    isAppInitialized && isConfigLoaded && isLoggedIn && user &&
+      !isTokenRoute && !isInstanceSetupRoute && !isStudentOnboardingRoute &&
+      !isStaffOnboardingRoute && !isActivationLink && getUserHomePath(user),
+  );
+  const { canRedirect } = useAuthExit(isGoingHome);
 
   useEffect(() => {
     let active = true;
@@ -96,8 +107,7 @@ const LoginGuard = () => {
     );
   }
 
-  if (isLoggedIn && user && location.pathname === "/register" &&
-      new URLSearchParams(location.search).has("id")) {
+  if (isLoggedIn && user && isActivationLink) {
     const homePath = getUserHomePath(user) ?? "/access-denied";
     return (
       <Modal
@@ -122,6 +132,8 @@ const LoginGuard = () => {
 
   if (isLoggedIn && user && !isTokenRoute) {
     const homePath = getUserHomePath(user);
+    // Le formulaire reste affiché le temps que la page s'efface.
+    if (homePath && !canRedirect) return <Outlet />;
     if (homePath) return <Navigate replace to={homePath} />;
     return <Navigate replace to="/access-denied" />;
   }

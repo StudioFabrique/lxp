@@ -16,6 +16,8 @@ import { formatNumber } from "../../../utils/helpers/format-number";
 
 /** Même survol que les boutons posés sur une image : remplissage et léger agrandissement. */
 const ACTION_HOVER_CLASSNAME = cn(
+  // Même taille que les boutons posés sur une image.
+  "[&_.btn-square.btn-sm]:size-7",
   "[&_.btn-ghost]:transition [&_.btn-ghost:not(:disabled):hover]:scale-110",
   "[&_.btn-ghost:not(:disabled):hover]:bg-primary [&_.btn-ghost:not(:disabled):hover]:text-primary-content",
   "[&_.btn-ghost.text-error:not(:disabled):hover]:bg-error [&_.btn-ghost.text-error:not(:disabled):hover]:text-error-content",

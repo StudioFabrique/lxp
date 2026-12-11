@@ -18,6 +18,7 @@ import { dashboardIAApi } from "../../dashboard-ia/api/dashboardIA.api";
 import { staffOnboardingApi } from "../api/staff-onboarding.api";
 import AuthIntroLoading from "../components/AuthIntroLoading";
 import { cn } from "../../../utils/cn";
+import { useAuthExit } from "../hooks/useAuthExit";
 import ErrorStatePlaceholder from "../../../components/UI/error-state-placeholder";
 
 export default function StaffOnboarding() {
@@ -47,6 +48,7 @@ export default function StaffOnboarding() {
     : teacherStatus.data?.onboardingRequired;
 
   const showIntro = useAuthIntro(step === 0 && required === true);
+  const { canRedirect, play: playExit } = useAuthExit(required === false);
 
   if (admin ? adminStatus.isPending : teacherStatus.isPending)
     return <AuthIntroLoading />;
@@ -77,7 +79,7 @@ export default function StaffOnboarding() {
             Votre tableau de bord est en cours de chargement.
           </p>
         </output>
-        {!required && <Navigate to="/admin/dashboard" replace />}
+        {!required && canRedirect && <Navigate to="/admin/dashboard" replace />}
       </>
     );
 
@@ -86,6 +88,7 @@ export default function StaffOnboarding() {
     try {
       await staffOnboardingApi.complete();
       client.setQueryData(["staff-onboarding"], { required: false });
+      await playExit();
       navigate("/admin/dashboard", { replace: true });
     } catch {
       toast.error("Impossible d'enregistrer votre accueil.");
@@ -95,7 +98,7 @@ export default function StaffOnboarding() {
   };
 
   const teacherCompleted = () =>
-    navigate("/admin/dashboard", { replace: true });
+    void playExit().then(() => navigate("/admin/dashboard", { replace: true }));
   const isWelcome = step === 0;
   return (
     <LayoutGroup>

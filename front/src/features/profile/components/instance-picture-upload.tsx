@@ -10,6 +10,7 @@ import FadeWrapper from "../../../components/wrappers/FadeWrapper";
 import BoxWrapper from "../../../components/wrappers/BoxWrapper";
 import TableActionsModal from "../../../components/table/TableActionsModal";
 import { LoaderCircle, RefreshCw, Trash2 } from "lucide-react";
+import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 
 const defaultBackgroundColor = "#ffffff";
 const validBackgroundColor = /^#[0-9a-f]{6}$/i;
@@ -49,7 +50,7 @@ const InstancePictureUpload = () => {
         })
         .catch((err) => {
           const errorMessage =
-            err?.response?.data?.message ?? "Erreur inconnue";
+            getApiErrorMessage(err, "Erreur inconnue");
           toast.error(errorMessage);
         })
         .finally(() => setIsSaving(false));
@@ -115,7 +116,7 @@ const InstancePictureUpload = () => {
         toast.success(data.message);
       })
       .catch((err) => {
-        const errorMessage = err?.response?.data?.message ?? "Erreur inconnue";
+        const errorMessage = getApiErrorMessage(err, "Erreur inconnue");
         toast.error(errorMessage);
       })
       .finally(() => setIsDeleting(false));

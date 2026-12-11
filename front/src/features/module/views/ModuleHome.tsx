@@ -108,8 +108,8 @@ const ModuleHome = () => {
   return (
     <main className="w-full">
       {isLoading ? (
-        <div className="flex items-center justify-center">
-          <Loader variant="cards" label="Chargement des modules" />
+        <div className="w-full">
+          <Loader variant="block" label="Chargement des modules" />
         </div>
       ) : (
         <ModuleHomeList

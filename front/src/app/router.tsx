@@ -1,4 +1,5 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Outlet } from "react-router";
+import UnsavedChangesGuard from "../components/UI/unsaved-changes/UnsavedChangesGuard";
 import { authRoutes } from "../features/auth/routes";
 import { demoRoutes } from "../features/demo/routes";
 import { adminRoutes } from "./router.admin";
@@ -9,6 +10,12 @@ import RouterErrorBoundary from "../components/wrappers/layouts/RouterErrorBound
 
 export const router = createBrowserRouter([
   {
+    element: (
+      <>
+        <Outlet />
+        <UnsavedChangesGuard />
+      </>
+    ),
     errorElement: <RouterErrorBoundary />,
     children: [
       ...demoRoutes,

@@ -39,6 +39,7 @@ export default function ResourceIFrameForm(props: Readonly<Props>) {
         <ModifiedIndicator name="url" />
       </label>
       <input
+        aria-invalid={Boolean(props.data.errors.url)}
         className="w-full input input-bordered focus:outline-none disabled:cursor-not-allowed disabled:text-base-content/60"
         type="text"
         name="url"

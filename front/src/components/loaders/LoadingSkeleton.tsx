@@ -1,7 +1,10 @@
+import { useRef } from "react";
+import { useFillRemainingHeight } from "../../hooks/useFillRemainingHeight";
 import { cn } from "../../utils/cn";
 
 export type LoadingSkeletonProps = {
-  variant?: "cards" | "rows" | "detail" | "panel";
+  /** `block` : un seul bloc jusqu'au bas de la page, pour une liste entière sans saut à l'arrivée des données. */
+  variant?: "block" | "cards" | "rows" | "detail" | "panel";
   className?: string;
   label?: string;
 };
@@ -14,9 +17,16 @@ export default function LoadingSkeleton({
   className,
   label = "Chargement du contenu",
 }: Readonly<LoadingSkeletonProps>) {
+  const blockRef = useRef<HTMLDivElement>(null);
+  useFillRemainingHeight(blockRef);
+
   return (
-    <div role="status" aria-label={label} className={cn("w-full", className)}>
+    <div role="status" aria-label={label} className={cn("skeleton-delayed w-full", className)}>
       <span className="sr-only">{label}…</span>
+      {variant === "block" && (
+        // Même hauteur plancher que l'état vide, qui prend souvent sa suite.
+        <div ref={blockRef} className="skeleton min-h-[50vh] w-full rounded-xl" aria-hidden="true" />
+      )}
       {variant === "cards" && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
           {placeholders.map((item) => (

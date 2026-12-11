@@ -166,7 +166,7 @@ const RoleList = () => {
       ) : null}
 
       {isLoading ? (
-        <Loader variant="cards" label="Chargement des rôles" />
+        <Loader variant="block" label="Chargement des rôles" />
       ) : (
         <section
           className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 xl:grid-cols-3"

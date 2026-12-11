@@ -7,6 +7,7 @@ import { passwordSchema } from "../../schemas/password-schema";
 import { profileApi } from "../../api/profile.api";
 import PromoteToRoot from "./promote-to-root";
 import { AuthContext } from "../../../../store/AuthProvider";
+import { getApiErrorMessage } from "../../../../utils/helpers/api-error-message";
 
 const Account: FC<{
   formRef: Ref<HTMLFormElement>;
@@ -34,7 +35,7 @@ const Account: FC<{
         toast.success("Informations du compte sauvegardé avec succès !"),
       )
       .catch((err) => {
-        const errorMessage = err?.response?.data?.message ?? "Erreur inconnue";
+        const errorMessage = getApiErrorMessage(err, "Erreur inconnue");
         toast.error(errorMessage);
       });
   };

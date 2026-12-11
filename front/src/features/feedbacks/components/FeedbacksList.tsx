@@ -4,6 +4,7 @@ import { MessageSquare } from "lucide-react";
 
 import { DataTable } from "../../../components/table/DataTable";
 import TablePagination from "../../../components/table/TablePagination";
+import LoadingSkeleton from "../../../components/loaders/LoadingSkeleton";
 import BoxWrapper from "../../../components/wrappers/BoxWrapper";
 import { formatNumber } from "../../../utils/helpers/format-number";
 import type StudentFeedback from "../../../utils/interfaces/student-feedback";
@@ -29,6 +30,10 @@ const FeedbacksList = ({ feedbacks, isLoading = false }: Props) => {
   const maxPage = Math.max(1, Math.ceil(sorted.length / perPage));
   const currentPage = Math.min(page, maxPage);
 
+  if (isLoading && sorted.length === 0) {
+    return <LoadingSkeleton variant="block" label="Chargement des feedbacks" />;
+  }
+
   return (
     <BoxWrapper
       className="items-center px-10"
@@ -36,6 +41,7 @@ const FeedbacksList = ({ feedbacks, isLoading = false }: Props) => {
     >
       <div className="w-full">
         <DataTable
+          loadingVariant="block"
           columns={feedbackColumns}
           columnBreakpoints={FEEDBACK_COLUMN_BREAKPOINTS}
           data={sorted.slice(

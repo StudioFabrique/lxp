@@ -10,6 +10,7 @@ import PasswordVisibilityToggle from "../components/PasswordVisibilityToggle";
 import AuthPageWrapper from "../components/AuthPageWrapper";
 import AuthOnboardingChatbot from "../components/AuthOnboardingChatbot";
 import DisabledReason from "../../../components/UI/disabled-reason";
+import { cn } from "../../../utils/cn";
 
 const activatedMessage =
   "Votre compte est activé ! Votre adresse mail est déjà renseignée : saisissez le mot de passe que vous venez de créer, puis cliquez sur « Se connecter ».";
@@ -23,6 +24,7 @@ const readActivatedEmail = (state: unknown): string => {
 const Login = () => {
   const {
     isLoading,
+    isLoggedIn,
     error,
     login,
     activationRequired,
@@ -32,7 +34,13 @@ const Login = () => {
   const [submittedEmail, setSubmittedEmail] = useState("");
 
   const [inputType, setInputType] = useState("password");
-  const { register, handleSubmit, setFocus, watch } = useForm({
+  const {
+    register,
+    handleSubmit,
+    setFocus,
+    watch,
+    formState: { errors },
+  } = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: activatedEmail, password: "" },
   });
@@ -48,7 +56,10 @@ const Login = () => {
     : !password
       ? "Saisissez votre mot de passe"
       : undefined;
+  // La session ouverte, le bouton reste en chargement jusqu'à la redirection.
+  const isConnecting = isLoading || isLoggedIn;
   const submitHandler = handleSubmit((values) => {
+    if (isConnecting) return;
     setSubmittedEmail(values.email);
     login(values.email, values.password);
   }, showFormErrors);
@@ -66,6 +77,7 @@ const Login = () => {
         {/* Champ email */}
         <div className="form-control w-full">
           <input
+            aria-invalid={Boolean(errors.email)}
             type="email"
             autoComplete="email"
             {...register("email")}
@@ -77,6 +89,7 @@ const Login = () => {
         {/* Champ mot de passe */}
         <div className="form-control w-full relative">
           <input
+            aria-invalid={Boolean(errors.password)}
             type={inputType}
             autoComplete="current-password"
             {...register("password")}
@@ -91,25 +104,32 @@ const Login = () => {
           </div>
         </div>
 
-        {/* Message d'erreur */}
-        {error && <span className="text-sm text-error -mt-2.5">{error}</span>}
+        {/* Message d'erreur : deux lignes réservées (le plus long message) pour que la page ne saute pas */}
+        <p role="alert" className="-mt-2.5 min-h-10 text-sm leading-5 text-error">
+          {error}
+        </p>
 
         {/* Bouton de soumission */}
-        <DisabledReason reason={missingReason} className="mt-2 w-full flex-col">
-        <button
-          type="submit"
-          disabled={isLoading || Boolean(missingReason)}
-          className="btn btn-primary w-full text-base-100 rounded-lg normal-case text-base"
-        >
-          {isLoading ? (
-            <>
-              <LoaderCircle className="size-4 animate-spin" />
-              Connexion...
-            </>
-          ) : (
-            "Se connecter"
-          )}
-        </button>
+        <DisabledReason reason={missingReason} className="w-full flex-col">
+          {/* aria-disabled plutôt que disabled pendant la connexion : le bouton garde ses couleurs et le focus. */}
+          <button
+            type="submit"
+            disabled={Boolean(missingReason)}
+            aria-disabled={isConnecting || undefined}
+            className={cn(
+              "btn btn-primary w-full text-base-100 rounded-lg normal-case text-base",
+              isConnecting && "cursor-wait",
+            )}
+          >
+            {isConnecting ? (
+              <>
+                <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                Connexion…
+              </>
+            ) : (
+              "Se connecter"
+            )}
+          </button>
         </DisabledReason>
 
         {activationRequired && (

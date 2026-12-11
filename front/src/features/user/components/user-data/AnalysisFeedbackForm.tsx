@@ -5,7 +5,7 @@ import { useFormField } from "../../../../components/form/useFormField";
 import { showFormErrors } from "../../../../components/form/form-errors";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { isAxiosError } from "axios";
+import { getApiErrorMessage } from "../../../../utils/helpers/api-error-message";
 import { MessageSquareText } from "lucide-react";
 import Modal from "../../../../components/UI/modal/modal";
 import { indicatorsApi } from "../../api/indicators.api";
@@ -109,6 +109,7 @@ export default function AnalysisFeedbackForm({
             <label className="flex flex-col gap-1">
               Votre avis *
               <select
+                aria-invalid={Boolean(form.formState.errors.verdict)}
                 className="select select-bordered w-full"
                 required
                 value={verdict}
@@ -125,6 +126,7 @@ export default function AnalysisFeedbackForm({
             <label className="flex flex-col gap-1">
               Commentaire (facultatif)
               <textarea
+                aria-invalid={Boolean(form.formState.errors.comment)}
                 className="textarea textarea-bordered w-full"
                 maxLength={2000}
                 value={comment}
@@ -134,6 +136,7 @@ export default function AnalysisFeedbackForm({
             <label className="flex flex-col gap-1">
               Accompagnement mis en place (facultatif)
               <textarea
+                aria-invalid={Boolean(form.formState.errors.actionTaken)}
                 className="textarea textarea-bordered w-full"
                 maxLength={2000}
                 value={actionTaken}
@@ -143,6 +146,7 @@ export default function AnalysisFeedbackForm({
             <label className="flex flex-col gap-1">
               Résultat final constaté après cette analyse
               <select
+                aria-invalid={Boolean(form.formState.errors.outcome)}
                 className="select select-bordered w-full"
                 value={outcome}
                 onChange={(e) => setOutcome(e.target.value as typeof outcome)}
@@ -155,10 +159,10 @@ export default function AnalysisFeedbackForm({
             </label>
             {mutation.isError ? (
               <p role="alert" className="text-error">
-                {isAxiosError(mutation.error)
-                  ? (mutation.error.response?.data?.message ??
-                    "Impossible d'enregistrer le retour.")
-                  : "Impossible d'enregistrer le retour."}
+                {getApiErrorMessage(
+                  mutation.error,
+                  "Impossible d'enregistrer le retour.",
+                )}
               </p>
             ) : null}
             {mutation.isSuccess ? (

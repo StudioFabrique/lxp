@@ -44,7 +44,7 @@ export const INTRO_DETAILS: Record<IntroLevelId, readonly IntroDetailDefinition[
       id: "parcours.groupes",
       label: "Groupes",
       icon: Users,
-      placeholders: ["Promotion 2026"],
+      placeholders: [`Promotion ${new Date().getFullYear()}`],
       explanation:
         "Un parcours est ouvert à des groupes : seuls leurs apprenants le voient dans leur espace.",
     },

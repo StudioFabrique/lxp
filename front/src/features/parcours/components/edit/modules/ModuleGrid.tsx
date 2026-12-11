@@ -10,6 +10,7 @@ import type { ModuleData } from "../../../interfaces/new-module";
 import AssignModuleContactsModal from "./AssignModuleContactsModal";
 import AssignModuleSkillsModal from "./AssignModuleSkillsModal";
 import ModuleCard from "./ModuleCard";
+import ImageActionButton from "../../../../../components/UI/image-action-button";
 
 type ModuleGridProps = {
   modules: ModuleData[];
@@ -117,26 +118,24 @@ export default function ModuleGrid({
             headerAction={
               <div className="flex items-center gap-1">
                 <PermissionGuard action="update" object="module">
-                  <button
-                    type="button"
-                    className="btn btn-square btn-sm border-0 bg-base-100/90 text-base-content shadow-sm tooltip tooltip-bottom tooltip-end transition hover:scale-110 hover:bg-primary hover:text-primary-content"
-                    data-tip="Modifier les informations du module"
-                    aria-label={`Modifier le module ${module.title}`}
+                  <ImageActionButton
+                    tooltip="Modifier les informations du module"
+                    tooltipClassName="tooltip-bottom tooltip-end"
+                    label={`Modifier le module ${module.title}`}
                     onClick={() => onUpdate(module)}
                   >
                     <Pencil className="size-[1.2em]" />
-                  </button>
+                  </ImageActionButton>
                 </PermissionGuard>
                 <PermissionGuard action="delete" object="module">
-                  <button
-                    type="button"
-                    className="btn btn-square btn-sm border-0 bg-base-100/90 text-error shadow-sm tooltip tooltip-left transition hover:scale-110 hover:bg-error hover:text-error-content"
-                    data-tip="Supprimer le module"
-                    aria-label={`Supprimer le module ${module.title}`}
+                  <ImageActionButton
+                    tone="danger"
+                    tooltip="Supprimer le module"
+                    label={`Supprimer le module ${module.title}`}
                     onClick={() => onDelete(module.id)}
                   >
                     <Trash2 className="size-[1.2em]" />
-                  </button>
+                  </ImageActionButton>
                 </PermissionGuard>
               </div>
             }

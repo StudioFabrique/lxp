@@ -26,6 +26,7 @@ import { NO_CHANGES_REASON, EMPTY_FORM_REASON } from "../../../components/form/s
 import { sendDelayLabels, type SendDelay } from "../send-delay";
 import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../components/UI/unsaved-changes/useUnsavedChanges";
 
 type Props = {
   parcours: FollowUpFormParcours;
@@ -56,6 +57,24 @@ const FollowUpFormEditor = ({
     name: "questions",
   });
 
+  const listChanges = (values: FollowUpFormValues) => {
+    const changes = describeChanges(
+      form.formState.defaultValues,
+      values,
+      {
+        sendDelay: {
+          label: "Délai d'envoi",
+          format: (value) => sendDelayLabels[value as SendDelay],
+        },
+        questions: "Questions",
+      },
+    );
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    permission === "update" ? listChanges(form.getValues()) : [],
+  );
+
   return (
     <FormProvider {...form}>
       <ModifiedFieldsProvider control={form.control} enabled={permission === "update"}>
@@ -66,17 +85,7 @@ const FollowUpFormEditor = ({
         onSubmit={form.handleSubmit(async (values) => {
           if (isSaving) return;
           if (permission === "update") {
-            const changes = describeChanges(
-              form.formState.defaultValues,
-              values,
-              {
-                sendDelay: {
-                  label: "Délai d'envoi",
-                  format: (value) => sendDelayLabels[value as SendDelay],
-                },
-                questions: "Questions",
-              },
-            );
+            const changes = listChanges(values);
             if (!(await confirmChanges(changes))) return;
           }
           onSubmit(toPayload(values));

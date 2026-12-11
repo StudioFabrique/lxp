@@ -8,6 +8,8 @@ import Tag from "../../../../src/utils/interfaces/tag";
 import { cn } from "../../../utils/cn";
 import { confirmChanges } from "../../../components/UI/changes-confirmation/confirm-changes";
 import { describeChanges } from "../../../components/UI/changes-confirmation/describe-changes";
+import { useUnsavedChanges } from "../../../components/UI/unsaved-changes/useUnsavedChanges";
+import { skipUnsavedChangesWarning } from "../../../components/UI/unsaved-changes/unsaved-changes";
 
 type TagsHomeEditingProps = {
   tag: Tag;
@@ -37,7 +39,7 @@ const TagsHomeEditing = ({
     setTagName(e.currentTarget.value);
   };
 
-  const handleSubmitTag = form.handleSubmit(async ({ name }) => {
+  const listChanges = ({ name }: { name: string }) => {
     const changes = describeChanges(
       { name: tag.name },
       { name },
@@ -45,7 +47,18 @@ const TagsHomeEditing = ({
         name: "Nom du tag",
       },
     );
-    if (await confirmChanges(changes)) onSubmitTag(tag.id, name);
+    return changes;
+  };
+  useUnsavedChanges(() =>
+    listChanges(form.getValues()),
+  );
+
+  const handleSubmitTag = form.handleSubmit(async ({ name }) => {
+    const changes = listChanges({ name });
+    if (!(await confirmChanges(changes))) return;
+    // L'envoi ferme la modale en changeant d'adresse : la saisie n'est pas perdue.
+    skipUnsavedChangesWarning();
+    onSubmitTag(tag.id, name);
   }, showFormErrors);
 
   return (
@@ -54,6 +67,7 @@ const TagsHomeEditing = ({
       className="flex flex-col items-center gap-4 py-5 px-1"
     >
       <input
+        aria-invalid={tagError}
         className={cn("input", tagError && "input-error")}
         value={tagName}
         onChange={handleChangeValue}

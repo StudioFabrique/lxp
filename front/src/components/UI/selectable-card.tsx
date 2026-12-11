@@ -1,6 +1,7 @@
 import { formatTitle } from "../../utils/helpers/text-helpers";
-import { ReactNode, MouseEvent, useState, useEffect } from "react";
-import { Eye, Trash2, PenLine, Check } from "lucide-react";
+import { ReactNode, MouseEvent, useState } from "react";
+import InlineTitleEditor from "./inline-title-editor";
+import { Eye, Trash2, PenLine } from "lucide-react";
 import ToolTipWarning from "./tooltip-warning/tooltip-warning";
 import { cn } from "../../utils/cn";
 
@@ -45,11 +46,6 @@ const SelectableCard = ({
   error,
 }: SelectableCardProps) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [tempTitle, setTempTitle] = useState(title);
-
-  useEffect(() => {
-    setTempTitle(title);
-  }, [title]);
 
   const handleDeleteClick = (e: MouseEvent) => {
     e.stopPropagation();
@@ -60,20 +56,6 @@ const SelectableCard = ({
     e.stopPropagation();
     e.preventDefault();
     setIsEditing(true);
-  };
-
-  const handleSaveTitle = (e?: MouseEvent | React.KeyboardEvent) => {
-    e?.stopPropagation();
-    if (tempTitle.trim() !== "" && onEditTitle) {
-      onEditTitle(tempTitle);
-    } else {
-      setTempTitle(title);
-    }
-    setIsEditing(false);
-  };
-
-  const handleInputClick = (e: MouseEvent) => {
-    e.stopPropagation();
   };
 
   return (
@@ -89,24 +71,16 @@ const SelectableCard = ({
             <div className="flex flex-col min-w-0 w-full group/card-title">
               {isEditing ? (
                 <div className="flex items-center gap-2 w-full max-w-[200px]">
-                  <input
-                    type="text"
-                    value={tempTitle}
-                    onChange={(e) => setTempTitle(e.target.value)}
-                    onClick={handleInputClick}
-                    className="input input-xs focus:border-0 focus:h-auto focus:rounded bg-base-100"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") handleSaveTitle(e);
-                      e.stopPropagation();
+                  <InlineTitleEditor
+                    initialTitle={title}
+                    label="Titre"
+                    inputClassName="focus:border-0 focus:h-auto focus:rounded bg-base-100"
+                    onSave={(newTitle) => {
+                      onEditTitle?.(newTitle);
+                      setIsEditing(false);
                     }}
-                    autoFocus
+                    onEmpty={() => setIsEditing(false)}
                   />
-                  <button
-                    className="btn btn-xs btn-square btn-primary"
-                    onClick={handleSaveTitle}
-                  >
-                    <Check className="w-3.5 h-3.5" />
-                  </button>
                 </div>
               ) : (
                 <h3

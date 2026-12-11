@@ -83,6 +83,7 @@ vi.mock("../../../components/UI/modal/modal", () => ({
     rightLabel,
     onLeftClick,
     onRightClick,
+    headerActions,
   }: {
     children: React.ReactNode;
     title?: string;
@@ -90,9 +91,11 @@ vi.mock("../../../components/UI/modal/modal", () => ({
     rightLabel?: string;
     onLeftClick?: () => void;
     onRightClick?: () => void;
+    headerActions?: React.ReactNode;
   }) => (
     <div>
       <h3>{title}</h3>
+      {headerActions}
       {children}
       {onLeftClick && <button onClick={onLeftClick}>{leftLabel}</button>}
       {onRightClick && <button onClick={onRightClick}>{rightLabel}</button>}
@@ -116,19 +119,10 @@ vi.mock("../../parcours/components/create/ParcoursCreationModal", () => ({
 
 vi.mock("./FormationForm", () => ({
   default: ({
-    onCancel,
     alternativeCreation,
   }: {
-    onCancel: () => void;
     alternativeCreation?: React.ReactNode;
-  }) => (
-    <>
-      <button type="button" onClick={onCancel}>
-        Annuler
-      </button>
-      {alternativeCreation}
-    </>
-  ),
+  }) => <>{alternativeCreation}</>,
 }));
 
 let root: Root | null = null;
@@ -146,14 +140,16 @@ afterEach(() => {
 });
 
 describe("FormationModal", () => {
-  it("annule l'édition et ferme la modale lorsque l'utilisateur annule", () => {
+  it("annule l'édition et ferme la modale avec la croix", () => {
     const container = document.createElement("div");
     const onClose = vi.fn();
     root = createRoot(container);
 
     act(() => root?.render(<FormationModal onClose={onClose} />));
-    const cancelButton = container.querySelector("button");
-    act(() => cancelButton?.click());
+    const closeButton = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Fermer"]',
+    );
+    act(() => closeButton?.click());
 
     expect(mocks.cancelEdit).toHaveBeenCalledOnce();
     expect(onClose).toHaveBeenCalledOnce();
@@ -165,7 +161,7 @@ describe("FormationModal", () => {
 
     act(() => root?.render(<FormationModal onClose={vi.fn()} />));
 
-    expect(container.textContent).toContain("Créer depuis un parcours (.zip)");
+    expect(container.textContent).toContain("Créer depuis une archive d’un parcours");
     expect(container.querySelector('input[accept*=".zip"]')).not.toBeNull();
   });
 

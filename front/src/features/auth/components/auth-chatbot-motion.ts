@@ -7,3 +7,7 @@ export const chatbotMoveDurationMs = 900;
 export const chatbotAppearEasing = "cubic-bezier(0.23, 1, 0.32, 1)";
 export const chatbotAppearDurationMs = 320;
 export const chatbotAppearScale = 0.92;
+
+/** Après un redimensionnement : attendre que la fenêtre se stabilise, puis rejoindre la nouvelle place d'un court glissement. */
+export const chatbotResizeSettleMs = 150;
+export const chatbotResizeDurationMs = 250;

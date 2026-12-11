@@ -66,6 +66,7 @@ const UserFormContact = ({
     <span className="flex flex-col gap-y-2">
       <label>Adresse<ModifiedIndicator name="address" /></label>
       <input
+        aria-invalid={addressError && address.length > 0}
         className={inputStyle(addressError && address.length > 0)}
         type="text"
         value={address}
@@ -78,6 +79,7 @@ const UserFormContact = ({
     <span className="flex flex-col gap-y-2">
       <label>Ville<ModifiedIndicator name="city" /></label>
       <input
+        aria-invalid={cityError && city.length > 0}
         className={inputStyle(cityError && city.length > 0)}
         type="text"
         value={city}
@@ -90,6 +92,7 @@ const UserFormContact = ({
     <span className="flex flex-col gap-y-2">
       <label>Code Postal<ModifiedIndicator name="postCode" /></label>
       <input
+        aria-invalid={postCodeError && postCode.length > 0}
         className={inputStyle(postCodeError && postCode.length > 0)}
         type="text"
         value={postCode}
@@ -102,6 +105,7 @@ const UserFormContact = ({
     <span className="flex flex-col gap-y-2">
       <label>Téléphone<ModifiedIndicator name="phoneNumber" /></label>
       <input
+        aria-invalid={phoneError && phone.length > 0}
         className={inputStyle(phoneError && phone.length > 0)}
         type="text"
         value={phone}

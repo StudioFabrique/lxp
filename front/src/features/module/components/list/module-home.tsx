@@ -31,6 +31,7 @@ import { normalizeSearchText } from "../../../../utils/helpers/normalize-search-
 import type { ModuleListItem } from "../../api/module.api";
 import ModuleHeader from "./module-header";
 import { formatNumber } from "../../../../utils/helpers/format-number";
+import ImageActionButton from "../../../../components/UI/image-action-button";
 
 type ModuleHomeListProps = {
   modulesList: ModuleListItem[];
@@ -119,35 +120,32 @@ const ModuleHomeList = ({
               action={
                 <div className="flex items-center gap-1">
                   <PermissionGuard action="read" object="module">
-                    <Link
-                      className="btn btn-square btn-sm border-0 bg-base-100/90 text-base-content shadow-sm tooltip tooltip-left transition hover:scale-110 hover:bg-primary hover:text-primary-content"
-                      data-tip="Accéder au module"
+                    <ImageActionButton
+                      tooltip="Accéder au module"
+                      label={`Accéder au module ${module.title}`}
                       to={`/admin/parcours/module/${module.id}`}
-                      aria-label={`Accéder au module ${module.title}`}
                     >
                       <SquareArrowRightEnter className="size-[1.2em]" />
-                    </Link>
+                    </ImageActionButton>
                   </PermissionGuard>
                   <PermissionGuard action="update" object="module">
-                    <Link
-                      className="btn btn-square btn-sm border-0 bg-base-100/90 text-base-content shadow-sm tooltip tooltip-left transition hover:scale-110 hover:bg-primary hover:text-primary-content"
-                      data-tip="Modifier le module"
-                      to={`/admin/parcours/edit/${module.parcoursId}?step=4&moduleId=${module.id}`}
-                      aria-label={`Modifier le module ${module.title}`}
+                    <ImageActionButton
+                      tooltip="Modifier le module"
+                      label={`Modifier le module ${module.title}`}
+                      to={`/admin/parcours/edit/${module.parcoursId}?step=4&moduleId=${module.id}&edit=true`}
                     >
                       <Pencil className="size-[1.2em]" />
-                    </Link>
+                    </ImageActionButton>
                   </PermissionGuard>
                   <PermissionGuard action="delete" object="module">
-                    <button
-                      type="button"
-                      className="btn btn-square btn-sm border-0 bg-base-100/90 text-error shadow-sm tooltip tooltip-left transition hover:scale-110 hover:bg-error hover:text-error-content"
-                      data-tip="Supprimer le module"
-                      aria-label={`Supprimer le module ${module.title}`}
+                    <ImageActionButton
+                      tone="danger"
+                      tooltip="Supprimer le module"
+                      label={`Supprimer le module ${module.title}`}
                       onClick={() => onDeleteModule(module)}
                     >
                       <Trash2 className="size-[1.2em]" />
-                    </button>
+                    </ImageActionButton>
                   </PermissionGuard>
                 </div>
               }

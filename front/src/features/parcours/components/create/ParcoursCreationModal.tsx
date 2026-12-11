@@ -1,21 +1,12 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import type { z } from "zod";
+import { parcoursTemplateSchema } from "../../parcours.schema";
 import { useFormField } from "../../../../components/form/useFormField";
 import { showFormErrors } from "../../../../components/form/form-errors";
-const templateSchema = z
-  .object({
-    formationId: z.number().int().positive().optional(),
-    parcoursId: z.number().int().positive().optional(),
-  })
-  .refine(
-    (value) => !!value.formationId && !!value.parcoursId,
-    "Choisissez une formation et un parcours.",
-  );
 import { formatTitle } from "../../../../utils/helpers/text-helpers";
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import type { AxiosError } from "axios";
 import {
   Copy,
   Layers3,
@@ -52,6 +43,7 @@ import { cn } from "../../../../utils/cn";
 import { formatNumber } from "../../../../utils/helpers/format-number";
 import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 import ModalDetailList from "../../../../components/UI/modal/modal-detail-list";
+import { getApiErrorMessage } from "../../../../utils/helpers/api-error-message";
 
 // À tenir aligné avec la duplication de l'API (post-duplicate-parcours.ts).
 const duplicationDetails = [
@@ -83,8 +75,8 @@ export default function ParcoursCreationModal({
   const navigate = useNavigate();
   const archiveInputRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<Mode>(template ? "template" : "create");
-  const templateForm = useForm<z.infer<typeof templateSchema>>({
-    resolver: zodResolver(templateSchema),
+  const templateForm = useForm<z.infer<typeof parcoursTemplateSchema>>({
+    resolver: zodResolver(parcoursTemplateSchema),
     defaultValues: template ?? { formationId: initialFormationId },
   });
   const [formationId, setFormationId] = useFormField(
@@ -146,10 +138,9 @@ export default function ParcoursCreationModal({
     onSuccess: (data) => {
       navigate(`/admin/parcours/edit/${data.parcoursId}`);
     },
-    onError: (error: AxiosError<{ message?: string }>) => {
+    onError: (error: unknown) => {
       toast.error(
-        error.response?.data?.message ??
-          "Le parcours n'a pas pu être enregistré.",
+        getApiErrorMessage(error, "Le parcours n'a pas pu être enregistré."),
       );
     },
   });
@@ -178,9 +169,9 @@ export default function ParcoursCreationModal({
       }
       navigate(`/admin/parcours/edit/${data.parcoursId}`);
     },
-    onError: (error: AxiosError<{ message?: string }>) => {
+    onError: (error: unknown) => {
       toast.error(
-        error.response?.data?.message ?? "Le parcours n'a pas pu être importé.",
+        getApiErrorMessage(error, "Le parcours n'a pas pu être importé."),
       );
     },
   });

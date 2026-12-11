@@ -115,6 +115,7 @@ const PromoteToRoot = () => {
             et ne peut être utilisée qu'une fois.
           </p>
           <input
+            aria-invalid={Boolean(form.formState.errors.token)}
             type="password"
             value={token}
             onChange={(event) => setToken(event.target.value)}

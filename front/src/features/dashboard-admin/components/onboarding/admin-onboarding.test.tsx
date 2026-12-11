@@ -39,7 +39,8 @@ const render = (props: Partial<Parameters<typeof AdminOnboarding>[0]> = {}) => {
 };
 
 const toggle = (container: HTMLElement) =>
-  container.querySelector<HTMLButtonElement>("button[aria-expanded]");
+  container.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]');
+const modal = () => document.querySelector<HTMLDialogElement>("dialog");
 
 afterEach(() => {
   roots.splice(0).forEach((root) => act(() => root.unmount()));
@@ -54,7 +55,8 @@ describe("AdminOnboarding", () => {
     expect(container.querySelectorAll("li")).toHaveLength(1);
     expect(container.textContent).toContain("Inviter un membre de l'équipe pédagogique");
     expect(container.querySelectorAll('[aria-current="step"]')).toHaveLength(1);
-    expect(toggle(container)?.getAttribute("aria-label")).toBe("Afficher les 4 étapes suivantes");
+    expect(toggle(container)?.textContent).toBe("Tout afficher");
+    expect(modal()).toBeNull();
   });
 
   it("se replie sur la formation quand l'équipe pédagogique est déjà invitée", () => {
@@ -66,15 +68,18 @@ describe("AdminOnboarding", () => {
     );
   });
 
-  it("déplie les étapes suivantes, verrouillées tant que leurs prérequis manquent", () => {
+  it("affiche toutes les étapes dans une modale, verrouillées tant que leurs prérequis manquent", () => {
     const container = render();
 
     act(() => toggle(container)?.click());
 
-    expect(container.querySelectorAll("li")).toHaveLength(5);
-    expect(container.textContent).toContain("Créez d'abord une formation.");
-    expect(toggle(container)?.getAttribute("aria-expanded")).toBe("true");
-    expect(toggle(container)?.textContent).toBe("Réduire");
+    expect(modal()?.querySelectorAll("li")).toHaveLength(5);
+    expect(modal()?.textContent).toContain("Créez d'abord une formation.");
+    expect(container.querySelectorAll("li")).toHaveLength(1);
+
+    act(() => Array.from(modal()?.querySelectorAll("button") ?? []).find((button) => button.textContent === "Fermer")?.click());
+
+    expect(modal()).toBeNull();
   });
 
   it("n'offre pas de dépliage quand il ne reste qu'une étape", () => {
@@ -101,13 +106,12 @@ describe("AdminOnboarding", () => {
     const container = render({ canAddAdmin: true, adminsCount: 0 });
 
     expect(container.textContent).toContain("0 étape sur 5");
-    expect(toggle(container)?.getAttribute("aria-label")).toBe("Afficher les 5 étapes suivantes");
 
     act(() => toggle(container)?.click());
 
-    expect(container.querySelectorAll("li")).toHaveLength(6);
-    expect(container.textContent).toContain("Ajouter un administrateur supplémentaire");
-    expect(container.textContent).toContain("Optionnel");
+    expect(modal()?.querySelectorAll("li")).toHaveLength(6);
+    expect(modal()?.textContent).toContain("Ajouter un administrateur supplémentaire");
+    expect(modal()?.textContent).toContain("Optionnel");
   });
 
   it("permet de passer l'étape optionnelle et s'en souvient", () => {
@@ -115,14 +119,14 @@ describe("AdminOnboarding", () => {
     const container = render({ canAddAdmin: true, adminsCount: 0 });
     act(() => toggle(container)?.click());
 
-    const skipButton = container.querySelector<HTMLButtonElement>(
+    const skipButton = document.querySelector<HTMLButtonElement>(
       'button[aria-label^="Passer l\'étape"]',
     );
     expect(skipButton).not.toBeNull();
 
     act(() => skipButton?.click());
 
-    expect(container.textContent).not.toContain("Ajouter un administrateur supplémentaire");
-    expect(container.querySelectorAll("li")).toHaveLength(5);
+    expect(modal()?.textContent).not.toContain("Ajouter un administrateur supplémentaire");
+    expect(modal()?.querySelectorAll("li")).toHaveLength(5);
   });
 });

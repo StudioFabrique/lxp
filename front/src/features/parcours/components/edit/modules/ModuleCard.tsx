@@ -195,7 +195,7 @@ export default function ModuleCard({
           </div>
         }
       >
-        <p className="text-xs font-semibold tracking-wide text-base-content/55">
+        <p className="mt-2 text-xs font-semibold tracking-wide text-base-content/55">
           {teamHeading}
         </p>
         {module.contacts.length === 0 ? (

@@ -5,7 +5,7 @@ export const instanceIdentitySchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "Le nom de l’organisme doit contenir au moins 2 caractères.")
+    .min(1, "Saisissez le nom de l’organisme.")
     .max(80),
   website: z.string().trim().pipe(optionalWebUrl),
   color: z.string().regex(/^#[0-9a-f]{6}$/i),

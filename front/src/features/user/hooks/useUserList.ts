@@ -93,6 +93,8 @@ export function useUserList(role: Role | null) {
   return {
     data: listData,
     isLoading: isLoading || isFetching,
+    // Rien à afficher encore. Un changement de filtre garde la liste précédente à l'écran.
+    isInitialLoading: isLoading,
     searchValue,
     currentPage,
     maxPage,

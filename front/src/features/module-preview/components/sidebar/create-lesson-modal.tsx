@@ -101,6 +101,7 @@ export default function CreateLessonModal({
               Titre <span className="text-error">*</span>
             </span>
             <input
+              aria-invalid={Boolean(form.formState.errors.title)}
               autoFocus
               className="input input-bordered w-full"
               value={title}
@@ -116,6 +117,7 @@ export default function CreateLessonModal({
               </span>
             </span>
             <textarea
+              aria-invalid={Boolean(form.formState.errors.description)}
               className="textarea textarea-bordered min-h-24 w-full"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
@@ -130,6 +132,7 @@ export default function CreateLessonModal({
                 Tag <span className="text-error">*</span>
               </span>
               <select
+                aria-invalid={Boolean(form.formState.errors.tagId)}
                 className="select select-bordered w-full"
                 value={selectedTagId}
                 disabled={courseTags.length === 0}
@@ -148,6 +151,7 @@ export default function CreateLessonModal({
             <label className="flex flex-col gap-2">
               <span className="font-semibold">Modalité *</span>
               <select
+                aria-invalid={Boolean(form.formState.errors.modalite)}
                 className="select select-bordered w-full"
                 value={modalite}
                 onChange={(event) => setModalite(event.target.value)}
