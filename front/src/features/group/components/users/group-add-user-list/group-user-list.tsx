@@ -109,15 +109,10 @@ const GroupUserList = ({
 
   return (
     <BoxWrapper>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-bold flex gap-2">
-            <GraduationCap /> Apprenants
-          </h2>
-          <p className="text-sm text-base-content/65">
-            {formatNumber(usersToAdd.length)} apprenant(s) dans le groupe
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-lg font-bold flex gap-2">
+          <GraduationCap /> Apprenants
+        </h2>
 
         <div className="flex flex-nowrap items-center justify-end gap-2" data-chatbot-target="group-add-students">
           <GroupManageUserList
@@ -129,7 +124,7 @@ const GroupUserList = ({
         </div>
       </div>
 
-      <div className="flex flex-col gap-4 border-t border-base-content/30 p-4 xl:flex-row xl:items-center xl:justify-end">
+      <div className="flex flex-col gap-4 p-4 xl:flex-row xl:items-center xl:justify-end">
         {usersToAdd.length > 0 || isSearching ? (
           <div className="min-w-0 flex-1 xl:max-w-2xl">
             <MultiCriteriaSearch
