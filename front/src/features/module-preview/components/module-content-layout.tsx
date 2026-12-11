@@ -73,7 +73,7 @@ const ModuleContentLayout = ({
           data-chatbot-target="module-content"
           className={cn(
             // `self-start` : sa hauteur ne dépend que de son contenu, sur lequel la colonne de gauche se règle.
-            "flex flex-col gap-2 min-w-0 min-h-[80vh] self-start",
+            "flex flex-col gap-2 min-w-0 min-h-[80vh] self-start has-[[data-fill-column]]:self-stretch",
             isSidebarCollapsed
               ? showSidebarOnMobile
                 ? "col-span-2 lg:col-span-3"

@@ -16,6 +16,11 @@ type EmptyStatePlaceholderProps = PropsWithChildren<{
   withBorder?: boolean;
   /** Dans les modales et panneaux, où la pleine hauteur serait disproportionnée. */
   compact?: boolean;
+  /**
+   * Occupe la hauteur du conteneur flex parent, au lieu de se régler sur le bas de la page.
+   * Le message reste alors en haut.
+   */
+  fill?: boolean;
 }>;
 
 const EmptyStatePlaceholder = ({
@@ -25,6 +30,7 @@ const EmptyStatePlaceholder = ({
   children,
   withBorder = true,
   compact = false,
+  fill = false,
 }: EmptyStatePlaceholderProps) => {
   const contentRef = useRef<HTMLDivElement>(null);
   // Bordure + padding du BoxWrapper (p-5) sous le contenu quand l'encadré est visible.
@@ -35,15 +41,20 @@ const EmptyStatePlaceholder = ({
   const placeholder = (
     <BoxWrapper
       unstyled={!withBorder}
-      className={cn(withBorder ? "rounded-xl border border-base-300 bg-transparent" : "")}
+      className={cn(
+        withBorder && "rounded-xl border border-base-300 bg-transparent",
+        // Pas de centrage vertical : dans un conteneur très haut, le message sortirait de l'écran.
+        fill && "flex-1 pt-48",
+      )}
     >
       <FadeWrapper>
         <div
           // Sans référence, la hauteur n'est pas étirée jusqu'en bas de la page.
-          ref={compact ? undefined : contentRef}
+          ref={compact || fill ? undefined : contentRef}
           className={cn(
             "flex flex-col items-center justify-center text-center",
-            compact ? "gap-3 py-6" : "min-h-[50vh] gap-6 sm:gap-8",
+            compact ? "gap-3 py-6" : "gap-6 sm:gap-8",
+            !compact && !fill && "min-h-[50vh]",
           )}
         >
           <PlaceholderIcon
@@ -69,7 +80,11 @@ const EmptyStatePlaceholder = ({
   );
 
   return withBorder ? (
-    <CursorGlowCard className="bg-base-200" glowSize={6}>
+    <CursorGlowCard
+      className={cn("bg-base-200", fill && "flex flex-1 flex-col")}
+      glowSize={6}
+      disableHoverScale={fill}
+    >
       {placeholder}
     </CursorGlowCard>
   ) : (

@@ -36,7 +36,8 @@ export default function CourseAssignmentView({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    // `data-fill-column` : la colonne de contenu s'étire alors jusqu'au bas de la sidebar.
+    <div data-fill-column className="flex flex-1 flex-col gap-6">
       <AssignmentHeader course={hydratedCourse}>
         {staff && <AssignmentActions onEdit={onEdit} onDelete={onDelete} />}
       </AssignmentHeader>

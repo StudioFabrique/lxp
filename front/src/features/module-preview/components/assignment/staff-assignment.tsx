@@ -121,7 +121,7 @@ export function StaffAssignment({
   if (submitted.length === 0) {
     return (
       <EmptyStatePlaceholder
-        compact
+        fill
         icon={ClipboardCheck}
         title="Aucun devoir rendu"
         description="Les remises des apprenants apparaîtront ici pour être notées."
@@ -141,7 +141,7 @@ export function StaffAssignment({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="grid flex-1 grid-cols-1 gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="rounded-2xl border border-base-300 bg-base-100 p-3">
         <h3 className="px-2 pb-1 font-bold">Rendus ({formatNumber(submitted.length)})</h3>
         {(assignment.expectedStudents?.length ?? 0) > 0 && (
