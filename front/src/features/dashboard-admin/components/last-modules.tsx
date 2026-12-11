@@ -89,7 +89,7 @@ export default function LastModules({ modules, total = 0, isLoading }: Props) {
                     <Link
                       className="btn btn-ghost btn-sm btn-square tooltip tooltip-left relative z-10"
                       data-tip="Modifier dans le parcours"
-                      to={`/admin/parcours/edit/${module.parcoursId}?step=4&moduleId=${module.id}&edit=true`}
+                      to={`/admin/parcours/edit/${module.parcoursId}?step=4&moduleId=${module.id}`}
                       aria-label={`Modifier ${module.title}`}
                     >
                       <Pencil className="w-4 h-4" />

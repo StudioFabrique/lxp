@@ -133,7 +133,7 @@ const ModuleHomeList = ({
                       <ImageActionButton
                         tooltip="Modifier le module"
                         label={`Modifier le module ${module.title}`}
-                        to={`/admin/parcours/edit/${module.parcoursId}?step=4&moduleId=${module.id}&edit=true`}
+                        to={`/admin/parcours/edit/${module.parcoursId}?step=4&moduleId=${module.id}`}
                       >
                         <Pencil className="size-[1.2em]" />
                       </ImageActionButton>

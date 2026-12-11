@@ -74,7 +74,7 @@ const ParcoursPreviewModules = (props: ParcoursPreviewModulesProps) => {
                     label={`Modifier le module ${module.title}`}
                     // L'adresse seule change l'étape : le faire aussi ici réécrirait l'adresse
                     // avant la navigation, et le module demandé serait perdu.
-                    to={`?step=4&moduleId=${module.id}&edit=true`}
+                    to={`?step=4&moduleId=${module.id}`}
                   >
                     <Pencil className="size-[1.2em]" />
                   </ImageActionButton>

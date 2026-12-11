@@ -71,7 +71,7 @@ describe("ParcoursPreviewModules", () => {
     expect(markup).not.toContain("Ajouter des compétences");
     expect(markup).not.toContain("Retirer le membre de l&#x27;équipe pédagogique");
     expect(markup).not.toContain("Retirer la compétence");
-    expect(markup).toContain("?step=4&amp;moduleId=7&amp;edit=true");
+    expect(markup).toContain("?step=4&amp;moduleId=7");
   });
 
   it("signale l'absence de modules", () => {
@@ -117,7 +117,7 @@ describe("ParcoursPreviewModules", () => {
     expect(markup).toContain("flex items-center gap-2");
   });
 
-  it("demande par l'adresse la modification du module cliqué", async () => {
+  it("désigne par l'adresse le module cliqué", async () => {
     const CurrentLocation = () => <output>{useLocation().search}</output>;
     const container = document.createElement("div");
     document.body.appendChild(container);
@@ -143,7 +143,7 @@ describe("ParcoursPreviewModules", () => {
     );
     await act(async () => editLink?.click());
 
-    expect(container.querySelector("output")?.textContent).toBe("?step=4&moduleId=7&edit=true");
+    expect(container.querySelector("output")?.textContent).toBe("?step=4&moduleId=7");
     // L'étape suit l'adresse : la changer aussi ici ferait perdre le module demandé.
     expect(onEdit).not.toHaveBeenCalled();
 

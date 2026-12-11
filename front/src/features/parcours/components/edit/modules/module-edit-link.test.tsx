@@ -25,10 +25,11 @@ function Page() {
     : <ParcoursPreviewModules onEdit={updateStep} />;
 }
 
-it("ouvre le formulaire du module depuis l’aperçu du parcours", async () => {
+it("met en évidence le module depuis l’aperçu du parcours, sans ouvrir son formulaire", async () => {
   HTMLDialogElement.prototype.showModal ??= function () {};
   HTMLDialogElement.prototype.close ??= function () {};
-  Element.prototype.scrollIntoView ??= function () {};
+  const scrollIntoView = vi.fn();
+  Element.prototype.scrollIntoView = scrollIntoView;
   vi.mocked(parcoursApi.queries.getModules).mockResolvedValue({
     modules: [module],
     parcoursData: { id: 12, formationId: 1, contacts: [], bonusSkills: [] },
@@ -49,8 +50,9 @@ it("ouvre le formulaire du module depuis l’aperçu du parcours", async () => {
   await act(async () => container.querySelector<HTMLAnchorElement>('[aria-label="Modifier le module Module illustré"]')?.click());
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
 
-  expect(document.body.textContent).toContain("Informations générales");
-  expect(document.querySelector<HTMLInputElement>('input[name="title"]')?.value).toBe("Module illustré");
+  expect(scrollIntoView.mock.contexts).toContain(document.getElementById("parcours-module-7"));
+  expect(router.state.location.search).toBe("?step=4&moduleId=7");
+  expect(document.body.textContent).not.toContain("Informations générales");
   act(() => root.unmount());
   container.remove();
 });

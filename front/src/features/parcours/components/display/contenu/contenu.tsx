@@ -76,7 +76,7 @@ const Contenu = ({ modules }: ContenuProps) => {
             <div>
               <PermissionGuard action="update" object="parcours">
                 <Link
-                  to={`/admin/parcours/edit/${parcoursId}?step=4&moduleId=${selectedModule?.id}&edit=true`}
+                  to={`/admin/parcours/edit/${parcoursId}?step=4&moduleId=${selectedModule?.id}`}
                   className="btn btn-primary text-base-100"
                 >
                   <Edit className="h-5 w-5" />
