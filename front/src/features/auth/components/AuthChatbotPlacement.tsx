@@ -26,6 +26,8 @@ import {
   chatbotAppearScale,
   chatbotMoveDurationMs,
   chatbotMoveEasing,
+  chatbotResizeDurationMs,
+  chatbotResizeSettleMs,
 } from "./auth-chatbot-motion";
 import { chatbotAvatarSelector, chatbotDesktopQuery, hideIntroChatbots } from "./auth-chatbot-handoff";
 
@@ -245,7 +247,7 @@ export default function AuthChatbotPlacement({
 
   useEffect(() => {
     if (!usePortal) return;
-    const place = (): void => {
+    const place = (resizing = false): void => {
       const host = hostRef.current;
       const anchor = scopeRef?.current ?? anchorRef.current;
       if (!host || !anchor) return;
@@ -281,6 +283,9 @@ export default function AuthChatbotPlacement({
       // A panel marked `data-onboarding-panel-fixed` is the only place the dialogue may take: when it is
       // crowded, the dialogue stays centred in it rather than jumping to the page gutter, over other content.
       const stayInPanel = scopeElement.hasAttribute("data-onboarding-panel-fixed");
+      // Au redimensionnement, l'assistant reste au plus près de sa place au lieu d'en chercher une nouvelle.
+      const current = resizing ? host.getBoundingClientRect() : null;
+      const avoided = resizing ? null : previousPosition?.getPosition();
       const placeOnDesktop = () => {
         const inScope = chooseChatbotPlacement(
           viewport,
@@ -289,7 +294,8 @@ export default function AuthChatbotPlacement({
           random,
           visibleScope,
           undefined,
-          previousPosition?.getPosition(),
+          avoided,
+          current,
         );
         if (inScope) return inScope;
         if (stayInPanel) {
@@ -307,7 +313,8 @@ export default function AuthChatbotPlacement({
               random,
               { ...visibleScope, left: column.left, width: column.width },
               undefined,
-              previousPosition?.getPosition(),
+              avoided,
+              current,
             )
           : null;
         return (
@@ -327,7 +334,8 @@ export default function AuthChatbotPlacement({
               height: window.innerHeight,
             },
             undefined,
-            previousPosition?.getPosition(),
+            avoided,
+            current,
           )
         );
       };
@@ -385,7 +393,19 @@ export default function AuthChatbotPlacement({
         top: 20 - viewportTop,
         bottom: window.innerHeight - viewportTop - host.offsetHeight - 20,
       });
-      if (desktop && previous && !reducedMotion) {
+      if (current) {
+        if (!reducedMotion) {
+          host.animate?.(
+            [
+              {
+                transform: `translate(${current.left - target.left}px, ${current.top - viewportTop}px)`,
+              },
+              { transform: "translate(0px, 0px)" },
+            ],
+            { duration: chatbotResizeDurationMs, easing: chatbotMoveEasing },
+          );
+        }
+      } else if (desktop && previous && !reducedMotion) {
         host.animate?.(
           [
             {
@@ -432,13 +452,22 @@ export default function AuthChatbotPlacement({
     };
     // Measure the settled column, rather than positions mid-way through its intro.
     const timer = window.setTimeout(
-      place,
+      () => place(),
       placementDelayMs ?? (previousPosition?.getPosition() ? 350 : 700),
     );
-    window.addEventListener("resize", place);
+    let resizeTimer: number | undefined;
+    const handleResize = (): void => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        // Pas encore affiché : le placement initial est déjà programmé.
+        if (placed.current) place(true);
+      }, chatbotResizeSettleMs);
+    };
+    window.addEventListener("resize", handleResize);
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener("resize", place);
+      window.clearTimeout(resizeTimer);
+      window.removeEventListener("resize", handleResize);
     };
   }, [
     desktop,
