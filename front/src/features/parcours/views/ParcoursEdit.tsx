@@ -217,6 +217,13 @@ const EditParcours = () => {
                     icon: ExternalLink,
                     to: `/admin/parcours/view/${id}`,
                   },
+                  {
+                    label: "Publier le parcours",
+                    icon: Send,
+                    onSelect: handleRequestPublish,
+                    hidden: isTeacher || !infos || infos.isPublished,
+                    pending: isPublishing,
+                  },
                   ...quickActions.actions,
                 ]}
               />
