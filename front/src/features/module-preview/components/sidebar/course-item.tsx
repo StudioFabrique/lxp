@@ -1,5 +1,6 @@
 import { formatTitle } from "../../../../utils/helpers/text-helpers";
 import {
+  BookOpen,
   Check,
   ChevronDown,
   ChevronRight,
@@ -32,6 +33,7 @@ import { AuthContext } from "../../../../store/AuthProvider";
 import userBelongsToContacts from "../../../../utils/helpers/user-belongs-to-contacts";
 import { AbilityContext } from "../../../../rbac/AbilityProvider";
 import { cn } from "../../../../utils/cn";
+import EmptyStatePlaceholder from "../../../../components/UI/empty-state-placeholder";
 import CreateLessonModal from "./create-lesson-modal";
 import type { CourseContentValues, UpdateCourseFormValues } from "./course-form.types";
 import type Tag from "../../../../utils/interfaces/tag";
@@ -202,6 +204,9 @@ const CourseItem = ({
   // Fourni par l'API (`calculate-module-progress.ts`), en pourcentage.
   const courseProgress = course.stats?.progress ?? 0;
   const isCourseCompleted = courseProgress === 100;
+
+  // Sans leçon ni devoir, la création est proposée dans l'état vide plutôt que dans l'en-tête.
+  const showEmptyState = course.lessons.length === 0 && !course.assignment;
 
   const handleToggleCourseTab = () => {
     if (disabled) return;
@@ -388,7 +393,7 @@ const CourseItem = ({
               )}
               {canEditCourse && (
                 <div className="flex gap-1 items-center">
-                  {isCourseOpen && !hideCreateLessonButton && (
+                  {isCourseOpen && !hideCreateLessonButton && !showEmptyState && (
                     <PermissionGuard action="write" object="course">
                       <button
                         className="btn btn-primary btn-xs gap-1 tooltip hover:border-primary-content/40 hover:bg-primary-content/20"
@@ -532,12 +537,26 @@ const CourseItem = ({
                     </SortableLessonItem>
                   ),
               )
-            ) : !course.assignment ? (
-              <div className="text-center">
-                <p className="text-base-content/60 text-sm">
-                  Aucune leçon disponible pour ce cours
-                </p>
-              </div>
+            ) : showEmptyState ? (
+              <EmptyStatePlaceholder
+                compact
+                withBorder={false}
+                icon={BookOpen}
+                title="Aucune leçon disponible"
+              >
+                {canEditCourse && !hideCreateLessonButton && (
+                  <PermissionGuard action="write" object="course">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-xs gap-1"
+                      onClick={() => setIsCreatingLesson(true)}
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      Créer une leçon
+                    </button>
+                  </PermissionGuard>
+                )}
+              </EmptyStatePlaceholder>
             ) : null}
             {!calendarMode && course.assignment && (
               <button
