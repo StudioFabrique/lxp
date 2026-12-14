@@ -37,23 +37,25 @@ const FeedbacksHome = () => {
           reviewed: reviewed.data?.length,
         }}
       />
-      {status === "pending" ? (
-        <PendingFeedbacks />
-      ) : reviewed.isError ? (
-        <ErrorStatePlaceholder
-          title="Impossible de charger les feedbacks traités"
-          description={getApiErrorMessage(
-            reviewed.error,
-            "Réessayez dans un instant.",
-          )}
-          onRetry={() => void reviewed.refetch()}
-        />
-      ) : (
-        <FeedbacksList
-          feedbacks={reviewed.data ?? []}
-          isLoading={reviewed.isPending}
-        />
-      )}
+      <div data-fill-page>
+        {status === "pending" ? (
+          <PendingFeedbacks />
+        ) : reviewed.isError ? (
+          <ErrorStatePlaceholder
+            title="Impossible de charger les feedbacks traités"
+            description={getApiErrorMessage(
+              reviewed.error,
+              "Réessayez dans un instant.",
+            )}
+            onRetry={() => void reviewed.refetch()}
+          />
+        ) : (
+          <FeedbacksList
+            feedbacks={reviewed.data ?? []}
+            isLoading={reviewed.isPending}
+          />
+        )}
+      </div>
     </PageWrapper>
   );
 };
