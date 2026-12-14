@@ -85,17 +85,17 @@ it("permet à l’étudiant de changer la couleur depuis la fiche du cours", asy
   expect(container.querySelector('[data-calendar-event^="1:"]')?.className).toContain("border-accent");
 });
 
-it("garde Mon emploi du temps sur le dashboard, Jour par défaut et seulement Jour/Semaine", async () => {
+it("garde Mon emploi du temps sur le dashboard, Semaine par défaut et seulement Jour/Semaine", async () => {
   await render(true, true);
   expect(Array.from(container.querySelectorAll("h2")).map(title => title.textContent)).toEqual(["Mon emploi du temps", "Web"]);
   expect(container.querySelector('[aria-label="Filtres par parcours"]')).toBeNull();
   const button = (title: string) => Array.from(container.querySelectorAll("button")).find(b => b.textContent === title);
-  expect(button("Jour")?.getAttribute("aria-pressed")).toBe("true");
-  expect(button("Semaine")).toBeDefined();
+  expect(button("Semaine")?.getAttribute("aria-pressed")).toBe("true");
+  expect(button("Jour")).toBeDefined();
   expect(button("Mois")).toBeUndefined();
   expect(button("Timeline")).toBeUndefined();
-  await click("Semaine");
-  expect(button("Semaine")?.getAttribute("aria-pressed")).toBe("true");
+  await click("Jour");
+  expect(button("Jour")?.getAttribute("aria-pressed")).toBe("true");
 });
 it("masque aussi le filtre à parcours unique sur la page Calendrier", async () => {
   await render(false, true);
