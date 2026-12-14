@@ -239,14 +239,14 @@ const FormationModal = ({ formationId, onClose }: FormationModalProps) => {
               />
               <button
                 type="button"
-                className="btn btn-outline btn-primary w-full"
+                className="btn btn-outline btn-primary w-full min-h-14"
                 disabled={isPending || isImporting}
                 onClick={() => archiveInputRef.current?.click()}
               >
                 {isImporting ? (
-                  <LoaderCircle className="size-4 animate-spin" />
+                  <LoaderCircle className="h-5 w-5 animate-spin" />
                 ) : (
-                  <Upload className="size-4" />
+                  <Upload className="h-5 w-5" />
                 )}
                 Créer depuis une archive d’un parcours (format .zip)
               </button>
