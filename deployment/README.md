@@ -259,7 +259,7 @@ décrit la configuration de l'identité OIDC.
 ## Déployer une instance de démonstration
 
 Définissez `DEMO_MODE=true` dans le dossier `runtime` de la cible. Ajoutez aussi
-`DEMO_ADMIN_EMAIL` et `DEMO_STUDENT_EMAIL`.
+`DEMO_ADMIN_EMAIL`, `DEMO_TEACHER_EMAIL` et `DEMO_STUDENT_EMAIL`.
 
 Le pipeline :
 

@@ -239,7 +239,7 @@ configure_demo_environment() {
   [[ "$demo_mode" = true ]] || return 0
 
   if infisical_enabled; then
-    for key in DEMO_ADMIN_EMAIL DEMO_STUDENT_EMAIL; do
+    for key in DEMO_ADMIN_EMAIL DEMO_TEACHER_EMAIL DEMO_STUDENT_EMAIL; do
       if [[ -z "${!key:-}" ]]; then
         fail "$key doit être renseignée dans Infisical pour initialiser la démo."
         return 1
@@ -248,7 +248,7 @@ configure_demo_environment() {
     return 0
   fi
 
-  for key in DEMO_ADMIN_EMAIL DEMO_STUDENT_EMAIL; do
+  for key in DEMO_ADMIN_EMAIL DEMO_TEACHER_EMAIL DEMO_STUDENT_EMAIL; do
     if [[ -z "$(read_env_value "$key" "$API_ENV_FILE")" ]]; then
       if [[ ! -t 0 ]]; then
         fail "$key doit être renseignée dans api/.env pour initialiser la démo sans terminal interactif."

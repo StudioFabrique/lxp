@@ -109,10 +109,11 @@ associée.
 | `DEMO_URL`               | Adresse de l'instance de démonstration annoncée aux utilisateurs.            |
 | `DEMO_EXIT_URL`          | Adresse ouverte quand un visiteur quitte la démonstration.                   |
 | `ALTCHA_HMAC_KEY`        | Signe le contrôle anti-robot. L'API utilise `SECRET` si cette valeur manque. |
-| `DEMO_ADMIN_EMAIL`       | Compte administrateur utilisé par la démonstration.                          |
+| `DEMO_ADMIN_EMAIL` | Compte administrateur utilisé par la démonstration.                        |
+| `DEMO_TEACHER_EMAIL`       | Compte équipe pédagogique utilisé par la démonstration.                      |
 | `DEMO_STUDENT_EMAIL`     | Compte apprenant utilisé par la démonstration.                               |
 
-`DEMO_ADMIN_EMAIL` et `DEMO_STUDENT_EMAIL` deviennent obligatoires quand
+`DEMO_ADMIN_EMAIL`, `DEMO_TEACHER_EMAIL` et `DEMO_STUDENT_EMAIL` deviennent obligatoires quand
 `DEMO_MODE=true`.
 
 ### Infisical (facultatif)
@@ -285,11 +286,12 @@ valeurs par défaut : ne les enregistrez que pour les modifier) :
 
 Définissez `DEMO_MODE=true`. Le déploiement ignore alors toutes les variables
 IA et `MAILER_*`, ne consulte pas le dossier Infisical `mailer`, et demande ces
-deux comptes :
+trois comptes :
 
 | Variable             | Obligatoire | Rôle                                                            |
 | -------------------- | ----------- | --------------------------------------------------------------- |
-| `DEMO_ADMIN_EMAIL`   | oui         | Compte administrateur ouvert aux visiteurs.                     |
+| `DEMO_ADMIN_EMAIL` | oui   | Compte administrateur ouvert aux visiteurs.                     |
+| `DEMO_TEACHER_EMAIL`   | oui         | Compte équipe pédagogique ouvert aux visiteurs.                 |
 | `DEMO_STUDENT_EMAIL` | oui         | Compte apprenant ouvert aux visiteurs.                          |
 | `DEMO_EXIT_URL`      | non         | Adresse ouverte à la sortie de la démonstration.                |
 | `ALTCHA_HMAC_KEY`    | non         | Clé du contrôle anti-robot. `SECRET` sert de valeur de secours. |
