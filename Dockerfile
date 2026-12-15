@@ -1,5 +1,8 @@
 FROM node:22-alpine AS build
 
+# Les lockfiles sont générés avec npm 12 ; l'image embarque npm 10, qui les rejette.
+RUN npm install -g npm@12.2.3
+
 WORKDIR /app
 
 # Install build dependencies from each subproject lockfile.
@@ -22,6 +25,9 @@ RUN mkdir -p api/dist/uploads && \
     if [ -d api/uploads ]; then cp -R api/uploads/. api/dist/uploads/; fi
 
 FROM node:22-alpine AS api-production-dependencies
+
+# Même version de npm que le stage build, pour lire les mêmes lockfiles.
+RUN npm install -g npm@12.2.3
 
 WORKDIR /app/api
 
