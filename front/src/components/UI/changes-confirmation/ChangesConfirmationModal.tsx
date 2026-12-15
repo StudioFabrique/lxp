@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { Change } from "./describe-changes";
 import ModalSubject from "../modal/modal-subject";
@@ -11,6 +11,8 @@ type Props = {
   description?: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  /** Action confirmée en cours : les boutons sont désactivés. */
+  isPending?: boolean;
 };
 
 export default function ChangesConfirmationModal({
@@ -21,6 +23,7 @@ export default function ChangesConfirmationModal({
   description = "Les informations suivantes seront enregistrées :",
   confirmLabel = "Confirmer",
   cancelLabel = "Annuler",
+  isPending = false,
 }: Readonly<Props>) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -75,12 +78,21 @@ export default function ChangesConfirmationModal({
           <button
             type="button"
             className="btn btn-outline btn-primary"
+            disabled={isPending}
             onClick={onCancel}
           >
             {cancelLabel}
           </button>
-          <button type="button" className="btn btn-primary" onClick={onConfirm}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={isPending}
+            onClick={onConfirm}
+          >
             {confirmLabel}
+            {isPending ? (
+              <LoaderCircle className="size-5 animate-spin" />
+            ) : null}
           </button>
         </div>
       </div>

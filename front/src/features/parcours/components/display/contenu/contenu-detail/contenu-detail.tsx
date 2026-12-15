@@ -23,6 +23,9 @@ import { formatNumber } from "../../../../../../utils/helpers/format-number";
 import ErrorStatePlaceholder from "../../../../../../components/UI/error-state-placeholder";
 import EmptyStatePlaceholder from "../../../../../../components/UI/empty-state-placeholder";
 
+// Remplit la hauteur de la colonne des modules ; le reste est derrière « Afficher tout le contenu ».
+const MAX_VISIBLE_COURSES = 5;
+
 const ContenuDetail: FC<{
   canEdit?: boolean;
   isStudent?: boolean;
@@ -83,7 +86,7 @@ const ContenuDetail: FC<{
 
   const contentsList =
     !isLoading && courses.length > 0 ? (
-      courses.slice(0, 3).map((course, i) => (
+      courses.slice(0, MAX_VISIBLE_COURSES).map((course, i) => (
         <div
           onClick={() =>
             navigate(`/${currentRoute[0]}/parcours/module/${moduleId}`, {
@@ -171,7 +174,7 @@ const ContenuDetail: FC<{
     );
 
   return (
-    <div className="flex flex-col gap-y-4 mt-5">
+    <div className="flex flex-1 flex-col gap-y-4 mt-5">
       <span className="flex justify-between gap-4">
         <h2 className="text-xl font-bold text-primary select-none">
           Contenu du module ({formatNumber(courses.length)})
@@ -198,11 +201,19 @@ const ContenuDetail: FC<{
           </PermissionGuard>
         )}
       </span>
-      <div className="flex flex-col gap-y-3">{contentsList}</div>
+      {/* La zone de liste absorbe la hauteur libre : le bouton reste en bas et l'état vide se centre. */}
+      <div
+        className={cn(
+          "flex flex-1 flex-col gap-y-3",
+          (isLoading || courses.length === 0) && "justify-center",
+        )}
+      >
+        {contentsList}
+      </div>
       {!isLoading && courses.length > 0 ? (
         <Link
           to={`/${currentRoute[0]}/parcours/module/${moduleId}`}
-          className="btn btn-sm btn-outline btn-primary self-end"
+          className="btn btn-sm btn-outline btn-primary mt-auto self-end"
         >
           Afficher tout le contenu
           <ArrowRight className="h-4 w-4" />

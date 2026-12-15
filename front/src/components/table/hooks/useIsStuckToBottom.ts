@@ -11,6 +11,17 @@ const STICKY_OFFSET = 12;
 export default function useIsStuckToBottom() {
   const [element, setElement] = useState<HTMLElement | null>(null);
   const [isStuck, setIsStuck] = useState(false);
+  const [hasScrolled, setHasScrolled] = useState(false);
+
+  // Au chargement, la barre prend directement sa forme : l'animation ne suit qu'un défilement.
+  useEffect(() => {
+    if (!element || hasScrolled) return;
+    const target: HTMLElement | Window =
+      element.closest<HTMLElement>("#main-scroll-container") ?? window;
+    const onScroll = () => setHasScrolled(true);
+    target.addEventListener("scroll", onScroll, { once: true, passive: true });
+    return () => target.removeEventListener("scroll", onScroll);
+  }, [element, hasScrolled]);
 
   useEffect(() => {
     if (!element || typeof IntersectionObserver === "undefined") return;
@@ -35,5 +46,5 @@ export default function useIsStuckToBottom() {
     return () => observer.disconnect();
   }, [element]);
 
-  return { ref: setElement, isStuck };
+  return { ref: setElement, isStuck, hasScrolled };
 }

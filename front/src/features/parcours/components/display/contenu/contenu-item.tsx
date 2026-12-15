@@ -12,6 +12,8 @@ type Props = {
   isStudent: boolean;
   iterationCount: number;
   selectedModuleId: number | undefined;
+  /** Masque le lien vers le module (liste de sélection en modale). */
+  hideLink?: boolean;
   setSelectedModule: Dispatch<SetStateAction<Module | null>>;
 };
 
@@ -20,6 +22,7 @@ const ContenuItem = ({
   isStudent,
   iterationCount,
   selectedModuleId,
+  hideLink = false,
   setSelectedModule,
 }: Props) => {
   const minDate: { day: number | null; month: string; year: number | null } = useMemo(() => {
@@ -101,7 +104,7 @@ const ContenuItem = ({
           <span className="flex size-8 shrink-0 items-center justify-center" aria-label="Module sans contenu">
             <LockKeyhole className="size-5" aria-hidden="true" />
           </span>
-        ) : <Link
+        ) : hideLink ? null : <Link
           className={cn(
             "btn btn-sm btn-ghost shrink-0 self-center",
             isSelected

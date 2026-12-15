@@ -8,9 +8,8 @@ import type CustomRequest from "../../utils/interfaces/express/custom-request.ts
 
 export default async function httpPostRole(req: CustomRequest, res: Response) {
   try {
-    const { role, label, rank, duplicateFromId } = req.body;
+    const { label, rank, duplicateFromId } = req.body;
     await createRole(
-      role,
       label,
       rank,
       getActorRank(req.auth!.userRoles),

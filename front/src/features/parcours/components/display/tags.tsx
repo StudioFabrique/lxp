@@ -8,7 +8,7 @@ import BoxWrapper from "../../../../components/wrappers/BoxWrapper";
 import { formatNumber } from "../../../../utils/helpers/format-number";
 
 /** Tags montrés carte repliée, avant le compte des suivants. */
-const PREVIEW_TAGS_COUNT = 15;
+const PREVIEW_TAGS_COUNT = 8;
 
 type TagsProps = {
   open?: boolean;

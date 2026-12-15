@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 import Role, { type IRole } from "../../utils/interfaces/db/role.ts";
 import {
@@ -11,6 +12,7 @@ import {
   getAllRoles,
   getAllRolesWithSearch,
   removePermissionFromRole,
+  updateRolePermissionSet,
 } from "../../utils/rbac/rbac-utils.ts";
 
 type RoleIdentifier =
@@ -32,17 +34,40 @@ export async function listRolePermissions(role: string, actorRank: number) {
   await assertInterfaceRole({ identifier: "role", role }, actorRank);
   return getAllActionsPermissionsForRole({ identifier: "role", role });
 }
+const supportedPermissions = new Set(
+  resourcesRbac.flatMap(({ name }) =>
+    ["read", "write", "update", "delete"].map((action) => `${action}:${name}`),
+  ),
+);
+
+export async function updateRolePermissions(
+  roleId: string,
+  grant: string[],
+  revoke: string[],
+  actorRank: number,
+) {
+  await assertInterfaceRole({ identifier: "_id", _id: roleId }, actorRank);
+  if (
+    ![...grant, ...revoke].every((name) => supportedPermissions.has(name))
+  ) {
+    fail(400, "Permission inconnue ou non disponible");
+  }
+  if (grant.some((name) => revoke.includes(name))) {
+    fail(400, "Une permission ne peut pas être ajoutée et retirée à la fois.");
+  }
+  return updateRolePermissionSet(
+    roleId,
+    [...new Set(grant)],
+    [...new Set(revoke)],
+  );
+}
+
 export async function grantPermission(
   roleId: string,
   permission: string,
   actorRank: number,
 ) {
   await assertInterfaceRole({ identifier: "_id", _id: roleId }, actorRank);
-  const supportedPermissions = new Set(
-    resourcesRbac.flatMap(({ name }) =>
-      ["read", "write", "update", "delete"].map((action) => `${action}:${name}`),
-    ),
-  );
   if (!supportedPermissions.has(permission)) {
     fail(400, "Permission inconnue ou non disponible");
   }
@@ -80,14 +105,20 @@ export async function getRoleResources(
   identifier: RoleIdentifier,
   actorRank: number,
 ) {
-  await assertInterfaceRole(identifier, actorRank);
+  const { rank } = await assertInterfaceRole(identifier, actorRank);
   const permissions = await getAllActionsPermissionsForRole(identifier);
   if (!permissions) fail(404, "aucune permissions n'a été trouvé");
   if (resourcesRbac.length === 0)
     fail(404, "aucune ressources n'a été trouvé");
 
+  const modelPermissions = (await getPermissionsByRank(rank)).flatMap(
+    ({ resource, actions }) => actions.map((action) => `${action}:${resource}`),
+  );
+
   const data: Record<string, unknown> = {
     permissions,
+    // Permissions que le rôle retrouverait après réinitialisation.
+    modelPermissions,
     ressources: {
       ressources: resourcesRbac,
     },
@@ -99,7 +130,6 @@ export async function getRoleResources(
 }
 
 export async function createRole(
-  role: string,
   label: string,
   rank: number,
   actorRank: number,
@@ -123,7 +153,8 @@ export async function createRole(
   }
 
   const createdRole = await createOrUpdateRoleWithPermissions(
-    role,
+    // Nom technique interne, jamais affiché ni saisi.
+    randomUUID(),
     label,
     rank,
     undefined,
@@ -146,7 +177,6 @@ export async function createRole(
 
 export async function updateRole(
   id: string,
-  role: string,
   label: string,
   rank: number,
   actorRank: number,
@@ -160,7 +190,9 @@ export async function updateRole(
       "Vous ne pouvez pas modifier un rôle de rang égal ou supérieur au vôtre.",
     );
   }
-  return existingRole?.rank !== rank
+  // Le nom technique ne change pas après la création.
+  const { role } = existingRole;
+  return existingRole.rank !== rank
     ? createOrUpdateRoleWithPermissions(
         role,
         label,

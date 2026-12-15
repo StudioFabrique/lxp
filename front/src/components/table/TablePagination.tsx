@@ -31,7 +31,7 @@ export type TablePaginationProps = {
 };
 
 const TablePagination = (props: TablePaginationProps) => {
-  const { ref, isStuck } = useIsStuckToBottom();
+  const { ref, isStuck, hasScrolled } = useIsStuckToBottom();
 
   if (!props.currentPage || !props.maxPage) return null;
 
@@ -56,8 +56,9 @@ const TablePagination = (props: TablePaginationProps) => {
       className={cn(
         "bg-primary text-primary-content pointer-events-auto mx-auto w-full rounded-lg px-4 py-2 shadow-lg",
         "md:sticky md:bottom-3 md:z-20",
-        "transition-[width,border-radius] duration-300 ease-out motion-reduce:transition-none",
-        isStuck && "md:w-[85%] md:rounded-2xl",
+        hasScrolled &&
+          "transition-[width,border-radius] duration-300 ease-out motion-reduce:transition-none",
+        isStuck && "md:w-[94%] md:rounded-2xl",
       )}
     >
       <div className="flex gap-4 flex-row items-center justify-between">

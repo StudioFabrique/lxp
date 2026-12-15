@@ -22,6 +22,8 @@ import { currentRelease } from "../../../config/release-notes";
 import { AuthHeaderActionContext } from "./AuthHeaderActionContext";
 import { AuthIntroContext } from "./AuthIntroContext";
 import { AuthExitContext } from "./AuthExitContext";
+import SidebarSkeleton from "../../../components/loaders/SidebarSkeleton";
+import { markSidebarSkeletonShown } from "../../../components/loaders/sidebar-skeleton-handoff";
 import { isIntroStillPending } from "../../intro-presentation/intro-presentation-status";
 import { setIntroFirstRunHint } from "../../intro-presentation/intro-first-run-hint";
 import { AuthChatbotTransitionContext, type ChatbotMemory, type ChatbotMemoryAccess } from "./AuthChatbotTransitionContext";
@@ -58,11 +60,9 @@ const AuthLayout = ({ children, setupStyle = false }: PropsWithChildren<{ setupS
     setIntroActive(active);
   }, []);
   const { background, isFailed } = useAuthBackground(theme);
-  const isExitAnimated =
-    !reduceMotion &&
-    !demoMode &&
-    Boolean(user) &&
-    isIntroStillPending(user?.onboarding?.status ?? "pending");
+  // Toute connexion joue la sortie ; LoginGuard la coupe quand un onboarding suit.
+  const isExitAnimated = !reduceMotion && !demoMode && Boolean(user);
+  const isIntroPending = isIntroStillPending(user?.onboarding?.status ?? "pending");
   const [isLeaving, setIsLeaving] = useState(false);
   const exitRef = useRef<Promise<void> | null>(null);
   const playExit = useCallback(() => {
@@ -70,15 +70,21 @@ const AuthLayout = ({ children, setupStyle = false }: PropsWithChildren<{ setupS
     exitRef.current ??= new Promise<void>((resolve) => {
       setIsLeaving(true);
       // L'écran de chargement qui peut suivre reste uni, comme la séquence qu'il précède.
-      setIntroFirstRunHint(true);
+      if (isIntroPending) setIntroFirstRunHint(true);
       window.setTimeout(resolve, EXIT_DURATION_MS);
     });
     return exitRef.current;
-  }, [isExitAnimated]);
+  }, [isExitAnimated, isIntroPending]);
   const authExit = useMemo(
     () => ({ isAnimated: isExitAnimated, play: playExit }),
     [isExitAnimated, playExit],
   );
+  // La barre latérale de l'application glisse en squelette depuis la gauche pendant que la page s'efface ;
+  // à la première présentation, la barre est masquée sur bureau : rien à annoncer.
+  const showsSidebarSkeleton = isLeaving && !isIntroPending;
+  useEffect(() => {
+    if (showsSidebarSkeleton) markSidebarSkeletonShown();
+  }, [showsSidebarSkeleton]);
   // L'assistant virtuel est posé hors de la page : il s'efface avec la partie gauche.
   useEffect(() => {
     if (!isLeaving) return;
@@ -289,6 +295,9 @@ const AuthLayout = ({ children, setupStyle = false }: PropsWithChildren<{ setupS
           <LoginRightColumn background={background} isFailed={isFailed} alignTop={isOnboardingLayout} />
         </motion.div>
       </div>
+      {showsSidebarSkeleton && (
+        <SidebarSkeleton animated className="fixed bottom-2 left-2 top-2 z-30 h-auto" />
+      )}
       {showReleaseNotes && (
         <ReleaseNotesModal onClose={() => setShowReleaseNotes(false)} />
       )}

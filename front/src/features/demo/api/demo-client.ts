@@ -15,7 +15,7 @@ const demoClient = axios.create({
   withCredentials: true,
 });
 
-export type DemoProfile = "admin" | "student";
+export type DemoProfile = "admin" | "teacher" | "student";
 
 export const demoApi = {
   getChallenge: async () =>

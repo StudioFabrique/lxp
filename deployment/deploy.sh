@@ -218,9 +218,9 @@ if [ "$DEPLOY_MODE" = "caddy" ]; then
 fi
 
 if [ "$DEMO_ENABLED" = "true" ]; then
-    # Les deux comptes empruntés par les visiteurs, sans lesquels /demo répond
+    # Les trois comptes empruntés par les visiteurs, sans lesquels /demo répond
     # « La démonstration n'est pas configurée sur cette instance ».
-    settings="$settings DEMO_ADMIN_EMAIL DEMO_STUDENT_EMAIL"
+    settings="$settings DEMO_ADMIN_EMAIL DEMO_TEACHER_EMAIL DEMO_STUDENT_EMAIL"
 else
     settings="$settings
     MAILER_EMAIL MAILER_PASSWORD MAILER_SMTP MAILER_SMTP_PORT MAILER_FROM

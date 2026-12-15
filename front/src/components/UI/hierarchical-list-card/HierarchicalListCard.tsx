@@ -50,6 +50,8 @@ type HierarchicalListCardProps = {
   fullWidth?: boolean;
   /** Étire la carte jusqu'en bas de la page, quand elle en est le bloc principal. */
   fillPage?: boolean;
+  /** Ajuste la hauteur au contenu, sans hauteur minimale : pour une liste courte et fixe. */
+  fitContent?: boolean;
   disableHoverScale?: boolean;
   glowIntensity?: number;
   /** Contenu libre affiché à la place de la liste d'éléments. */
@@ -85,6 +87,7 @@ const HierarchicalListCard = ({
   placeholder,
   fullWidth = false,
   fillPage = false,
+  fitContent = false,
   disableHoverScale = false,
   glowIntensity = 1,
   children,
@@ -135,6 +138,7 @@ const HierarchicalListCard = ({
             "[&>li.list-row:has(+li:last-child:empty)]:after:hidden",
             {
               "h-full min-h-52": !fullWidth,
+              "min-h-0": fitContent,
               // Sans pied, la hauteur minimale ne laisserait qu'un vide sous la liste.
               "has-[>li:last-child:empty]:min-h-0": !fullWidth && items.length > 0,
               "border-dashed border-primary/55 bg-base-200/40": !hasHeader,

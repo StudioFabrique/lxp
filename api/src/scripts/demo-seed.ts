@@ -11,7 +11,7 @@ import { env } from "../config/env.ts";
 import seedDemoIndicators from "./demo-seed-indicators.ts";
 
 /**
- * Prépare les deux comptes empruntés par les visiteurs de la démonstration.
+ * Prépare les trois comptes empruntés par les visiteurs de la démonstration.
  *
  * Ces comptes portent les rôles ordinaires, avec toutes leurs permissions : une
  * ability réduite à la lecture ferait *disparaître* les boutons d'action plutôt
@@ -26,6 +26,12 @@ import seedDemoIndicators from "./demo-seed-indicators.ts";
 const PROFILES = [
   {
     variable: "DEMO_ADMIN_EMAIL",
+    role: "admin",
+    firstname: "Dominique",
+    lastname: "Démo",
+  },
+  {
+    variable: "DEMO_TEACHER_EMAIL",
     // Formateur et non administrateur : « Évaluations » et les alertes de
     // groupe sont réservées à ce rôle.
     role: "teacher",
@@ -216,7 +222,7 @@ async function main() {
     if (role.rank === 3) {
       studentId = user._id.toString();
       await ensureEnrollment(studentId);
-    } else {
+    } else if (role.rank === 2) {
       teacherId = user._id.toString();
       await ensureTeaching(teacherId);
     }

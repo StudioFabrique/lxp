@@ -59,7 +59,7 @@ export default function PendingFeedbacks() {
   });
 
   return (
-    <section className="flex w-full flex-col gap-4" aria-label="Feedbacks à traiter">
+    <section className="flex w-full flex-1 flex-col gap-4" aria-label="Feedbacks à traiter">
       {isPending ? (
         <LoadingSkeleton variant="rows" label="Chargement des feedbacks" />
       ) : isError ? (
@@ -89,7 +89,7 @@ export default function PendingFeedbacks() {
           ))}
         </ul>
       ) : (
-        <EmptyStatePlaceholder compact icon={MessageSquare} title="Aucun feedback à traiter" />
+        <EmptyStatePlaceholder fill icon={MessageSquare} title="Aucun feedback à traiter" />
       )}
       {feedbacks.length > FEEDBACKS_PER_PAGE ? (
         <TablePagination

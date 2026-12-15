@@ -40,9 +40,6 @@ import {
 } from "../../helpers/role-labels";
 import { useUnsavedChanges } from "../../../../components/UI/unsaved-changes/useUnsavedChanges";
 
-const getInitialName = (role?: Role, duplicateFrom?: Role) =>
-  role?.role ?? (duplicateFrom ? `${duplicateFrom.role}_copie` : "");
-
 const getInitialLabel = (role?: Role, duplicateFrom?: Role) =>
   role?.label ?? (duplicateFrom ? `${duplicateFrom.label} (copie)` : "");
 
@@ -60,18 +57,14 @@ const RoleForm = ({
   const roleForm = useForm({
     resolver: zodResolver(roleFormSchema),
     defaultValues: {
-      name: getInitialName(role, duplicateFrom),
       label: getInitialLabel(role, duplicateFrom),
       rank: role?.rank ?? duplicateFrom?.rank ?? defaultRoleType,
     },
   });
   const hasChanges = useHasFormChanges(roleForm.control);
-  const [name, setName] = useFormField(roleForm, "name");
   const [label, setLabel] = useFormField(roleForm, "label");
   const [currentRoleType, setCurrentRoleType] = useFormField(roleForm, "rank");
-  const nameInputRef = useRef<HTMLInputElement | null>(null);
   const labelInputRef = useRef<HTMLInputElement | null>(null);
-  const nameHasError = Boolean(roleForm.formState.errors.name);
   const labelHasError = Boolean(roleForm.formState.errors.label);
 
   const finishMutation = () => {
@@ -84,7 +77,6 @@ const RoleForm = ({
     onSuccess: (data) => {
       toast.success(data.message);
       if (!duplicateFrom) {
-        setName("");
         setLabel("");
         setCurrentRoleType(defaultRoleType);
       }
@@ -115,18 +107,12 @@ const RoleForm = ({
 
   const isRequestLoading = createMutation.isPending || updateMutation.isPending;
 
-  const handleMouseEnterFillLabel = () => {
-    if (role || duplicateFrom || label.length > 0) return;
-    setLabel(name);
-  };
-
   const listChanges = (values: Parameters<Parameters<typeof roleForm.handleSubmit>[0]>[0]) => {
     const changes = describeChanges(
       roleForm.formState.defaultValues,
       values,
       {
-        name: "Nom du rôle",
-        label: "Libellé",
+        label: "Nom du rôle",
         rank: {
           label: "Modèle de rôle",
           format: (rank) =>
@@ -142,7 +128,7 @@ const RoleForm = ({
 
   const handleSubmitRole = roleForm.handleSubmit(async (values) => {
     if (isRequestLoading) return;
-    const body = { role: values.name, label: values.label, rank: values.rank };
+    const body = { label: values.label, rank: values.rank };
 
     if (role) {
       const changes = listChanges(values);
@@ -158,12 +144,8 @@ const RoleForm = ({
   }, showFormErrors);
 
   useEffect(() => {
-    if (role?.protection && role.protection >= 1) {
-      labelInputRef.current?.focus();
-    } else {
-      nameInputRef.current?.focus();
-    }
-  }, [role?.protection]);
+    labelInputRef.current?.focus();
+  }, []);
 
   const form = (
     <ModifiedFieldsProvider control={roleForm.control} enabled={Boolean(role)}>
@@ -172,32 +154,10 @@ const RoleForm = ({
         className="grid grid-cols-1 w-full min-w-0 gap-5 md:grid-cols-2"
         onSubmit={handleSubmitRole}
       >
-        <div className="flex min-w-0 flex-col gap-y-1">
-          <div className="flex items-center gap-2">
-            <label htmlFor={`${formId}-name`}>
-              Nom du rôle *
-              <ModifiedIndicator name="name" />
-            </label>
-            <QuestionMarkTooltip tooltipValue="Nom technique utilisé principalement pour les opérations internes de l'application" />
-          </div>
-          <input
-            aria-invalid={nameHasError}
-            ref={nameInputRef}
-            type="text"
-            name="name"
-            id={`${formId}-name`}
-            className={setInputStyle(nameHasError)}
-            maxLength={50}
-            onChange={(event) => setName(event.target.value)}
-            value={name}
-            disabled={Boolean(role && role.protection >= 1)}
-          />
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-y-1">
+        <div className="flex min-w-0 flex-col gap-y-1 md:col-span-2">
           <div className="flex items-center gap-2">
             <label htmlFor={`${formId}-label`}>
-              Libellé *
+              Nom du rôle *
               <ModifiedIndicator name="label" />
             </label>
             <QuestionMarkTooltip
@@ -212,7 +172,6 @@ const RoleForm = ({
             id={`${formId}-label`}
             className={setInputStyle(labelHasError)}
             maxLength={50}
-            onClick={handleMouseEnterFillLabel}
             onChange={(event) => setLabel(event.target.value)}
             value={label}
           />

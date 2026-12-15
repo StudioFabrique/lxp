@@ -55,7 +55,8 @@ côté API, et le front en hérite par `aiDisabled`.
 | `DEMO_URL`           | Adresse de l'instance de démonstration, renseignée sur les **autres** instances pour proposer le lien.            |
 | `DEMO_EXIT_URL`      | Où renvoyer un visiteur qui quitte la démonstration.                                                              |
 | `ALTCHA_HMAC_KEY`    | Clé de signature des défis anti-robot. À défaut, `SECRET` est utilisée.                                           |
-| `DEMO_ADMIN_EMAIL`   | Compte emprunté pour l'interface équipe pédagogique.                                                              |
+| `DEMO_ADMIN_EMAIL` | Compte emprunté pour l'interface administrateur.                                                           |
+| `DEMO_TEACHER_EMAIL`   | Compte emprunté pour l'interface équipe pédagogique.                                                              |
 | `DEMO_STUDENT_EMAIL` | Compte emprunté pour l'interface apprenant.                                                                       |
 
 Elles sont déjà déclarées dans `deployment/compose.yml`, commun
@@ -144,7 +145,10 @@ dans le dump : leurs dates sont relatives au jour de l'exécution, les
 indicateurs portant sur les trente derniers jours. Relancez `demo:seed` pour les
 rafraîchir. Les scénarios sont dans `demo-indicator-profiles.ts`.
 
-Le compte « équipe pédagogique » (`DEMO_ADMIN_EMAIL`) est un **formateur**,
+Le compte « administrateur » (`DEMO_ADMIN_EMAIL`) porte le rôle
+administrateur, sans affectation particulière : il voit toute la plateforme.
+
+Le compte « équipe pédagogique » (`DEMO_TEACHER_EMAIL`) est un **formateur**,
 affecté à tous les parcours publiés et à leurs modules : la page « Évaluations »
 et la carte « Alertes » sont réservées à ce rôle. Le seed crée trois devoirs par
 parcours (évalué, à corriger, à venir), décrits dans
@@ -218,7 +222,7 @@ avec `DEMO_MODE=false` : passez la variable à `true` puis relancez la commande.
 
 Sans Infisical, la commande demande les adresses des deux comptes de
 démonstration si elles manquent. Avec Infisical, renseignez aussi
-`DEMO_ADMIN_EMAIL` et `DEMO_STUDENT_EMAIL` dans le dossier `runtime`.
+`DEMO_ADMIN_EMAIL`, `DEMO_TEACHER_EMAIL` et `DEMO_STUDENT_EMAIL` dans le dossier `runtime`.
 Dans les deux cas, le Compose local ne démarre que les bases LXP ; la base et le
 service IA restent arrêtés.
 
@@ -241,8 +245,8 @@ démonstration, à chaque déploiement, dès que l'environnement porte
 La démonstration revient donc à l'état versionné à chaque déploiement. L'API y
 étant en lecture seule, rien d'utile n'est perdu au passage. Sans l'étape 6,
 `/demo` répond « La démonstration n'est pas configurée sur cette instance. » :
-`getDemoUser` cherche en base les comptes désignés par `DEMO_ADMIN_EMAIL` et
-`DEMO_STUDENT_EMAIL`.
+`getDemoUser` cherche en base les comptes désignés par `DEMO_ADMIN_EMAIL`,
+`DEMO_TEACHER_EMAIL` et `DEMO_STUDENT_EMAIL`.
 
 Le fichier `compose.yml` démarre l'application et ses bases. En `dev`, le
 déploiement lit `/ci`, `/runtime`, `/mailer` et `/backup`. En `prod`, il demande

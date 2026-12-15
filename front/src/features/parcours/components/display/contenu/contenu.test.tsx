@@ -43,6 +43,10 @@ describe("Contenu du parcours", () => {
   let root: Root;
 
   beforeEach(() => {
+    // jsdom n'implémente pas showModal.
+    HTMLDialogElement.prototype.showModal = function showModal() {
+      this.setAttribute("open", "");
+    };
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -77,9 +81,10 @@ describe("Contenu du parcours", () => {
     expect(showMore).toBeDefined();
 
     await act(async () => showMore?.click());
+    const dialog = container.querySelector("dialog");
+    expect(dialog).not.toBeNull();
     expect(
-      container.querySelectorAll('[data-testid="module-row"]'),
+      dialog?.querySelectorAll('[data-testid="module-row"]'),
     ).toHaveLength(7);
-    expect(container.textContent).toContain("Afficher moins");
   });
 });

@@ -12,7 +12,7 @@ import ParcoursStatistiques from "./parcours-statistiques/parcours-statistiques"
 import defaultImage from "../../../assets/images/module-default.jpg";
 import LessonRead from "../../../utils/interfaces/lesson-read";
 import ImageHeader from "../../../../src/components/image-header/image-header";
-import SkillBadgeSummary from "./skill-badge-summary";
+import SkillTrophiesButton from "./skill-trophies-button";
 import { formatTitle } from "../../../utils/helpers/text-helpers";
 
 type ResumeActivityProps = {
@@ -64,11 +64,9 @@ const ResumeActivity = ({ lastLesson }: ResumeActivityProps) => {
                   )}
                 </p>
               </div>
-              <SkillBadgeSummary
+              <SkillTrophiesButton
                 skills={lastLesson.lesson.course.bonusSkills}
-                showProgress
-                size="small"
-                className="rounded-xl border border-white/20 bg-base-100/50 p-1.5 shadow-sm backdrop-blur-sm"
+                className="ml-4"
               />
             </div>,
             <div key="link">

@@ -19,25 +19,15 @@ import { getApiErrorMessage } from "../../../utils/helpers/api-error-message";
 import { normalizeSearchText } from "../../../utils/helpers/normalize-search-text";
 import type Role from "../../../utils/interfaces/role";
 import { AuthContext } from "../../../store/AuthProvider";
-import {
-  roleApi,
-  type PermissionTypes,
-  type RoleCounts,
-} from "../api/role.api";
+import { roleApi, type RoleCounts } from "../api/role.api";
+import ResetRoleModal from "../components/ResetRoleModal";
 import RoleCard from "../components/RoleCard";
-import RolePermissionsModal from "../components/permissions/RolePermissionsModal";
 import RoleForm from "../components/role-form/RoleForm";
 import { useRoleActions } from "../hooks/useRoleActions";
 import { formatNumber } from "../../../utils/helpers/format-number";
 
 type RoleFormModal =
   { mode: "create" } | { mode: "edit" | "duplicate"; role: RoleCounts };
-
-type PermissionDrawer = {
-  role: RoleCounts;
-  type: PermissionTypes;
-  label: string;
-};
 
 const asRole = (role: RoleCounts): Role => role;
 
@@ -49,8 +39,6 @@ const RoleList = () => {
   const [formModal, setFormModal] = useState<RoleFormModal | null>(null);
   const [roleToDelete, setRoleToDelete] = useState<RoleCounts | null>(null);
   const [roleToReset, setRoleToReset] = useState<RoleCounts | null>(null);
-  const [permissionDrawer, setPermissionDrawer] =
-    useState<PermissionDrawer | null>(null);
   const normalizedSearch = normalizeSearchText(searchValue);
   const isSearching = normalizedSearch.length > 0;
 
@@ -64,15 +52,18 @@ const RoleList = () => {
         .filter(
           (role) =>
             !normalizedSearch ||
-            [role.role, role.label, role.model].some((value) =>
+            [role.label, role.model].some((value) =>
               normalizeSearchText(value).includes(normalizedSearch),
             ),
         )
-        .sort((first, second) =>
-          first.label.localeCompare(second.label, "fr", {
-            numeric: true,
-            sensitivity: "base",
-          }),
+        // Par niveau (administrateur, équipe pédagogique, apprenant…), puis par nom.
+        .sort(
+          (first, second) =>
+            first.rank - second.rank ||
+            first.label.localeCompare(second.label, "fr", {
+              numeric: true,
+              sensitivity: "base",
+            }),
         ),
     [normalizedSearch, rawData],
   );
@@ -160,7 +151,7 @@ const RoleList = () => {
               setPage(1);
             }}
             placeholder="Rechercher un rôle..."
-            criteria={["nom", "libellé", "modèle"]}
+            criteria={["nom", "modèle"]}
           />
         </div>
       ) : null}
@@ -207,6 +198,9 @@ const RoleList = () => {
               <RoleCard
                 key={role._id}
                 role={role}
+                onOpenCapabilities={(selectedRole) =>
+                  navigate(selectedRole._id)
+                }
                 onEdit={(selectedRole) =>
                   setFormModal({ mode: "edit", role: selectedRole })
                 }
@@ -219,9 +213,6 @@ const RoleList = () => {
                   navigate(
                     `/admin/user?role=${encodeURIComponent(selectedRole._id)}`,
                   )
-                }
-                onOpenPermissions={(selectedRole, type, label) =>
-                  setPermissionDrawer({ role: selectedRole, type, label })
                 }
               />
             ))}
@@ -302,21 +293,12 @@ const RoleList = () => {
       ) : null}
 
       {roleToReset ? (
-        <Modal
-          title={`Réinitialiser les permissions de « ${roleToReset.label} »`}
-          leftLabel="Annuler"
-          rightLabel="Réinitialiser"
-          rightClassName="btn-warning"
-          isSubmitting={resetMutation.isPending}
-          onLeftClick={() => setRoleToReset(null)}
-          onRightClick={() => resetMutation.mutate(roleToReset._id)}
-          modalBoxStyle="max-w-xl"
-          dialogAdditionalClass="z-50"
-        >
-          <p className="py-5">
-            Les permissions du rôle seront remplacées par celles de son modèle.
-          </p>
-        </Modal>
+        <ResetRoleModal
+          role={roleToReset}
+          isPending={resetMutation.isPending}
+          onConfirm={() => resetMutation.mutate(roleToReset._id)}
+          onCancel={() => setRoleToReset(null)}
+        />
       ) : null}
 
       <PermissionGuard action="delete" object="role">
@@ -347,14 +329,6 @@ const RoleList = () => {
         </TableActionsModal>
       </PermissionGuard>
 
-      {permissionDrawer ? (
-        <RolePermissionsModal
-          role={permissionDrawer.role}
-          permissionType={permissionDrawer.type}
-          permissionLabel={permissionDrawer.label}
-          onClose={() => setPermissionDrawer(null)}
-        />
-      ) : null}
     </PageWrapper>
   );
 };

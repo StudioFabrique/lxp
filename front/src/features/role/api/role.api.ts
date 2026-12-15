@@ -1,19 +1,10 @@
 import apiClient from "../../../lib/axios";
 import type Role from "../../../utils/interfaces/role";
 
-export type PermissionItem = {
-  name: string;
-  fullName: string;
-  description?: string;
-  isRole?: boolean;
-};
-
-export type PermissionTypes = "read" | "write" | "update" | "delete";
-
-export type Permissions = Record<PermissionTypes, PermissionItem[]>;
-
 export type RolePermissionsResponse = {
   permissions: string[];
+  /** Permissions que le rôle retrouverait après réinitialisation. */
+  modelPermissions: string[];
   ressources: {
     ressources: { name: string; description: string }[];
   };
@@ -27,6 +18,7 @@ export type RoleCounts = {
   rank: number;
   model: string;
   protection: number;
+  userCount: number;
   countRead: number;
   countWrite: number;
   countUpdate: number;
@@ -34,7 +26,6 @@ export type RoleCounts = {
 };
 
 export type RoleFormPayload = {
-  role: string;
   label: string;
   rank: number;
   duplicateFromId?: string;
@@ -68,16 +59,20 @@ const mutations = {
   },
   updateRole: async (
     id: string,
-    body: { role: string; label: string; rank: number },
+    body: { label: string; rank: number },
   ): Promise<{ message: string }> => {
     const res = await apiClient.put(`/permission/role/${id}`, body);
     return res.data;
   },
-  addPermission: async (roleId: string, name: string): Promise<void> => {
-    await apiClient.post(`/permission/role/${roleId}/permission/${name}`);
-  },
-  deletePermission: async (roleId: string, name: string): Promise<void> => {
-    await apiClient.delete(`/permission/role/${roleId}/permission/${name}`);
+  updatePermissions: async (
+    roleId: string,
+    body: { grant: string[]; revoke: string[] },
+  ): Promise<{ message: string }> => {
+    const res = await apiClient.patch(
+      `/permission/role/${roleId}/permissions`,
+      body,
+    );
+    return res.data;
   },
   resetPermissions: async (roleId: string): Promise<void> => {
     await apiClient.put(`/permission/role/${roleId}/reset`);

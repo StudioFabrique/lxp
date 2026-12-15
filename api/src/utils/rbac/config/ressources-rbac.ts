@@ -22,7 +22,7 @@ export const resourcesRbac = [
   },
   {
     name: "resource",
-    description: "Gestion de l'équipe pédagogique",
+    description: "Ressources supplémentaires proposées aux apprenants",
   },
   {
     name: "stats",

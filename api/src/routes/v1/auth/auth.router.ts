@@ -39,8 +39,9 @@ authRouter.post(
     10,
     15 * 60_000,
     (req) => `login:${clientIp(req)}:${String(req.body?.email ?? "").toLowerCase()}`,
+    true,
   ),
-  rateLimiter(60, 60_000),
+  rateLimiter(60, 60_000, undefined, true),
   // Pas de `.escape()` ici : l'email sert de critère de recherche, et l'encoder
   // empêcherait une adresse contenant une apostrophe de correspondre.
   body("email").isEmail().withMessage("Email invalide").trim(),
