@@ -102,9 +102,12 @@ const RoleList = () => {
     },
   });
 
-  const handleFormSuccess = () => {
+  const handleFormSuccess = (createdRoleId?: string) => {
+    const wasDuplicate = formModal?.mode === "duplicate";
     setFormModal(null);
     refreshRoleQueries();
+    // Une copie s'ouvre directement sur ses droits.
+    if (wasDuplicate && createdRoleId) navigate(createdRoleId);
   };
 
   const handleConfirmDelete = async () => {
@@ -218,7 +221,7 @@ const RoleList = () => {
             ))}
 
             <PermissionGuard action="write" object="role" demoBlock>
-              <div>
+              <div className="h-full">
                 <HierarchicalListCard
                   placeholder={
                     <button

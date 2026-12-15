@@ -32,7 +32,8 @@ type RoleFormProps = {
   duplicateFrom?: Role;
   embedded?: boolean;
   onRoleCreated?: () => void;
-  onSuccess?: () => void;
+  /** Reçoit l'identifiant du rôle quand la soumission a créé un rôle. */
+  onSuccess?: (createdRoleId?: string) => void;
 };
 import {
   DEFAULT_ROLE_LABELS,
@@ -67,9 +68,9 @@ const RoleForm = ({
   const labelInputRef = useRef<HTMLInputElement | null>(null);
   const labelHasError = Boolean(roleForm.formState.errors.label);
 
-  const finishMutation = () => {
+  const finishMutation = (createdRoleId?: string) => {
     onRoleCreated?.();
-    onSuccess?.();
+    onSuccess?.(createdRoleId);
   };
 
   const createMutation = useMutation({
@@ -80,7 +81,7 @@ const RoleForm = ({
         setLabel("");
         setCurrentRoleType(defaultRoleType);
       }
-      finishMutation();
+      finishMutation(data.data._id);
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, "Impossible de créer ce rôle."));

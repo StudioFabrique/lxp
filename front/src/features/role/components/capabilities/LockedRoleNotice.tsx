@@ -20,11 +20,11 @@ export default function LockedRoleNotice({
   const queryClient = useQueryClient();
   const [isDuplicating, setIsDuplicating] = useState(false);
 
-  const handleDuplicated = () => {
+  const handleDuplicated = (createdRoleId?: string) => {
     setIsDuplicating(false);
     void queryClient.invalidateQueries({ queryKey: ["roles"] });
-    // La copie apparaît dans la liste des rôles, où ses droits se règlent.
-    navigate("/admin/roles");
+    // La copie s'ouvre sur ses droits, qu'elle permet d'ajuster.
+    navigate(createdRoleId ? `/admin/roles/${createdRoleId}` : "/admin/roles");
   };
 
   return (

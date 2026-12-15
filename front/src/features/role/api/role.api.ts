@@ -53,7 +53,9 @@ const mutations = {
     const idsQuery = ids.join(",");
     await apiClient.delete(`/permission/roles/?ids=${idsQuery}`);
   },
-  createRole: async (body: RoleFormPayload): Promise<{ message: string }> => {
+  createRole: async (
+    body: RoleFormPayload,
+  ): Promise<{ message: string; data: { _id: string } }> => {
     const res = await apiClient.post("/permission/role", body);
     return res.data;
   },
