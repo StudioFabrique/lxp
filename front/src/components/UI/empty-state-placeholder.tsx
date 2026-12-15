@@ -45,6 +45,8 @@ const EmptyStatePlaceholder = ({
         withBorder && "rounded-xl border border-base-300 bg-transparent",
         // Pas de centrage vertical : dans un conteneur très haut, le message sortirait de l'écran.
         fill && "flex-1 pt-48",
+        // Le cadre prend la hauteur du parent : le message se centre dedans plutôt que de rester en haut.
+        compact && !fill && "justify-center",
       )}
     >
       <FadeWrapper>
