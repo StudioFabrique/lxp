@@ -132,8 +132,11 @@ const VariableTextEditor = ({
   return (
     <div
       className={cn(
-        "textarea textarea-bordered block focus-within:border-primary focus-within:outline-none min-h-48 w-full flex-1 cursor-text overflow-y-auto p-0",
-        invalid && "textarea-error",
+        "focus-within:border-primary focus-within:outline-none w-full cursor-text p-0",
+        singleLine
+          ? "input input-bordered flex items-center overflow-hidden"
+          : "textarea textarea-bordered block min-h-48 flex-1 overflow-y-auto",
+        invalid && (singleLine ? "input-error" : "textarea-error"),
         className,
       )}
       onClick={(event) => {
