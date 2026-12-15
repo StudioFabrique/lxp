@@ -1,5 +1,6 @@
 import BoxWrapper from "../../../../../../src/components/wrappers/BoxWrapper";
 import ContenuItem from "./contenu-item";
+import ContenuModulesModal from "./contenu-modules-modal";
 import Module from "../../../../../../src/utils/interfaces/module";
 import ContenuDetail from "./contenu-detail/contenu-detail";
 import ContenuDetailHeader from "./contenu-detail/contenu-detail-header";
@@ -30,10 +31,7 @@ const Contenu = ({ modules }: ContenuProps) => {
     () => sortModulesByStartDate(modules),
     [modules],
   );
-  const [showAllModules, setShowAllModules] = useState(false);
-  const displayedModules = showAllModules
-    ? sortedModules
-    : sortedModules.slice(0, INITIAL_MODULE_COUNT);
+  const [isModulesModalOpen, setIsModulesModalOpen] = useState(false);
   const hiddenModuleCount = sortedModules.length - INITIAL_MODULE_COUNT;
   const { user } = useContext(AuthContext);
   const isStudent = getUserArea(user) === "student";
@@ -49,12 +47,18 @@ const Contenu = ({ modules }: ContenuProps) => {
   const requestedModule = sortedModules.find(
     (module) => module.id === selectedModuleState?.id,
   );
+  const initialModules = sortedModules.slice(0, INITIAL_MODULE_COUNT);
   const selectedModule =
     requestedModule && (!isStudent || requestedModule.courses?.length)
       ? requestedModule
-      : (displayedModules.find(
+      : (initialModules.find(
           (module) => !isStudent || module.courses?.length,
         ) ?? null);
+  // Un module choisi hors de la liste réduite y remonte en tête, à la place du dernier.
+  const displayedModules =
+    selectedModule && !initialModules.includes(selectedModule)
+      ? [selectedModule, ...initialModules.slice(0, -1)]
+      : initialModules;
 
   const canEditParcoursContent =
     parcours?.canManage !== false &&
@@ -91,13 +95,13 @@ const Contenu = ({ modules }: ContenuProps) => {
           className="grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-5"
         >
           <div className="flex flex-col gap-y-2">
-            {displayedModules.map((module, i) => (
+            {displayedModules.map((module) => (
               <ContenuItem
                 key={module.id}
                 module={module}
                 isStudent={isStudent}
                 selectedModuleId={selectedModule?.id}
-                iterationCount={i + 1}
+                iterationCount={sortedModules.indexOf(module) + 1}
                 setSelectedModule={setSelectedModule}
               />
             ))}
@@ -105,12 +109,10 @@ const Contenu = ({ modules }: ContenuProps) => {
               <button
                 type="button"
                 className="btn btn-sm btn-ghost text-primary self-center transition hover:scale-105 hover:bg-primary hover:text-primary-content"
-                onClick={() => setShowAllModules((current) => !current)}
-                aria-expanded={showAllModules}
+                onClick={() => setIsModulesModalOpen(true)}
+                aria-haspopup="dialog"
               >
-                {showAllModules
-                  ? "Afficher moins"
-                  : `Afficher plus (${formatNumber(hiddenModuleCount)})`}
+                {`Afficher plus (${formatNumber(hiddenModuleCount)})`}
               </button>
             ) : null}
             {canEditParcoursContent && (
@@ -144,6 +146,15 @@ const Contenu = ({ modules }: ContenuProps) => {
           )}
         </div>
       </div>
+      {isModulesModalOpen ? (
+        <ContenuModulesModal
+          modules={sortedModules}
+          isStudent={isStudent}
+          selectedModuleId={selectedModule?.id}
+          onSelect={setSelectedModule}
+          onClose={() => setIsModulesModalOpen(false)}
+        />
+      ) : null}
     </BoxWrapper>
   );
 };
