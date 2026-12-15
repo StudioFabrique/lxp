@@ -22,7 +22,7 @@ demoRouter.post(
   "/session",
   rateLimiter(10, 15 * 60_000, (req) => `demo-session:${clientIp(req)}`),
   body("profile")
-    .isIn(["admin", "student"])
+    .isIn(["admin", "teacher", "student"])
     .withMessage("Profil de démonstration inconnu."),
   body("solution")
     .isObject()

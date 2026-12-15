@@ -1,7 +1,14 @@
 import User from "../../utils/interfaces/db/user.ts";
 import { env } from "../../config/env.ts";
 
-export type DemoProfile = "admin" | "student";
+/** `admin` : administrateur ; `teacher` : équipe pédagogique ; `student` : apprenant. */
+export type DemoProfile = "admin" | "teacher" | "student";
+
+const DEMO_EMAIL_BY_PROFILE = {
+  admin: () => env.DEMO_ADMIN_EMAIL,
+  teacher: () => env.DEMO_TEACHER_EMAIL,
+  student: () => env.DEMO_STUDENT_EMAIL,
+} as const satisfies Record<DemoProfile, () => string | undefined>;
 
 export class DemoAccountError extends Error {}
 
@@ -14,10 +21,7 @@ export class DemoAccountError extends Error {}
  * `demo-read-only`, monté devant `/v1`.
  */
 export default async function getDemoUser(profile: DemoProfile) {
-  const email =
-    profile === "admin"
-      ? env.DEMO_ADMIN_EMAIL
-      : env.DEMO_STUDENT_EMAIL;
+  const email = DEMO_EMAIL_BY_PROFILE[profile]();
 
   if (!email) {
     throw new DemoAccountError(

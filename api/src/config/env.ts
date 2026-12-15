@@ -74,6 +74,7 @@ const schema = z
     DEMO_EXIT_URL: optionalUrl,
     ALTCHA_HMAC_KEY: optionalString,
     DEMO_ADMIN_EMAIL: optionalString,
+    DEMO_TEACHER_EMAIL: optionalString,
     DEMO_STUDENT_EMAIL: optionalString,
   })
   .superRefine((values, context) => {
@@ -120,7 +121,7 @@ const schema = z
 
     if (values.DEMO_MODE === "true") {
       requireFields(
-        ["DEMO_ADMIN_EMAIL", "DEMO_STUDENT_EMAIL"],
+        ["DEMO_ADMIN_EMAIL", "DEMO_TEACHER_EMAIL", "DEMO_STUDENT_EMAIL"],
         "requis lorsque DEMO_MODE=true",
       );
     }

@@ -70,7 +70,10 @@ export default async function httpPostDemoSession(
         sessionCookieOptions("refreshToken"),
       )
       .status(200)
-      .json({ ok: true, layout: profile === "admin" ? "admin" : "student" });
+      .json({
+        ok: true,
+        layout: profile === "student" ? "student" : "admin",
+      });
   } catch (error) {
     logger.error(error);
     const message =
