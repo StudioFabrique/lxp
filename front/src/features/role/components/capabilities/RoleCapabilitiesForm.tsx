@@ -90,7 +90,7 @@ export default function RoleCapabilitiesForm({
   });
 
   return (
-    <form id={formId} className="flex flex-col gap-4" onSubmit={handleSubmit}>
+    <div className="flex flex-col gap-4">
       <PageHeader
         title={`Droits du rôle « ${role.label} »`}
         description={getRoleScopeDescription(role.rank)}
@@ -119,33 +119,36 @@ export default function RoleCapabilitiesForm({
 
       {locked ? <LockedRoleNotice role={role} /> : null}
 
-      <div className="gap-4 lg:columns-2">
-        {getCapabilityGroupsForRank(role.rank).map((group) => (
-          <BoxWrapper
-            key={group.title}
-            className="mb-4 h-auto break-inside-avoid"
-          >
-            <fieldset className="flex flex-col gap-4">
-              <legend className="mb-4 font-bold">{group.title}</legend>
-              {group.capabilities.map((capability) => (
-                <Controller
-                  key={capability.id}
-                  control={form.control}
-                  name={`capabilities.${capability.id}`}
-                  render={({ field }) => (
-                    <CapabilityField
-                      capability={capability}
-                      state={field.value}
-                      disabled={readOnly || mutation.isPending}
-                      onChange={field.onChange}
-                    />
-                  )}
-                />
-              ))}
-            </fieldset>
-          </BoxWrapper>
-        ))}
-      </div>
-    </form>
+      {/* Le formulaire n'englobe pas l'avis : sa modale contient son propre formulaire. */}
+      <form id={formId} onSubmit={handleSubmit}>
+        <div className="gap-4 lg:columns-2">
+          {getCapabilityGroupsForRank(role.rank).map((group) => (
+            <BoxWrapper
+              key={group.title}
+              className="mb-4 h-auto break-inside-avoid"
+            >
+              <fieldset className="flex flex-col gap-4">
+                <legend className="mb-4 font-bold">{group.title}</legend>
+                {group.capabilities.map((capability) => (
+                  <Controller
+                    key={capability.id}
+                    control={form.control}
+                    name={`capabilities.${capability.id}`}
+                    render={({ field }) => (
+                      <CapabilityField
+                        capability={capability}
+                        state={field.value}
+                        disabled={readOnly || mutation.isPending}
+                        onChange={field.onChange}
+                      />
+                    )}
+                  />
+                ))}
+              </fieldset>
+            </BoxWrapper>
+          ))}
+        </div>
+      </form>
+    </div>
   );
 }
