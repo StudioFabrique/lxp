@@ -1,12 +1,18 @@
 import { useEffect, useImperativeHandle, useMemo, type Ref } from "react";
+import type { JSONContent } from "@tiptap/core";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { cn } from "../../../utils/cn";
-import { EnterAsLineBreak, VariableChip } from "../editor/variable-chip";
+import { EnterAsLineBreak, EnterIgnored, VariableChip } from "../editor/variable-chip";
 import { docToText, textToDoc } from "../editor/variable-text";
 import type { NotificationVariable } from "../notification-variables";
 
-export type BodyEditorHandle = {
+const readText = (doc: JSONContent, singleLine: boolean) => {
+  const text = docToText(doc);
+  return singleLine ? text.replace(/\n/g, " ") : text;
+};
+
+export type VariableTextEditorHandle = {
   insertVariable: (name: NotificationVariable) => void;
   focus: () => void;
 };
@@ -22,14 +28,16 @@ type Props = {
   onBlur?: () => void;
   variables: readonly NotificationVariable[];
   multipleRecipients?: boolean;
+  /** Une seule ligne, comme un champ « Objet » : Entrée ne fait rien et les retours à la ligne collés deviennent des espaces. */
+  singleLine?: boolean;
   invalid?: boolean;
   describedBy?: string;
   className?: string;
-  ref?: Ref<BodyEditorHandle>;
+  ref?: Ref<VariableTextEditorHandle>;
 };
 
-/** Champ de message : un texte brut où chaque `{{variable}}` s'affiche comme une pastille. */
-const BodyEditor = ({
+/** Champ de texte brut (objet ou message) où chaque `{{variable}}` s'affiche comme une pastille. */
+const VariableTextEditor = ({
   id,
   labelId,
   value,
@@ -38,6 +46,7 @@ const BodyEditor = ({
   onBlur,
   variables,
   multipleRecipients = false,
+  singleLine = false,
   invalid = false,
   describedBy,
   className,
@@ -47,13 +56,18 @@ const BodyEditor = ({
     () => ({
       id,
       role: "textbox",
-      "aria-multiline": "true",
+      "aria-multiline": String(!singleLine),
       "aria-labelledby": labelId,
       "aria-invalid": String(invalid),
       "aria-describedby": describedBy ?? "",
-      class: "min-h-full whitespace-pre-wrap break-words px-4 py-2 outline-none focus-visible:outline-none!",
+      class: cn(
+        "outline-none focus-visible:outline-none!",
+        singleLine
+          ? "overflow-x-auto whitespace-nowrap px-4 py-2"
+          : "min-h-full whitespace-pre-wrap break-words px-4 py-2",
+      ),
     }),
-    [id, labelId, invalid, describedBy],
+    [id, labelId, invalid, describedBy, singleLine],
   );
 
   const editor = useEditor(
@@ -79,16 +93,16 @@ const BodyEditor = ({
           underline: false,
         }),
         VariableChip.configure({ multipleRecipients, available: variables }),
-        EnterAsLineBreak,
+        singleLine ? EnterIgnored : EnterAsLineBreak,
       ],
       content: textToDoc(value),
       editorProps: { attributes: editorAttributes },
-      onUpdate: ({ editor: current }) => onChange(docToText(current.getJSON())),
+      onUpdate: ({ editor: current }) => onChange(readText(current.getJSON(), singleLine)),
       onFocus,
       onBlur,
     },
     // Les pastilles sont dessinées à la création : on recrée l'éditeur si leurs libellés ou leur disponibilité changent.
-    [multipleRecipients, variables.join(",")],
+    [multipleRecipients, variables.join(","), singleLine],
   );
 
   // L'état d'erreur change sans recréer l'éditeur, pour ne pas perdre le curseur pendant la saisie.
@@ -111,9 +125,9 @@ const BodyEditor = ({
 
   // Une valeur modifiée hors de l'éditeur (modèle appliqué, réinitialisation) remplace son contenu.
   useEffect(() => {
-    if (!editor || docToText(editor.getJSON()) === value) return;
+    if (!editor || readText(editor.getJSON(), singleLine) === value) return;
     editor.commands.setContent(textToDoc(value), { emitUpdate: false });
-  }, [editor, value]);
+  }, [editor, value, singleLine]);
 
   return (
     <div
@@ -126,9 +140,12 @@ const BodyEditor = ({
         if (event.target === event.currentTarget) editor?.commands.focus("end");
       }}
     >
-      <EditorContent editor={editor} className="min-h-full" />
+      <EditorContent
+        editor={editor}
+        className={cn(singleLine ? "min-w-0 flex-1" : "min-h-full")}
+      />
     </div>
   );
 };
 
-export default BodyEditor;
+export default VariableTextEditor;

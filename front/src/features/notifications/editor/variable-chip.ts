@@ -76,6 +76,12 @@ export const VariableChip = Node.create<VariableChipOptions>({
   },
 });
 
+/** Champ sur une seule ligne : Entrée ne fait rien (le formulaire n'est pas soumis par erreur). */
+export const EnterIgnored = Extension.create({
+  name: "enterIgnored",
+  addKeyboardShortcuts: () => ({ Enter: () => true }),
+});
+
 /** Entrée insère un retour à la ligne : le message reste un texte brut sur un seul paragraphe. */
 export const EnterAsLineBreak = Extension.create({
   name: "enterAsLineBreak",

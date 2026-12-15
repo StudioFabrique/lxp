@@ -23,18 +23,13 @@ vi.mock("../api/notification.api", async (importOriginal) => {
         { id: 1, name: "Relance", subject: "Modèle", body: "Texte", isShared: true, canManage: false },
       ]),
       send: vi.fn(async () => ({ id: 1, recipientCount: 1 })),
-      preview: vi.fn(async () => ({ subject: "Rappel", html: "<p>Bonjour Camille</p>"})),
+      preview: vi.fn(async () => ({ subject: "Rappel {{nom}}", html: "<p>Bonjour Camille</p>"})),
     },
   };
 });
 
 vi.mock("react-hot-toast", () => ({ default: { error: vi.fn(), success: vi.fn() } }));
 
-const type = (element: HTMLInputElement | HTMLTextAreaElement, value: string) => {
-  const prototype = Object.getPrototypeOf(element) as object;
-  Object.getOwnPropertyDescriptor(prototype, "value")!.set!.call(element, value);
-  element.dispatchEvent(new Event("input", { bubbles: true }));
-};
 const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
 
 describe("MessageForm", () => {
@@ -56,8 +51,12 @@ describe("MessageForm", () => {
       ),
     );
     await settle();
-    const editor = () =>
-      (container.querySelector(".ProseMirror") as unknown as { editor: Editor }).editor;
+    // Objet puis message : le premier éditeur est l'objet, le dernier le message.
+    const editors = () =>
+      [...container.querySelectorAll(".ProseMirror")].map(
+        (element) => (element as unknown as { editor: Editor }).editor,
+      );
+    const editor = () => editors()[1];
     const editorText = () => docToText(editor().getJSON());
     const button = (label: string) =>
       [...container.querySelectorAll("button")].find((item) => item.textContent?.trim().startsWith(label))!;
@@ -97,7 +96,11 @@ describe("MessageForm", () => {
     expect(container.textContent).toContain("Étudiants sélectionnés : 1");
     expect(notificationApi.send).not.toHaveBeenCalled();
 
-    act(() => type(container.querySelector<HTMLInputElement>('input[type="text"]')!, "Rappel"));
+    act(() => {
+      editors()[0].chain().setContent(textToDoc("Rappel {{nom}}")).run();
+    });
+    // L'objet affiche aussi ses variables en pastilles.
+    expect(container.querySelector('[data-variable="nom"]')).not.toBeNull();
     act(() => {
       editor().chain().setContent(textToDoc("Bonjour ")).focus("end").run();
     });
@@ -116,7 +119,7 @@ describe("MessageForm", () => {
     expect(notificationApi.send).not.toHaveBeenCalled();
     expect(notificationApi.preview).toHaveBeenCalledExactlyOnceWith({
       audience: "students",
-      subject: "Rappel",
+      subject: "Rappel {{nom}}",
       body: "Bonjour {{prenom}}{{organisation}}",
       align: "center",
       recipientIds: ["u1"],
@@ -132,7 +135,7 @@ describe("MessageForm", () => {
     expect(notificationApi.send).toHaveBeenCalledExactlyOnceWith({
       audience: "students",
       recipientIds: ["u1"],
-      subject: "Rappel",
+      subject: "Rappel {{nom}}",
       body: "Bonjour {{prenom}}{{organisation}}",
       align: "center",
     });

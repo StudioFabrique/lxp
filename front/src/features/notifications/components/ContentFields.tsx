@@ -1,11 +1,9 @@
 import { useId, useRef, type ReactNode } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
-import { cn } from "../../../utils/cn";
-import { countVariableUses, formatVariable, notificationVariables, type NotificationVariable } from "../notification-variables";
-import { notificationLimits } from "../notification.schema";
+import { countVariableUses, notificationVariables, type NotificationVariable } from "../notification-variables";
 import type { NotificationAlignment } from "../notification.types";
 import AlignmentButtons from "./AlignmentButtons";
-import BodyEditor, { type BodyEditorHandle } from "./BodyEditor";
+import VariableTextEditor, { type VariableTextEditorHandle } from "./VariableTextEditor";
 import VariableButtons from "./VariableButtons";
 import ModifiedIndicator from "../../../components/form/ModifiedIndicator";
 
@@ -30,11 +28,9 @@ type Props = {
 const ContentFields = ({ variables, multipleRecipients, alignable = false, actions }: Props) => {
   const id = useId();
   const {
-    register,
     control,
-    getValues,
     setValue,
-    formState: { errors, isSubmitted },
+    formState: { errors },
   } = useFormContext<ContentValues>();
   const [subjectText, bodyText, alignment = "left"] = useWatch({
     control,
@@ -43,56 +39,49 @@ const ContentFields = ({ variables, multipleRecipients, alignable = false, actio
   const uses = Object.fromEntries(
     notificationVariables.map(({ name }) => [name, countVariableUses([subjectText, bodyText], name)]),
   );
-  const subject = register("subject");
-  const subjectRef = useRef<HTMLInputElement | null>(null);
-  const bodyRef = useRef<BodyEditorHandle | null>(null);
+  const subjectRef = useRef<VariableTextEditorHandle | null>(null);
+  const bodyRef = useRef<VariableTextEditorHandle | null>(null);
   // Une variable s'insère dans le dernier champ utilisé, le message par défaut.
   const target = useRef<"subject" | "body">("body");
 
   const insertVariable = (name: NotificationVariable) => {
-    if (target.current === "body") {
-      // L'éditeur insère la pastille à la position du curseur et notifie le formulaire.
-      bodyRef.current?.insertVariable(name);
-      return;
-    }
-    const element = subjectRef.current;
-    if (!element) return;
-    const value = getValues("subject");
-    const start = element.selectionStart ?? value.length;
-    const end = element.selectionEnd ?? start;
-    const variable = formatVariable(name);
-    setValue("subject", value.slice(0, start) + variable + value.slice(end), {
-      shouldDirty: true,
-      shouldValidate: isSubmitted,
-    });
-    element.focus();
-    element.setSelectionRange(start + variable.length, start + variable.length);
+    // L'éditeur insère la pastille à la position du curseur et notifie le formulaire.
+    (target.current === "body" ? bodyRef : subjectRef).current?.insertVariable(name);
   };
 
   return (
     <>
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <label htmlFor={`${id}-subject`} className="text-sm font-bold">
+          <label id={`${id}-subject-label`} className="text-sm font-bold">
             Objet *<ModifiedIndicator name="subject" />
           </label>
           {actions && <div className="ml-auto flex flex-wrap justify-end gap-2">{actions}</div>}
         </div>
-        <input
-          {...subject}
-          ref={(element) => {
-            subject.ref(element);
-            subjectRef.current = element;
-          }}
-          id={`${id}-subject`}
-          type="text"
-          maxLength={notificationLimits.subject}
-          className={cn("input input-bordered w-full", errors.subject && "input-error")}
-          onFocus={() => {
-            target.current = "subject";
-          }}
-          aria-invalid={Boolean(errors.subject)}
-          aria-describedby={`${id}-subject-error`}
+        <Controller
+          control={control}
+          name="subject"
+          render={({ field }) => (
+            <VariableTextEditor
+              ref={(handle) => {
+                subjectRef.current = handle;
+                field.ref(handle);
+              }}
+              id={`${id}-subject`}
+              labelId={`${id}-subject-label`}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              onFocus={() => {
+                target.current = "subject";
+              }}
+              variables={variables}
+              multipleRecipients={multipleRecipients}
+              singleLine
+              invalid={Boolean(errors.subject)}
+              describedBy={`${id}-subject-error`}
+            />
+          )}
         />
         <p id={`${id}-subject-error`} role={errors.subject ? "alert" : undefined} className="min-h-4 grow-0 text-xs text-error">
           {errors.subject?.message}
@@ -114,7 +103,7 @@ const ContentFields = ({ variables, multipleRecipients, alignable = false, actio
           control={control}
           name="body"
           render={({ field }) => (
-            <BodyEditor
+            <VariableTextEditor
               ref={(handle) => {
                 bodyRef.current = handle;
                 // Permet à React Hook Form de placer le focus sur le message en cas d'erreur.
