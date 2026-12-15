@@ -1,4 +1,4 @@
-FROM node:22-alpine AS build
+FROM node:24-alpine AS build
 
 # Les lockfiles sont générés avec npm 12 ; l'image embarque npm 10, qui les rejette.
 RUN npm install -g npm@12.2.3
@@ -24,7 +24,7 @@ RUN mkdir -p api/dist/mail-assets && \
 RUN mkdir -p api/dist/uploads && \
     if [ -d api/uploads ]; then cp -R api/uploads/. api/dist/uploads/; fi
 
-FROM node:22-alpine AS api-production-dependencies
+FROM node:24-alpine AS api-production-dependencies
 
 # Même version de npm que le stage build, pour lire les mêmes lockfiles.
 RUN npm install -g npm@12.2.3
@@ -37,7 +37,7 @@ COPY api/package.json api/package-lock.json ./
 # Lifecycle scripts stay disabled; only bcrypt (native addon) is rebuilt explicitly.
 RUN npm ci --omit=dev --ignore-scripts && npm rebuild bcrypt
 
-FROM node:22-alpine AS runtime
+FROM node:24-alpine AS runtime
 
 ENV NODE_ENV=production
 WORKDIR /app
