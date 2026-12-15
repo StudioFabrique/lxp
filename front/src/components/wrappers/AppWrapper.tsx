@@ -1,5 +1,6 @@
 import { PropsWithChildren, ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { useFormPageAutoFocus } from "../../hooks/useFormPageAutoFocus";
+import { consumeSidebarSkeletonShown } from "../loaders/sidebar-skeleton-handoff";
 import { useIsMobile } from "../../hooks/useMediaQuery";
 import { useIntroPresentation } from "../../features/intro-presentation/useIntroPresentation";
 import { useVisualPreferences } from "../../store/VisualPreferences";
@@ -16,6 +17,8 @@ const AppWrapper = ({ children, sidebar }: PropsWithChildren<Props>) => {
   const { sidebarPhase } = useIntroPresentation();
   const isMobile = useIsMobile();
   const { animations } = useVisualPreferences();
+  // Venue d'un squelette de barre déjà glissé en place : la vraie barre le remplace sans rejouer l'entrée.
+  const [followsSkeleton] = useState(consumeSidebarSkeletonShown);
   const mainRef = useRef<HTMLElement>(null);
   useFormPageAutoFocus(mainRef);
   // Nombre de contenus plein écran demandant le recul de la barre latérale.
@@ -47,8 +50,8 @@ const AppWrapper = ({ children, sidebar }: PropsWithChildren<Props>) => {
             // Au-dessus des éléments du contenu (calendrier, en-têtes sticky jusqu'à z-30) pour que
             // la bulle du questionnaire ne passe pas dessous ; sous les modales et tiroirs (z-50).
             "z-40",
-            // Apparition en fondu à la connexion, au rechargement et au retour de la séquence (la barre masquée se réaffiche).
-            animations && "animate-[app-fade-in_0.8s_ease-out]",
+            // Apparition en fondu et glissement à la connexion, au rechargement et au retour de la séquence (la barre masquée se réaffiche).
+            animations && !followsSkeleton && "animate-[app-sidebar-enter_0.9s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none",
             // Sur mobile, la barre réduite de la présentation se pose sur le contenu ; sur bureau, la barre complète reste dans la page.
             isMobile && sidebarPhase !== "normal" ? "absolute left-2 top-2" : "md:h-full",
             sidebarPhase === "gone" && "hidden",

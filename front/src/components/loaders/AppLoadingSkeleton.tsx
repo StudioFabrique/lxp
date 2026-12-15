@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { isSidebarSkeletonShown, markSidebarSkeletonShown } from "./sidebar-skeleton-handoff";
+import SidebarSkeleton from "./SidebarSkeleton";
 import { readIntroFirstRunHint } from "../../features/intro-presentation/intro-first-run-hint";
 import { cn } from "../../utils/cn";
 import { isDashboardLanding } from "../../features/intro-presentation/intro-presentation-status";
@@ -12,6 +15,13 @@ export default function AppLoadingSkeleton() {
     : false;
   const isIntroFirstRun = introHint === true;
   const isSidebarUnknown = introHint === null;
+
+  // Lu avant que l'effet ci-dessous ne marque ce squelette lui-même.
+  const [wasShownDuringLogin] = useState(isSidebarSkeletonShown);
+  const showsSidebar = !isSidebarUnknown && !isIntroFirstRun;
+  useEffect(() => {
+    if (showsSidebar) markSidebarSkeletonShown();
+  }, [showsSidebar]);
 
   return (
     <div role="status" aria-label="Chargement de l’application" className="relative flex h-dvh flex-col gap-2 bg-base-100 p-2 md:flex-row">
@@ -32,33 +42,14 @@ export default function AppLoadingSkeleton() {
       {/* Mobile : la navigation est une barre en haut de l'écran (menu, section, logo), pas une colonne. */}
       <div
         aria-hidden="true"
-        className="flex h-12 shrink-0 items-center gap-2 rounded-xl border border-(--sidebar-border) bg-(--sidebar-bg) p-2 md:hidden"
+        className="flex h-12 shrink-0 animate-[app-sidebar-enter_0.9s_cubic-bezier(0.22,1,0.36,1)_both] items-center gap-2 rounded-xl border border-(--sidebar-border) bg-(--sidebar-bg) p-2 md:hidden"
       >
         <div className="skeleton size-8 shrink-0 rounded-lg opacity-60" />
         <div className="skeleton h-4 w-32 rounded opacity-60" />
         <div className="skeleton ml-auto h-5 w-16 rounded opacity-60" />
       </div>
-      <aside className="hidden w-16 shrink-0 flex-col justify-between md:flex rounded-xl border border-(--sidebar-border) bg-(--sidebar-bg) p-4 2xl:w-80" aria-hidden="true">
-        <div>
-          <div className="skeleton mb-5 size-8 rounded-full opacity-60 2xl:size-12.5" />
-          <div className="space-y-1">
-            {Array.from({ length: 8 }, (_, index) => (
-              <div key={index} className="flex h-8 w-8 items-center justify-center gap-3 2xl:w-full 2xl:justify-start 2xl:px-2">
-                <div className="skeleton size-4 shrink-0 rounded opacity-60" />
-                <div className="skeleton hidden h-3 w-1/2 opacity-60 2xl:block" />
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="space-y-1">
-          {Array.from({ length: 4 }, (_, index) => (
-            <div key={index} className="flex h-8 w-8 items-center justify-center gap-3 2xl:w-full 2xl:justify-start 2xl:px-2">
-              <div className="skeleton size-4 shrink-0 rounded opacity-60" />
-              <div className="skeleton hidden h-3 w-1/2 opacity-60 2xl:block" />
-            </div>
-          ))}
-        </div>
-      </aside>
+      {/* Déjà glissé en place pendant la sortie de la page de connexion : il ne bouge plus. */}
+      <SidebarSkeleton animated={!wasShownDuringLogin} />
       </>
       )}
       {/* La présentation remplace le contenu de la page : un fond uni, pas de squelette de page. Le spinner
@@ -70,7 +61,8 @@ export default function AppLoadingSkeleton() {
           </div>
         </div>
       ) : null}
-      <main className={cn("min-w-0 flex-1 overflow-hidden", isIntroFirstRun && "invisible")} aria-hidden="true">
+      {/* Un chargement bref ne montre pas le contenu : il n'apparaît qu'au-delà d'une seconde, pour éviter le clignotement. */}
+      <main className={cn("min-w-0 flex-1 overflow-hidden", isIntroFirstRun ? "invisible" : "animate-[app-fade-in_0.3s_ease-out_1s_both]")} aria-hidden="true">
         <div className="mx-auto mt-4 mb-[4vh] md:mt-[8vh] w-[90%] space-y-6 xl:w-[80%]">
           <div className="flex min-h-20 items-center gap-3 rounded-lg border border-base-300 bg-base-200 px-4">
             <div className="skeleton size-7 rounded-lg" />
