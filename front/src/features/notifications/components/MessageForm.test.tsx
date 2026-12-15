@@ -7,6 +7,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { AuthContext } from "../../../store/AuthProvider";
 import { notificationApi } from "../api/notification.api";
+import type { Editor } from "@tiptap/core";
+import { docToText, textToDoc } from "../editor/variable-text";
 import MessageForm from "./MessageForm";
 
 vi.mock("../api/notification.api", async (importOriginal) => {
@@ -54,6 +56,9 @@ describe("MessageForm", () => {
       ),
     );
     await settle();
+    const editor = () =>
+      (container.querySelector(".ProseMirror") as unknown as { editor: Editor }).editor;
+    const editorText = () => docToText(editor().getJSON());
     const button = (label: string) =>
       [...container.querySelectorAll("button")].find((item) => item.textContent?.trim().startsWith(label))!;
     // Le bouton d'envoi est dans l'en-tête de la page : on soumet le formulaire directement.
@@ -66,7 +71,7 @@ describe("MessageForm", () => {
     await settle();
     await act(async () => button("Utiliser").click());
     await settle();
-    expect(container.querySelector("textarea")!.value).toBe("Texte");
+    expect(editorText()).toBe("Texte");
     expect(toast.error).not.toHaveBeenCalled();
 
     await act(async () => submit().click());
@@ -93,9 +98,13 @@ describe("MessageForm", () => {
     expect(notificationApi.send).not.toHaveBeenCalled();
 
     act(() => type(container.querySelector<HTMLInputElement>('input[type="text"]')!, "Rappel"));
-    act(() => type(container.querySelector("textarea")!, "Bonjour "));
+    act(() => {
+      editor().chain().setContent(textToDoc("Bonjour ")).focus("end").run();
+    });
     act(() => button("Prénom du destinataire").click());
-    expect(container.querySelector("textarea")!.value).toBe("Bonjour {{prenom}}");
+    expect(editorText()).toBe("Bonjour {{prenom}}");
+    // La variable s'affiche comme une pastille, sans compteur.
+    expect(container.querySelector('[data-variable="prenom"]')!.textContent).toBe("Prénom du destinataire");
     act(() => button("Nom de l'organisme").click());
     // Alignement du texte : « gauche » par défaut, un clic pour centrer.
     expect(container.querySelector('button[aria-label="Aligner le texte à gauche"]')!.getAttribute("aria-pressed")).toBe("true");

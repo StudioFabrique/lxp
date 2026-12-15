@@ -1,10 +1,11 @@
 import { useId, useRef, type ReactNode } from "react";
-import { useFormContext, useWatch } from "react-hook-form";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { cn } from "../../../utils/cn";
 import { countVariableUses, formatVariable, notificationVariables, type NotificationVariable } from "../notification-variables";
 import { notificationLimits } from "../notification.schema";
 import type { NotificationAlignment } from "../notification.types";
 import AlignmentButtons from "./AlignmentButtons";
+import BodyEditor, { type BodyEditorHandle } from "./BodyEditor";
 import VariableButtons from "./VariableButtons";
 import ModifiedIndicator from "../../../components/form/ModifiedIndicator";
 
@@ -43,21 +44,24 @@ const ContentFields = ({ variables, multipleRecipients, alignable = false, actio
     notificationVariables.map(({ name }) => [name, countVariableUses([subjectText, bodyText], name)]),
   );
   const subject = register("subject");
-  const body = register("body");
   const subjectRef = useRef<HTMLInputElement | null>(null);
-  const bodyRef = useRef<HTMLTextAreaElement | null>(null);
+  const bodyRef = useRef<BodyEditorHandle | null>(null);
   // Une variable s'insère dans le dernier champ utilisé, le message par défaut.
   const target = useRef<"subject" | "body">("body");
 
   const insertVariable = (name: NotificationVariable) => {
-    const field = target.current;
-    const element = field === "subject" ? subjectRef.current : bodyRef.current;
+    if (target.current === "body") {
+      // L'éditeur insère la pastille à la position du curseur et notifie le formulaire.
+      bodyRef.current?.insertVariable(name);
+      return;
+    }
+    const element = subjectRef.current;
     if (!element) return;
-    const value = getValues(field);
+    const value = getValues("subject");
     const start = element.selectionStart ?? value.length;
     const end = element.selectionEnd ?? start;
     const variable = formatVariable(name);
-    setValue(field, value.slice(0, start) + variable + value.slice(end), {
+    setValue("subject", value.slice(0, start) + variable + value.slice(end), {
       shouldDirty: true,
       shouldValidate: isSubmitted,
     });
@@ -96,7 +100,7 @@ const ContentFields = ({ variables, multipleRecipients, alignable = false, actio
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <label htmlFor={`${id}-body`} className="text-sm font-bold">
+          <label id={`${id}-body-label`} className="text-sm font-bold">
             Message *<ModifiedIndicator name={["body", "align"]} />
           </label>
           {alignable && (
@@ -106,26 +110,31 @@ const ContentFields = ({ variables, multipleRecipients, alignable = false, actio
             />
           )}
         </div>
-        <textarea
-          {...body}
-          ref={(element) => {
-            body.ref(element);
-            bodyRef.current = element;
-          }}
-          id={`${id}-body`}
-          maxLength={notificationLimits.body}
-          // Prend la hauteur restante de la page ; au-delà, le texte défile dans le champ.
-          // Les `<p>` d'erreur voisins ont `grow-0` : daisyUI donne `flex-grow: 1` aux `p` d'un `card-body`.
-          className={cn(
-            "textarea textarea-bordered min-h-48 w-full flex-1 resize-none overflow-y-auto",
-            alignable && alignmentClassNames[alignment],
-            errors.body && "textarea-error",
+        <Controller
+          control={control}
+          name="body"
+          render={({ field }) => (
+            <BodyEditor
+              ref={(handle) => {
+                bodyRef.current = handle;
+                // Permet à React Hook Form de placer le focus sur le message en cas d'erreur.
+                field.ref(handle);
+              }}
+              id={`${id}-body`}
+              labelId={`${id}-body-label`}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              onFocus={() => {
+                target.current = "body";
+              }}
+              variables={variables}
+              multipleRecipients={multipleRecipients}
+              invalid={Boolean(errors.body)}
+              describedBy={`${id}-body-error`}
+              className={alignable ? alignmentClassNames[alignment] : undefined}
+            />
           )}
-          onFocus={() => {
-            target.current = "body";
-          }}
-          aria-invalid={Boolean(errors.body)}
-          aria-describedby={`${id}-body-error`}
         />
         <p id={`${id}-body-error`} role={errors.body ? "alert" : undefined} className="min-h-4 grow-0 text-xs text-error">
           {errors.body?.message}
