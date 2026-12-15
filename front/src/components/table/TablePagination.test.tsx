@@ -115,7 +115,7 @@ describe("TablePagination", () => {
         rootBounds,
       }),
     );
-    expect(bar?.classList).toContain("md:w-[85%]");
+    expect(bar?.classList).toContain("md:w-[94%]");
 
     act(() =>
       notify({
@@ -125,6 +125,6 @@ describe("TablePagination", () => {
         rootBounds,
       }),
     );
-    expect(bar?.classList).not.toContain("md:w-[85%]");
+    expect(bar?.classList).not.toContain("md:w-[94%]");
   });
 });
