@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   capabilities,
+  capabilityGroups,
+  getCapabilityGroupsForRank,
   getCapabilityStates,
   getPermissionChanges,
 } from "./capabilities";
@@ -40,5 +42,28 @@ describe("capacités des rôles", () => {
       grant: [],
       revoke: [],
     });
+  });
+});
+
+describe("getCapabilityGroupsForRank", () => {
+  it("garde tous les droits pour un modèle administrateur ou formateur", () => {
+    expect(getCapabilityGroupsForRank(1)).toBe(capabilityGroups);
+    expect(getCapabilityGroupsForRank(2)).toBe(capabilityGroups);
+  });
+
+  it("ne propose à un apprenant que les droits qu'il peut recevoir", () => {
+    const ids = getCapabilityGroupsForRank(3).flatMap((group) =>
+      group.capabilities.map(({ id }) => id),
+    );
+
+    expect(ids).toEqual([
+      "viewContent",
+      "viewResources",
+      "viewStats",
+      "followCourses",
+      "takeQuizzes",
+      "useAssistant",
+      "viewPeople",
+    ]);
   });
 });

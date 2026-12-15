@@ -125,4 +125,17 @@ describe("RoleCapabilitiesForm", () => {
     expect(checkbox("Gérer les groupes").disabled).toBe(true);
     expect(container.querySelector('button[type="submit"]')).toBeNull();
   });
+
+  it("propose de dupliquer un rôle verrouillé et explique pourquoi", () => {
+    render(true);
+
+    expect(container.textContent).toContain("ne sont pas modifiables");
+    expect(container.textContent).toContain("Dupliquer ce rôle");
+  });
+
+  it("ne propose pas de duplication pour un rôle modifiable", () => {
+    render(false);
+
+    expect(container.textContent).not.toContain("Dupliquer ce rôle");
+  });
 });

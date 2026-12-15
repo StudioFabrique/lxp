@@ -181,6 +181,51 @@ export const capabilityGroups: readonly CapabilityGroup[] = [
   },
 ];
 
+/**
+ * Droits qu'un apprenant (modèle de rang 3) peut recevoir au plus ; reprend
+ * `resourcesRbacByRank[3]` de l'API. Au-delà, la capacité n'a aucun effet pour lui.
+ */
+const LEARNER_MODEL_RANK = 3;
+const learnerCeiling: ReadonlySet<string> = new Set([
+  ...permissionsFor(
+    ["read"],
+    [
+      "tag",
+      "user",
+      "group",
+      "formation",
+      "parcours",
+      "module",
+      "course",
+      "bonusSkill",
+      "lesson",
+      "cursus",
+      "quiz",
+      "chatbot",
+      "resource",
+      "stats",
+    ],
+  ),
+  ...permissionsFor(["write"], ["cursus", "quiz", "chatbot", "feedback"]),
+  "update:cursus",
+  "delete:cursus",
+]);
+
+/** Groupes de capacités pertinentes pour le modèle d'un rôle ; ceux sans capacité sont omis. */
+export function getCapabilityGroupsForRank(
+  rank: number,
+): readonly CapabilityGroup[] {
+  if (rank < LEARNER_MODEL_RANK) return capabilityGroups;
+  return capabilityGroups
+    .map((group) => ({
+      ...group,
+      capabilities: group.capabilities.filter(({ permissions }) =>
+        permissions.every((permission) => learnerCeiling.has(permission)),
+      ),
+    }))
+    .filter((group) => group.capabilities.length > 0);
+}
+
 export const capabilities: readonly Capability[] = capabilityGroups.flatMap(
   (group) => group.capabilities,
 );

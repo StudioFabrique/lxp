@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, LoaderCircle, LockKeyhole } from "lucide-react";
+import { ArrowLeft, LoaderCircle } from "lucide-react";
 import { useContext, useId, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -18,7 +18,7 @@ import { getApiErrorMessage } from "../../../../utils/helpers/api-error-message"
 import type Role from "../../../../utils/interfaces/role";
 import { roleApi } from "../../api/role.api";
 import {
-  capabilityGroups,
+  getCapabilityGroupsForRank,
   describeCapabilityChanges,
   getCapabilityStates,
   getPermissionChanges,
@@ -30,6 +30,7 @@ import {
   type RoleCapabilitiesFormValues,
 } from "../../role-capabilities.schema";
 import CapabilityField from "./CapabilityField";
+import LockedRoleNotice from "./LockedRoleNotice";
 
 type RoleCapabilitiesFormProps = {
   role: Role;
@@ -116,15 +117,10 @@ export default function RoleCapabilitiesForm({
         )}
       </PageHeader>
 
-      {locked ? (
-        <div className="flex items-center gap-3 text-sm text-info">
-          <LockKeyhole className="size-5" aria-hidden="true" />
-          <span>Les droits de ce rôle système sont verrouillés.</span>
-        </div>
-      ) : null}
+      {locked ? <LockedRoleNotice role={role} /> : null}
 
       <div className="gap-4 lg:columns-2">
-        {capabilityGroups.map((group) => (
+        {getCapabilityGroupsForRank(role.rank).map((group) => (
           <BoxWrapper
             key={group.title}
             className="mb-4 h-auto break-inside-avoid"
