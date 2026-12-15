@@ -1,7 +1,13 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { Link, useNavigate } from "react-router";
-import { LoaderCircle, GraduationCap, ShieldAlert, Users } from "lucide-react";
+import {
+  LoaderCircle,
+  GraduationCap,
+  ShieldAlert,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 
 import { AuthContext } from "../../../store/AuthProvider";
 import { ThemeContext } from "../../../store/ThemeProvider";
@@ -27,6 +33,13 @@ const PROFILES: {
 }[] = [
   {
     profile: "admin",
+    roleRank: 1,
+    description:
+      "L'ensemble de la plateforme : utilisateurs, rôles et droits, formations, parcours et réglages.",
+    icon: ShieldCheck,
+  },
+  {
+    profile: "teacher",
     roleRank: 2,
     description:
       "Le catalogue de formations, la construction des parcours et des modules, le suivi des apprenants.",
@@ -164,7 +177,7 @@ const DemoEntry = () => {
 
   return (
     <main className="h-screen bg-base-100 px-4 py-24">
-      <div className="mx-auto flex max-w-3xl flex-col h-full justify-between items-center gap-8">
+      <div className="mx-auto flex max-w-5xl flex-col h-full justify-between items-center gap-8">
         <div className="flex w-full justify-end">
           <div
             className="tooltip tooltip-left w-5"
@@ -205,7 +218,7 @@ const DemoEntry = () => {
           </div>
         )}
 
-        <div className="grid grid-cols-1 w-full gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 w-full gap-4 sm:grid-cols-3">
           {PROFILES.map(({ profile, roleRank, description, icon: Icon }) => (
             <button
               key={profile}
