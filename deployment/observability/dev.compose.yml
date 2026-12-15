@@ -10,7 +10,7 @@ name: lxp-observability-dev
 
 services:
   victorialogs:
-    image: victoriametrics/victoria-logs:v1.54.0
+    image: victoriametrics/victoria-logs:v1.56.0
     restart: unless-stopped
     command:
       - -storageDataPath=/vlogs
@@ -22,7 +22,7 @@ services:
       - vlogs:/vlogs
 
   vector:
-    image: timberio/vector:0.62.0-alpine
+    image: timberio/vector:0.64.0-alpine
     restart: unless-stopped
     command: ["--config", "/etc/vector/vector.yaml"]
     depends_on:

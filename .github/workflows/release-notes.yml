@@ -33,7 +33,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Check the release note generator
         run: node .github/scripts/generate-release-notes.test.mjs
