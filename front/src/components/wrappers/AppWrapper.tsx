@@ -51,7 +51,8 @@ const AppWrapper = ({ children, sidebar }: PropsWithChildren<Props>) => {
             // la bulle du questionnaire ne passe pas dessous ; sous les modales et tiroirs (z-50).
             "z-40",
             // Apparition en fondu et glissement à la connexion, au rechargement et au retour de la séquence (la barre masquée se réaffiche).
-            animations && !followsSkeleton && "animate-[app-sidebar-enter_0.9s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none",
+            // `backwards` et non `both` : une animation qui conserve sa dernière valeur de `translate` l'emporte sur la classe de recul.
+            animations && !followsSkeleton && "animate-[app-sidebar-enter_0.9s_cubic-bezier(0.22,1,0.36,1)_backwards] motion-reduce:animate-none",
             // Sur mobile, la barre réduite de la présentation se pose sur le contenu ; sur bureau, la barre complète reste dans la page.
             isMobile && sidebarPhase !== "normal" ? "absolute left-2 top-2" : "md:h-full",
             sidebarPhase === "gone" && "hidden",
